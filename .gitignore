@@ -1,0 +1,36 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment variables & sensitive local configs
+.env
+database/email_config.json
+
+# Local SQLite runtime databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Runtime uploaded & processed videos (keep folder structure via .gitkeep)
+server/uploads/*
+!server/uploads/.gitkeep
+server/processed/*
+!server/processed/.gitkeep
+*.temp.mp4
+
+# Large benchmark video datasets (>100MB GitHub limit)
+datasets_benchmark/**/*.mp4
+datasets_benchmark/**/*.mov
+datasets_benchmark/**/*.avi
+datasets_benchmark/**/*.webm
+
+# Scratch / OS files
+stitch.txt
+.DS_Store
+Thumbs.db

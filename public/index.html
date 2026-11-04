@@ -1,0 +1,3432 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Expires" content="0"/>
+  <title>STREAK.FIT - Hệ Thống Phân Tích Hoạt Động Thể Chất AI (60 FPS)</title>
+  <link rel="icon" href="data:," />
+
+  <!-- Google Fonts: Manrope (Headings & Body) + IBM Plex Mono (Metrics, Numbers & Badges) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "var(--lime)",
+            "primary-container": "var(--lime)",
+            "on-primary": "#0c140e",
+            "primary-fixed": "var(--lime-soft)",
+            "surface": "var(--panel)",
+            "surface-container": "var(--panel)",
+            "surface-container-high": "var(--panel-2)",
+            "surface-container-low": "var(--bg)",
+            "surface-container-lowest": "var(--bg)",
+            "surface-bright": "var(--panel-2)",
+            "background": "var(--bg)",
+            "on-surface": "var(--ink)",
+            "on-surface-variant": "var(--muted)",
+            "outline": "var(--line)",
+            "outline-variant": "var(--line)",
+            "tertiary": "var(--orange)",
+            "tertiary-container": "var(--orange)",
+            "secondary": "var(--blue)",
+            "secondary-container": "var(--green)",
+            "error": "var(--orange)",
+            "error-container": "#93000a",
+          },
+          fontFamily: {
+            "display": ["Manrope", "sans-serif"],
+            "display-lg": ["Manrope", "sans-serif"],
+            "headline-lg": ["Manrope", "sans-serif"],
+            "headline-md": ["Manrope", "sans-serif"],
+            "headline-sm": ["Manrope", "sans-serif"],
+            "body-lg": ["Manrope", "sans-serif"],
+            "body-md": ["Manrope", "sans-serif"],
+            "body-sm": ["Manrope", "sans-serif"],
+            "label-lg": ["IBM Plex Mono", "monospace"],
+            "label-md": ["IBM Plex Mono", "monospace"],
+            "label-sm": ["IBM Plex Mono", "monospace"],
+            "mono": ["IBM Plex Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ================= SCANDINAVIAN CLEAN ATHLETIC DESIGN SYSTEM ================= */
+    :root {
+      color-scheme: light dark;
+      --bg: #f3f5f2;
+      --panel: #ffffff;
+      --panel-2: #eef1ed;
+      --ink: #151916;
+      --muted: #677069;
+      --line: #dce1dc;
+      --lime: #b7f52b;
+      --lime-soft: #eaffb4;
+      --green: #173d2a;
+      --orange: #ff7448;
+      --blue: #3277e5;
+      --shadow: 0 18px 44px rgba(22, 37, 26, .08);
+      --sidebar: #101613;
+      --sidebar-ink: #f4f7f4;
+      --sidebar-muted: #94a098;
+      --radius: 18px;
+    }
+
+    html.dark, html.dark body, body.dark {
+      --bg: #0d110f;
+      --panel: #151b18;
+      --panel-2: #1c2420;
+      --ink: #f4f7f4;
+      --muted: #a5afa8;
+      --line: #2c3630;
+      --lime: #b7f52b;
+      --lime-soft: #233510;
+      --green: #d6ffe5;
+      --orange: #ff825d;
+      --blue: #68a1ff;
+      --shadow: 0 20px 48px rgba(0, 0, 0, .26);
+      --sidebar: #090d0b;
+      --sidebar-ink: #f4f7f4;
+      --sidebar-muted: #8f9b94;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Manrope', system-ui, sans-serif;
+      min-height: 100vh;
+      overscroll-behavior: none;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: 'liga';
+      font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    /* Layout Structure */
+    .app {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--sidebar);
+      color: var(--sidebar-ink);
+      padding: 24px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      border-right: 1px solid rgba(255, 255, 255, .06);
+    }
+    .brand-context {
+      padding: 0 8px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+    .brand-context strong {
+      display: block;
+      font-size: 15px;
+      letter-spacing: .01em;
+    }
+    .brand-context span {
+      font-size: 12px;
+      color: var(--sidebar-muted);
+    }
+
+    .side-nav {
+      display: grid;
+      gap: 5px;
+      margin-top: 18px;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--sidebar-muted);
+      padding: 11px 13px;
+      border-radius: 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      transition: .2s;
+      text-decoration: none;
+    }
+    .nav-btn:hover {
+      color: white;
+      background: rgba(255, 255, 255, .055);
+    }
+    .nav-btn.active {
+      color: #0c140e;
+      background: var(--lime);
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(183, 245, 43, .25);
+    }
+    .nav-btn .count {
+      margin-left: auto;
+      font: 600 10px 'IBM Plex Mono';
+      background: rgba(255, 255, 255, .12);
+      padding: 3px 6px;
+      border-radius: 999px;
+    }
+    .nav-btn.active .count {
+      background: rgba(0, 0, 0, .15);
+      color: #0c140e;
+    }
+
+    .side-bottom { margin-top: auto; }
+    .status-card {
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(255, 255, 255, .03);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 5px rgba(183, 245, 43, .14);
+      display: inline-block;
+    }
+    .status-card p {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--sidebar-muted);
+      margin: 8px 0 0;
+    }
+
+    /* Main Area & Topbar */
+    .main { min-width: 0; }
+    .topbar {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+    }
+    .menu-btn { display: none; }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 420px;
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 10px 13px;
+      border-radius: 12px;
+      color: var(--muted);
+    }
+    .search input {
+      border: 0;
+      outline: none;
+      width: 100%;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .search kbd {
+      font: 500 10px 'IBM Plex Mono';
+      border: 1px solid var(--line);
+      padding: 3px 5px;
+      border-radius: 5px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: .2s;
+    }
+    .icon-btn:hover { background: var(--panel-2); }
+    .dot {
+      position: absolute;
+      right: 8px;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      background: var(--orange);
+      border-radius: 50%;
+      border: 1px solid var(--panel);
+    }
+    .avatar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 8px;
+      user-select: none;
+    }
+    .avatar-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--green);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .avatar strong { font-size: 12px; display: block; line-height: 1.2; }
+    .avatar span { font-size: 10px; color: var(--muted); }
+
+    /* Content & Page */
+    .content {
+      padding: 30px 32px 60px;
+      max-width: 1540px;
+      margin: 0 auto;
+    }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .page-head h1 {
+      font-size: clamp(26px, 3.2vw, 40px);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+      margin: 0;
+      font-weight: 800;
+    }
+    .page-head p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .head-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 10px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      transition: .2s;
+    }
+    .btn:hover { background: var(--panel-2); }
+    .btn.primary {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #0d140e;
+      box-shadow: 0 4px 14px rgba(183, 245, 43, .22);
+    }
+    .btn.primary:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 6px 18px rgba(183, 245, 43, .32);
+    }
+    .btn.dark {
+      background: var(--ink);
+      color: var(--panel);
+      border-color: var(--ink);
+    }
+    .btn:focus-visible, .nav-btn:focus-visible, .tab:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
+      outline-offset: 2px;
+    }
+    .meta-tag {
+      font: 600 10px 'IBM Plex Mono';
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+
+    /* Grids & Metrics */
+    .grid { display: grid; gap: 18px; }
+    .metrics { grid-template-columns: repeat(4, 1fr); }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 18px;
+      border-radius: 16px;
+      position: relative;
+      transition: transform .2s, border-color .2s;
+    }
+    .metric:hover {
+      border-color: color-mix(in srgb, var(--lime) 50%, var(--line));
+    }
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .metric-icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--panel-2);
+      color: var(--green);
+    }
+    .metric .value {
+      font: 600 clamp(24px, 2.4vw, 34px) 'IBM Plex Mono';
+      margin: 18px 0 2px;
+      letter-spacing: -.05em;
+    }
+    .metric p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .trend {
+      font: 600 10px 'IBM Plex Mono';
+      color: #348250;
+    }
+    .trend.down { color: var(--orange); }
+
+    .dashboard-grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, .75fr);
+      margin-top: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      min-width: 0;
+      position: relative;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card-head h2 {
+      font-size: 16px;
+      margin: 0;
+      letter-spacing: -.02em;
+      font-weight: 700;
+    }
+    .card-head p {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 5px;
+      cursor: pointer;
+    }
+
+    /* 7-Day Chart */
+    .activity-chart {
+      height: 230px;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 10px;
+    }
+    .yaxis {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--muted);
+      font: 500 9px 'IBM Plex Mono';
+      padding-bottom: 24px;
+    }
+    .plot {
+      position: relative;
+      border-bottom: 1px solid var(--line);
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(25% - 1px), var(--line) 25%);
+      overflow: hidden;
+    }
+    .plot svg {
+      width: 100%;
+      height: calc(100% - 22px);
+      overflow: visible;
+    }
+    .days {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font: 500 9px 'IBM Plex Mono';
+    }
+    .chart-line {
+      fill: none;
+      stroke: var(--lime);
+      stroke-width: 3;
+      vector-effect: non-scaling-stroke;
+    }
+    .chart-area { fill: url(#areaFill); }
+    .chart-dot {
+      fill: var(--panel);
+      stroke: var(--lime);
+      stroke-width: 3;
+      vector-effect: non-scaling-stroke;
+    }
+
+    /* Routine Rows & Circular Ring */
+    .today-plan { display: grid; gap: 12px; }
+    .plan-row {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      transition: .2s;
+    }
+    .plan-row:hover { background: color-mix(in srgb, var(--panel-2) 90%, var(--lime)); }
+    .plan-num {
+      font: 600 12px 'IBM Plex Mono';
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--panel);
+      display: grid;
+      place-items: center;
+    }
+    .plan-row strong { font-size: 12px; font-weight: 700; }
+    .plan-row span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 2px;
+    }
+    .state {
+      font: 600 9px 'IBM Plex Mono';
+      padding: 5px 8px;
+      border-radius: 99px;
+      background: var(--lime-soft);
+      color: color-mix(in srgb, var(--green) 75%, #000);
+      font-style: normal;
+    }
+
+    .goal-ring {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      align-items: center;
+      gap: 18px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .ring {
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--lime) 0 72%, var(--panel-2) 72%);
+      position: relative;
+    }
+    .ring:before {
+      content: "";
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--panel);
+      position: absolute;
+    }
+    .ring strong {
+      font: 600 18px 'IBM Plex Mono';
+      position: relative;
+    }
+    .goal-ring ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 9px;
+    }
+    .goal-ring li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .goal-ring b {
+      color: var(--ink);
+      font-family: 'IBM Plex Mono';
+    }
+
+    /* Insight Banner */
+    .insight {
+      margin-top: 18px;
+      background: var(--green);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      gap: 22px;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(23, 61, 42, .18);
+    }
+    .insight h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .insight p {
+      margin: 0;
+      opacity: .82;
+      font-size: 12px;
+      max-width: 620px;
+      line-height: 1.55;
+    }
+    .insight .btn {
+      white-space: nowrap;
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #0c140e;
+    }
+
+    /* Analysis / Studio */
+    .analysis-grid { grid-template-columns: minmax(0, 1.55fr) 350px; }
+    .camera {
+      position: relative;
+      min-height: 590px;
+      padding: 0;
+      overflow: hidden;
+      background: #09100c;
+      border-color: #1e2b23;
+      color: #f5faf6;
+    }
+    .camera-stage {
+      height: 100%;
+      min-height: 590px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #24332a 0, #111a15 45%, #080c0a 80%);
+    }
+    .camera-stage:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    #studio-webcam {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .82;
+      transform: scaleX(-1);
+    }
+    #studio-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+      transform: scaleX(-1);
+      pointer-events: none;
+    }
+
+    .camera-top {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 18px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 5;
+    }
+    .live {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(3, 7, 5, .78);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font: 600 10px 'IBM Plex Mono';
+      border: 1px solid rgba(255, 255, 255, .1);
+    }
+    .live i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 6px var(--lime);
+    }
+    .timer {
+      font: 600 11px 'IBM Plex Mono';
+      background: rgba(3, 7, 5, .78);
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    .camera-bottom {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .coach-cue {
+      background: rgba(5, 10, 7, .85);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 13px;
+      padding: 12px 14px;
+      max-width: 400px;
+      backdrop-filter: blur(10px);
+    }
+    .coach-cue span {
+      font: 600 9px 'IBM Plex Mono';
+      color: var(--lime);
+    }
+    .coach-cue strong {
+      display: block;
+      font-size: 13px;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+    .rep-display {
+      text-align: right;
+      background: rgba(5, 10, 7, .85);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 13px;
+      padding: 10px 16px;
+      backdrop-filter: blur(10px);
+    }
+    .rep-display span { font-size: 10px; color: #a5b2aa; }
+    .rep-display strong {
+      font: 600 42px/1 'IBM Plex Mono';
+      display: block;
+      color: var(--lime);
+    }
+
+    .analysis-panel { display: flex; flex-direction: column; gap: 16px; }
+    .select-row label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 7px;
+      font-weight: 700;
+    }
+    .score-box {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .score-ring {
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: conic-gradient(var(--lime) 0 88%, var(--panel-2) 88%);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .score-ring:before {
+      content: "";
+      position: absolute;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--panel);
+    }
+    .score-ring strong {
+      position: relative;
+      font: 600 22px 'IBM Plex Mono';
+    }
+    .score-copy h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .score-copy p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+    .angles { display: grid; gap: 10px; }
+    .angle-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .angle-row label { font-size: 10px; color: var(--muted); }
+    .angle-row b { font: 600 11px 'IBM Plex Mono'; }
+    .bar {
+      grid-column: 1/-1;
+      height: 5px;
+      background: var(--panel-2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--lime);
+      border-radius: 8px;
+      transition: width .2s;
+    }
+
+    /* Collections & Exercises */
+    .filterbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      transition: .2s;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--panel);
+    }
+
+    .plans-layout { grid-template-columns: minmax(0, 1.3fr) 340px; }
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    .day {
+      padding: 12px 5px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel);
+    }
+    .day span { font-size: 9px; color: var(--muted); display: block; }
+    .day b { font: 600 13px 'IBM Plex Mono'; display: block; margin-top: 5px; }
+    .day.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #111;
+    }
+    .day.active span { color: #3c4a30; }
+    .day.done:after {
+      content: "✓";
+      display: block;
+      font-size: 9px;
+      color: #4e9c5e;
+      margin-top: 3px;
+    }
+
+    .timeline { margin-top: 18px; display: grid; gap: 1px; }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 58px 14px 1fr;
+      gap: 12px;
+      min-height: 92px;
+    }
+    .time {
+      font: 500 10px 'IBM Plex Mono';
+      color: var(--muted);
+      padding-top: 4px;
+    }
+    .rail { position: relative; }
+    .rail:before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 12px;
+      bottom: -10px;
+      width: 1px;
+      background: var(--line);
+    }
+    .rail:after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 5px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 2px solid var(--lime);
+    }
+    .timeline-row:last-child .rail:before { display: none; }
+    .workout-block {
+      padding: 13px 14px;
+      background: var(--panel-2);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .workout-block h3 { margin: 0; font-size: 12px; font-weight: 700; }
+    .workout-block p {
+      font-size: 9px;
+      color: var(--muted);
+      margin: 5px 0 0;
+    }
+    .workout-tags { display: flex; gap: 6px; margin-top: 9px; }
+    .workout-tags span {
+      font: 500 8px 'IBM Plex Mono';
+      padding: 4px 6px;
+      background: var(--panel);
+      border-radius: 5px;
+    }
+
+    /* Exercises Art Cards */
+    .exercise-grid { grid-template-columns: repeat(3, 1fr); }
+    .exercise-card { padding: 0; overflow: hidden; }
+    .exercise-art {
+      height: 180px;
+      position: relative;
+      overflow: hidden;
+      background: #183326;
+    }
+    .exercise-art.orange { background: #dd5c35; }
+    .exercise-art.blue { background: #2f64ae; }
+    .exercise-art.sand { background: #b69b72; }
+    .exercise-art:before {
+      content: "";
+      position: absolute;
+      width: 145px;
+      height: 145px;
+      border: 34px solid rgba(255, 255, 255, .12);
+      border-radius: 50%;
+      left: -40px;
+      top: -50px;
+    }
+    .exercise-art:after {
+      content: "";
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border: 22px solid rgba(0, 0, 0, .1);
+      border-radius: 50%;
+      right: -25px;
+      bottom: -30px;
+    }
+    .figure {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 105px;
+      height: 125px;
+      z-index: 2;
+    }
+    .figure .f-head {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #d9ff80;
+      left: 41px;
+      top: 3px;
+    }
+    .figure .f-body, .figure .f-arm, .figure .f-leg {
+      position: absolute;
+      height: 12px;
+      background: #d9ff80;
+      border-radius: 9px;
+      transform-origin: 6px 6px;
+    }
+    .figure .f-body {
+      width: 70px;
+      left: 50px;
+      top: 23px;
+      transform: rotate(90deg);
+    }
+    .figure .f-arm {
+      width: 66px;
+      left: 20px;
+      top: 52px;
+      transform: rotate(8deg);
+    }
+    .figure .f-leg.one {
+      width: 72px;
+      left: 48px;
+      top: 84px;
+      transform: rotate(45deg);
+    }
+    .figure .f-leg.two {
+      width: 72px;
+      left: 50px;
+      top: 85px;
+      transform: rotate(130deg);
+    }
+    .exercise-card .body { padding: 16px; }
+    .exercise-card h3 { font-size: 14px; margin: 0; font-weight: 700; }
+    .exercise-card p {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 7px 0 14px;
+    }
+    .exercise-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .difficulty {
+      font: 600 9px 'IBM Plex Mono';
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--panel-2);
+    }
+
+    /* Entertainment & Ghost Arena */
+    .entertainment-grid { grid-template-columns: 1.2fr .8fr; }
+    .feature-game {
+      position: relative;
+      min-height: 360px;
+      background: #16271c;
+      color: #f8fbf8;
+      overflow: hidden;
+      padding: 26px;
+    }
+    .feature-game:after {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border: 75px solid var(--lime);
+      border-radius: 50%;
+      right: -120px;
+      top: -90px;
+      opacity: .8;
+    }
+    .feature-game h2 {
+      font-size: 32px;
+      line-height: 1.05;
+      letter-spacing: -.04em;
+      max-width: 400px;
+      margin: 60px 0 12px;
+      position: relative;
+      z-index: 2;
+      font-weight: 800;
+    }
+    .feature-game p {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #b8c2bc;
+      max-width: 410px;
+      position: relative;
+      z-index: 2;
+    }
+    .feature-game .btn {
+      margin-top: 15px;
+      position: relative;
+      z-index: 2;
+    }
+    .game-stat {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      z-index: 3;
+      text-align: right;
+    }
+    .game-stat strong {
+      font: 600 30px 'IBM Plex Mono';
+      display: block;
+      color: var(--lime);
+    }
+    .game-stat span {
+      font-size: 9px;
+      color: #b8c2bc;
+    }
+    .mini-games { grid-template-columns: 1fr 1fr; }
+    .mini-game {
+      min-height: 171px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mini-game .game-symbol {
+      font: 600 32px 'IBM Plex Mono';
+      color: var(--orange);
+    }
+    .mini-game h3 { font-size: 13px; margin: 0; font-weight: 700; }
+    .mini-game p { font-size: 10px; color: var(--muted); margin: 5px 0 0; }
+    .streak-card {
+      grid-column: 1/-1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--lime);
+      color: #13200f;
+    }
+    .streak-days { display: flex; gap: 8px; }
+    .streak-days i {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, .08);
+      font: 600 9px 'IBM Plex Mono';
+      font-style: normal;
+    }
+    .streak-days i.on {
+      background: #13200f;
+      color: var(--lime);
+    }
+
+    /* Competition & Leaderboard */
+    .competition-hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      padding: 0;
+      overflow: hidden;
+    }
+    .competition-copy { padding: 30px; }
+    .competition-copy h2 {
+      font-size: 32px;
+      line-height: 1.08;
+      letter-spacing: -.04em;
+      margin: 8px 0 12px;
+      font-weight: 800;
+    }
+    .competition-copy p {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 520px;
+    }
+    .competition-score {
+      background: var(--lime);
+      color: #13200f;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .competition-score span {
+      font: 600 9px 'IBM Plex Mono';
+      text-transform: uppercase;
+    }
+    .competition-score strong {
+      font: 600 54px/1 'IBM Plex Mono';
+      letter-spacing: -.07em;
+      margin: 12px 0;
+    }
+    .competition-score small { font-size: 10px; }
+
+    .leader-layout {
+      grid-template-columns: minmax(0, 1.3fr) 350px;
+      margin-top: 18px;
+    }
+    .leader-table { width: 100%; border-collapse: collapse; }
+    .leader-table th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 10px;
+      padding: 0 10px 11px;
+      border-bottom: 1px solid var(--line);
+      font-family: 'IBM Plex Mono';
+    }
+    .leader-table td {
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .leader-table tr:last-child td { border: 0; }
+    .rank { font: 600 12px 'IBM Plex Mono'; }
+    .player { display: flex; align-items: center; gap: 9px; }
+    .player-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--panel-2);
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .points { font: 600 11px 'IBM Plex Mono'; }
+    .match-card {
+      padding: 14px;
+      background: var(--panel-2);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    .versus {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .team { text-align: center; font-size: 9px; font-weight: 700; }
+    .team .player-dot { margin: 0 auto 6px; }
+    .vs { font: 600 9px 'IBM Plex Mono'; color: var(--muted); }
+    .match-card p {
+      text-align: center;
+      font-size: 9px;
+      color: var(--muted);
+      margin: 10px 0 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--ink);
+      color: var(--panel);
+      padding: 13px 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: none; }
+
+    /* Toast Notification System */
+    #app-notification-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 99999;
+      max-width: 440px;
+      min-width: 280px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: auto;
+    }
+    #app-notification-toast.toast-hidden {
+      opacity: 0 !important;
+      transform: translateY(20px) !important;
+      pointer-events: none !important;
+      display: none !important;
+    }
+    #app-notification-toast.toast-anim-out {
+      opacity: 0 !important;
+      transform: translateY(16px) !important;
+      pointer-events: none !important;
+    }
+    /* Toast Color Variants - Green for success, Red for error */
+    #app-notification-toast.toast-success {
+      background: #0d2818;
+      color: #f0fdf4;
+      border: 1.5px solid #22c55e;
+      box-shadow: 0 14px 34px rgba(34, 197, 94, 0.28);
+    }
+    #app-notification-toast.toast-success .toast-icon {
+      color: #4ade80;
+    }
+    #app-notification-toast.toast-error {
+      background: #2e090d;
+      color: #fef2f2;
+      border: 1.5px solid #ef4444;
+      box-shadow: 0 14px 34px rgba(239, 68, 68, 0.28);
+    }
+    #app-notification-toast.toast-error .toast-icon {
+      color: #f87171;
+    }
+    #app-notification-toast.toast-warning {
+      background: #2b1d07;
+      color: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 14px 34px rgba(245, 158, 11, 0.25);
+    }
+    #app-notification-toast.toast-warning .toast-icon {
+      color: #fbbf24;
+    }
+    #app-notification-toast.toast-info {
+      background: #0c1c33;
+      color: #eff6ff;
+      border: 1.5px solid #3b82f6;
+      box-shadow: 0 14px 34px rgba(59, 130, 246, 0.25);
+    }
+    #app-notification-toast.toast-info .toast-icon {
+      color: #60a5fa;
+    }
+
+    /* Light Theme Variants */
+    html:not(.dark) #app-notification-toast.toast-success {
+      background: #f0fdf4;
+      color: #14532d;
+      border: 1.5px solid #86efac;
+      box-shadow: 0 14px 34px rgba(34, 197, 94, 0.2);
+    }
+    html:not(.dark) #app-notification-toast.toast-success .toast-icon {
+      color: #16a34a;
+    }
+    html:not(.dark) #app-notification-toast.toast-error {
+      background: #fef2f2;
+      color: #7f1d1d;
+      border: 1.5px solid #fca5a5;
+      box-shadow: 0 14px 34px rgba(239, 68, 68, 0.2);
+    }
+    html:not(.dark) #app-notification-toast.toast-error .toast-icon {
+      color: #dc2626;
+    }
+    html:not(.dark) #app-notification-toast.toast-warning {
+      background: #fffbeb;
+      color: #78350f;
+      border: 1.5px solid #fde68a;
+      box-shadow: 0 14px 34px rgba(245, 158, 11, 0.2);
+    }
+    html:not(.dark) #app-notification-toast.toast-warning .toast-icon {
+      color: #d97706;
+    }
+    html:not(.dark) #app-notification-toast.toast-info {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1.5px solid #bfdbfe;
+      box-shadow: 0 14px 34px rgba(59, 130, 246, 0.2);
+    }
+    html:not(.dark) #app-notification-toast.toast-info .toast-icon {
+      color: #2563eb;
+    }
+
+    /* Mobile Nav */
+    .mobile-nav { display: none; }
+
+    @media (max-width: 1100px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid, .analysis-grid, .plans-layout, .leader-layout, .entertainment-grid {
+        grid-template-columns: 1fr;
+      }
+      .exercise-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 780px) {
+      .app { display: block; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 256px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, .35);
+      }
+      .sidebar.open { display: flex; }
+      .topbar { height: 66px; padding: 0 16px; }
+      .menu-btn { display: grid; }
+      .search { max-width: none; }
+      .search kbd, .avatar > div:not(.avatar-mark) { display: none; }
+      .content { padding: 22px 16px 88px; }
+      .page-head { align-items: flex-start; flex-direction: column; }
+      .page-head h1 { font-size: 30px; }
+      .head-actions { width: 100%; }
+      .head-actions .btn { flex: 1; }
+      .mobile-nav {
+        position: fixed;
+        z-index: 25;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        padding: 8px;
+        display: flex;
+        justify-content: space-around;
+        background: color-mix(in srgb, var(--panel) 94%, transparent);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+      }
+      .mobile-nav button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        gap: 3px;
+        font-size: 9px;
+        font-weight: 600;
+      }
+      .mobile-nav button.active { color: var(--ink); }
+      .mobile-nav .icon { width: 18px; height: 18px; }
+    }
+    @media (max-width: 560px) {
+      .metrics, .exercise-grid, .mini-games { grid-template-columns: 1fr; }
+      .activity-chart { height: 200px; }
+      .competition-hero { grid-template-columns: 1fr; }
+      .competition-score { min-height: 190px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Global Icon Symbols for High Performance Rendering -->
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="9" r="2.5"/><path d="M8 18c.5-3 1.7-4.5 4-4.5s3.5 1.5 4 4.5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 5 14h7l-1 8 8-12h-7l1-8Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v4c0 4-1.5 6-4 6S8 12 8 8V4Z"/><path d="M8 6H4c0 4 1.3 6 4.5 6M16 6h4c0 4-1.3 6-4.5 6M12 14v4M8 21h8M9 18h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c.4-4 2-6 6-6s5.6 2 6 6M16 5.5a3 3 0 0 1 0 5.8M17 14c2.6.4 3.7 2.2 4 5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-5-3-8-6-12 0 4-2 6-4 8-1.5 1.5-2 3-2 4 0 4 2 7 5 7Z"/><path d="M12 22c2 0 3.5-1.6 3.5-3.5 0-2-1.2-3.5-2.7-5-.2 2-1 2.7-2 3.6-.5.5-.8 1-.8 1.7 0 1.8.8 3.2 2 3.2Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </defs></svg>
+
+  <div class="app">
+    <!-- ASIDE: Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-context">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--lime)] shadow-[0_0_10px_var(--lime)]"></span>
+          <strong class="font-bold tracking-tight text-white text-[15px]">STREAK.FIT</strong>
+        </div>
+        <span class="text-xs text-[var(--sidebar-muted)]" data-i18n="brand_tagline">AI Physical Activity Assessment</span>
+      </div>
+
+      <!-- Athlete Navigation Wrap -->
+      <div id="sidebar-athlete-wrap" class="flex flex-col flex-1">
+        <nav class="side-nav" aria-label="Điều hướng vận động viên" data-i18n-title="sidebar_nav_aria">
+          <a id="nav-dashboard" class="nav-btn active cursor-pointer" onclick="switchView('dashboard')">
+            <svg class="icon"><use href="#i-grid"/></svg>
+            <span data-i18n="nav_dashboard">Tổng quan</span>
+          </a>
+          <a id="nav-studio" class="nav-btn cursor-pointer" onclick="switchView('studio')">
+            <svg class="icon"><use href="#i-scan"/></svg>
+            <span data-i18n="nav_studio">Phân tích tư thế</span>
+            <span class="count">AI 60FPS</span>
+          </a>
+          <a id="nav-benchmarks" class="nav-btn cursor-pointer" onclick="switchView('benchmarks')">
+            <svg class="icon"><use href="#i-bolt"/></svg>
+            <span data-i18n="nav_benchmarks">Bài tập &amp; Chuẩn</span>
+          </a>
+          <a id="nav-ghost" class="nav-btn cursor-pointer" onclick="switchView('ghost')">
+            <svg class="icon"><use href="#i-play"/></svg>
+            <span data-i18n="nav_ghost">Vận động &amp; Đấu ma</span>
+          </a>
+          <a id="nav-leaderboard" class="nav-btn cursor-pointer" onclick="switchView('leaderboard')">
+            <svg class="icon"><use href="#i-trophy"/></svg>
+            <span data-i18n="nav_leaderboard">Thi đua &amp; Xếp hạng</span>
+          </a>
+          <a id="nav-settings" class="nav-btn cursor-pointer" onclick="switchView('settings')">
+            <svg class="icon"><use href="#i-settings"/></svg>
+            <span data-i18n="nav_settings">Cài đặt cá nhân</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Admin Navigation Wrap -->
+      <div id="sidebar-admin-wrap" class="hidden flex-col flex-1 mt-4 pt-4 border-t border-white/10">
+        <div class="px-2 pb-2 text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold" data-i18n="admin_portal_tag">CỔNG QUẢN TRỊ</div>
+        <nav id="sidebar-admin-nav" class="side-nav">
+          <a id="nav-admin-telemetry" class="nav-btn active cursor-pointer" onclick="adminScrollTo('telemetry')">
+            <svg class="icon"><use href="#i-grid"/></svg><span>Hệ thống</span>
+          </a>
+          <a id="nav-admin-users" class="nav-btn cursor-pointer" onclick="adminScrollTo('users')">
+            <svg class="icon"><use href="#i-users"/></svg><span>Vận động viên</span>
+          </a>
+          <a id="nav-admin-events" class="nav-btn cursor-pointer" onclick="adminScrollTo('events')">
+            <svg class="icon"><use href="#i-calendar"/></svg><span>Sự kiện</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Bottom Engine Status -->
+      <div class="side-bottom">
+        <div class="status-card">
+          <div class="status-line">
+            <i class="pulse"></i>
+            <strong id="sidebar-engine-status" data-i18n="engine_ready">AI Pose Engine Sẵn Sàng</strong>
+            <span id="sidebar-fps-indicator" class="hidden">60 FPS</span>
+          </div>
+          <p id="sidebar-engine-desc" data-i18n="engine_desc">WebGL GPU 60 FPS · NSCA Biomechanics Offline</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN: Central Application Area -->
+    <main class="main">
+      <!-- Topbar Header -->
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Mở menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+
+        <label class="search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="globalSearch" type="search" placeholder="Tìm bài tập, sự kiện, thử thách..." data-i18n-placeholder="search_placeholder"/>
+          <kbd>⌘ K</kbd>
+        </label>
+
+        <!-- Admin Header Status -->
+        <div id="header-status-admin" class="hidden items-center gap-2">
+          <span id="header-admin-active-badge" class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold" data-i18n="admin_active_badge">ADMIN ACTIVE</span>
+        </div>
+        <div id="header-admin-actions" class="hidden items-center gap-2"></div>
+
+        <!-- Athlete Header Status -->
+        <div id="header-status-athlete" class="flex items-center gap-2">
+          <span id="user-display-name" class="hidden"></span>
+          <span id="user-display-elo" class="hidden"></span>
+          <span id="user-streak-badge" class="hidden"></span>
+        </div>
+
+        <div class="top-actions" id="header-user-actions">
+          <!-- Theme toggle -->
+          <button class="icon-btn" onclick="toggleThemeMode()" aria-label="Giao diện" title="Đổi chế độ Sáng / Tối">
+            <span class="material-symbols-outlined text-[18px] theme-icon-shared">light_mode</span>
+            <span id="theme-toggle-icon" class="hidden">light_mode</span>
+          </button>
+
+          <!-- Language Selector -->
+          <div class="relative flex items-center">
+            <select id="header-lang-select" onchange="changeLanguage(this.value)" class="bg-[var(--panel)] text-[var(--ink)] border border-[var(--line)] text-xs font-semibold py-2 px-2.5 rounded-xl focus:outline-none cursor-pointer">
+              <option value="vi" selected>[VN] VIE</option>
+              <option value="en">[GB] ENG</option>
+              <option value="zh">[CN] ZHO</option>
+              <option value="ja">[JP] JPN</option>
+            </select>
+          </div>
+
+          <!-- Notification button -->
+          <button class="icon-btn" aria-label="Thông báo" id="notifyBtn" onclick="showNotificationToast('Hệ thống hoạt động tối ưu trên nền tảng WebGL GPU.')">
+            <svg class="icon"><use href="#i-bell"/></svg><i class="dot"></i>
+          </button>
+
+          <!-- User Avatar & Callsign -->
+          <div class="avatar cursor-pointer" onclick="openAthleteProfileModal(currentUser ? currentUser.id : null)" title="Xem hồ sơ cá nhân">
+            <div class="avatar-mark" id="header-user-avatar-mark">M</div>
+            <div>
+              <strong id="header-user-callsign" data-i18n="user_callsign_default">Vận động viên</strong>
+              <span id="header-user-tier-badge" data-i18n="user_tier_default">Tân binh</span>
+            </div>
+          </div>
+
+          <!-- Logout button -->
+          <button class="icon-btn" onclick="logoutUser()" aria-label="Đăng xuất" title="Đăng xuất">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Views Wrapper -->
+      <div class="content">
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section class="page" id="view-dashboard">
+          <div class="page-head">
+            <div>
+              <h1 data-i18n="dash_welcome_title">Nhịp vận động hôm nay</h1>
+              <p data-i18n="dash_welcome_sub">Tổng hợp nhanh phiên tập, chất lượng động tác và tiến độ tuần.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn" onclick="openTrainingPlansModal()">
+                <svg class="icon"><use href="#i-calendar"/></svg>
+                <span data-i18n="btn_view_plans">Xem kế hoạch</span>
+              </button>
+              <button class="btn primary" onclick="switchView('studio')">
+                <svg class="icon"><use href="#i-scan"/></svg>
+                <span data-i18n="btn_start_analysis">Bắt đầu phân tích</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Top Metrics -->
+          <div class="grid metrics">
+            <!-- Metric 1: Streak -->
+            <article class="metric">
+              <div class="metric-top">
+                <div class="metric-icon"><svg class="icon"><use href="#i-fire"/></svg></div>
+                <span class="trend" id="dash-streak-freezes">Bảo vệ: 2</span>
+              </div>
+              <div class="value" id="dash-streak-header">0</div>
+              <p data-i18n="current_streak_desc">Ngày liên tiếp · Streak Guardian</p>
+              <div class="hidden">
+                <span id="dash-guardian-streak">0</span>
+                <span id="dash-guardian-best">0</span>
+                <span id="dash-guardian-freezes">0</span>
+              </div>
+            </article>
+
+            <!-- Metric 2: Duration / Time -->
+            <article class="metric">
+              <div class="metric-top">
+                <div class="metric-icon"><svg class="icon"><use href="#i-clock"/></svg></div>
+                <span class="trend" data-i18n="weekly_duration_trend">+8 phút</span>
+              </div>
+              <div class="value">48'</div>
+              <p>Thời lượng tập tuần này</p>
+            </article>
+
+            <!-- Metric 3: Form Accuracy -->
+            <article class="metric">
+              <div class="metric-top">
+                <div class="metric-icon"><svg class="icon"><use href="#i-bolt"/></svg></div>
+                <span class="trend" id="dash-target-delta" data-i18n="nsca_standard_badge">Chuẩn NSCA</span>
+              </div>
+              <div class="value" id="dash-ghost-form">92%</div>
+              <p data-i18n="form_accuracy_label">Điểm kỹ thuật trung bình</p>
+            </article>
+
+            <!-- Metric 4: ELO / Rank -->
+            <article class="metric">
+              <div class="metric-top">
+                <div class="metric-icon"><span id="dash-tier-icon" class="material-symbols-outlined text-xl">shield_person</span></div>
+                <span class="trend" id="dash-tier-name">Tân Binh</span>
+              </div>
+              <div class="value" id="dash-tier-elo">1,000</div>
+              <p id="dash-tier-target-text" data-i18n="elo_community_label">Hạng ELO cộng đồng</p>
+            </article>
+          </div>
+
+          <!-- Dashboard Main Grid -->
+          <div class="grid dashboard-grid">
+            <!-- Left Column: 7-Day Curve & Daily Circuit -->
+            <div class="space-y-4">
+              <!-- 7-Day Curve -->
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Cường độ 7 ngày</h2>
+                    <p>Phút vận động theo ngày chuẩn động học</p>
+                  </div>
+                  <button class="link-btn" data-i18n="btn_this_week">Tuần này</button>
+                </div>
+                <div class="activity-chart">
+                  <div class="yaxis"><span>60</span><span>40</span><span>20</span><span>0</span></div>
+                  <div class="plot">
+                    <svg viewBox="0 0 700 200" preserveAspectRatio="none" aria-label="Biểu đồ hoạt động bảy ngày">
+                      <defs>
+                        <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stop-color="#b7f52b" stop-opacity=".3"/>
+                          <stop offset="1" stop-color="#b7f52b" stop-opacity="0"/>
+                        </linearGradient>
+                      </defs>
+                      <path class="chart-area" d="M0 150 C70 145 80 78 150 96 S240 150 300 104 S390 42 450 68 S540 130 600 62 S660 40 700 28 L700 180 L0 180Z"/>
+                      <path class="chart-line" d="M0 150 C70 145 80 78 150 96 S240 150 300 104 S390 42 450 68 S540 130 600 62 S660 40 700 28"/>
+                      <circle class="chart-dot" cx="700" cy="28" r="5"/>
+                    </svg>
+                    <div class="days"><span data-i18n="day_mon">T2</span><span data-i18n="day_tue">T3</span><span data-i18n="day_wed">T4</span><span data-i18n="day_thu">T5</span><span data-i18n="day_fri">T6</span><span data-i18n="day_sat">T7</span><span data-i18n="day_sun">CN</span></div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Today's Routine / Daily Circuit Roadmap -->
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2>Lộ trình hôm nay</h2>
+                      <span id="dash-circuit-manifest-tag" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-lime-400/20 text-lime-400 font-bold border border-lime-400/30">CIRCUIT NSCA</span>
+                    </div>
+                    <p>Thời lượng: <span id="dash-circuit-total-time" class="font-mono text-xs font-bold text-ink">25 PHÚT</span> · Thưởng: <span id="dash-circuit-xp-bounty" class="font-mono text-xs font-bold text-lime-500">+350 XP</span></p>
+                  </div>
+                  <button class="link-btn" onclick="openTrainingPlansModal()">Đổi giáo án</button>
+                </div>
+                <div id="dash-circuit-steps-container" class="space-y-2">
+                  <!-- Injected dynamically by app.js -->
+                </div>
+              </article>
+
+              <!-- AI Personalized Assessment Card -->
+              <article class="card" id="dash-ai-assessment-card">
+                <div class="card-head">
+                  <div class="flex items-center gap-2">
+                    <img src="/static/icons/ai-brain.svg" class="w-5 h-5 object-contain" alt="AI Brain"/>
+                    <div>
+                      <h2 id="dash-ai-card-title" data-i18n="dash_ai_card_title">Tư vấn thể trạng & Sinh trắc học AI</h2>
+                      <p id="dash-ai-card-sub" data-i18n="dash_ai_card_sub">Khuyến nghị góc khớp cá nhân hóa từ Groq AI</p>
+                    </div>
+                  </div>
+                  <button type="button" class="btn primary text-xs py-1.5 px-3 flex items-center gap-1.5 shrink-0" onclick="openAiOnboardingModal()">
+                    <img src="/static/icons/sparkles.svg" class="w-3.5 h-3.5" alt="sparkles"/>
+                    <span data-i18n="btn_ai_consult">Tư vấn lại với AI</span>
+                  </button>
+                </div>
+                
+                <!-- 4 Biometric Metric Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+                  <div class="p-2.5 rounded-xl bg-[var(--panel-2)] text-center">
+                    <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_bmi">Chỉ số BMI</span>
+                    <strong id="dash-ai-bmi-display" class="font-mono text-sm font-bold text-[var(--ink)]">21.9 • Lý tưởng</strong>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[var(--panel-2)] text-center">
+                    <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_hw">Chiều cao & Cân nặng</span>
+                    <strong id="dash-ai-hw-display" class="font-mono text-sm font-bold text-[var(--ink)]">172cm • 65kg</strong>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[var(--panel-2)] text-center">
+                    <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_frequency">Tần suất</span>
+                    <strong id="dash-ai-days-display" class="font-mono text-sm font-bold text-[var(--ink)]">4 ngày/tuần</strong>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[var(--panel-2)] text-center">
+                    <span class="text-[10px] text-[var(--muted)] block" data-i18n="goal_label">Mục tiêu</span>
+                    <strong id="dash-ai-goal-display" class="font-mono text-sm font-bold text-[var(--ink)]">Sức Mạnh</strong>
+                  </div>
+                </div>
+
+                <!-- Clinical AI Biomechanical Assessment Snippet -->
+                <div class="p-3 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20" data-i18n="ai_assessment_tag">ĐÁNH GIÁ CHUYÊN MÔN</span>
+                  </div>
+                  <p id="dash-ai-assessment-snippet" class="text-xs text-[var(--muted)] leading-relaxed">
+                    Hệ thống AI tự động tối ưu hóa góc hạ hông squat và góc khóa khuỷu tay pushup theo cấu trúc giải phẫu học cơ thể bạn.
+                  </p>
+                </div>
+
+                <!-- 3 Biomechanical Clinical Recommendations -->
+                <div id="dash-ai-recommendations-wrap" class="p-3 rounded-xl bg-[var(--panel-2)] border border-[var(--line)]">
+                  <span class="text-[11px] font-bold text-[var(--ink)] block mb-1.5" data-i18n="ai_clinical_recs_title">Khuyến nghị sinh cơ học thời gian thực:</span>
+                  <ul id="dash-ai-recommendations-list" class="space-y-1 text-xs text-[var(--muted)] list-disc pl-4">
+                    <li>Hạ hông đùi song song với mặt sàn (góc khớp gối đạt 90°-100°) để tối ưu kích hoạt cơ đùi và mông.</li>
+                    <li>Giữ cột sống trung tính, siết cơ bụng khi hạ người để giải phóng áp lực đĩa đệm thắt lưng.</li>
+                    <li>Duy trì nhịp thở: Hít sâu bằng mũi khi hạ người, thở mạnh bằng miệng khi phát lực đẩy lên.</li>
+                  </ul>
+                </div>
+
+                <!-- Preserved legacy IDs for compatibility -->
+                <div class="hidden">
+                  <span id="dash-quick-routine-title"></span>
+                  <span id="dash-quick-routine-time"></span>
+                  <div id="dash-quick-routine-pills"></div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Right Column: Goal Ring, Calendar Heatmap, Events -->
+            <div class="space-y-4">
+              <!-- Circular Goal Ring -->
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Mục tiêu phiên tập</h2>
+                    <p>Tiến độ reps &amp; ELO hiện tại</p>
+                  </div>
+                </div>
+                <div class="goal-ring mt-0 pt-0 border-t-0">
+                  <div class="ring">
+                    <strong id="dash-goal-pct">0%</strong>
+                  </div>
+                  <ul>
+                    <li>Mục tiêu: <b id="dash-goal-text">0 / 20 Reps</b></li>
+                    <li>Hôm qua: <b id="dash-ghost-reps">0 Reps</b></li>
+                    <li>Cần thực hiện: <b id="dash-target-reps">20 Reps</b></li>
+                  </ul>
+                </div>
+                <div id="dash-goal-bar" class="hidden"></div>
+                <div id="dash-tier-progress-bar" class="hidden"></div>
+                <div id="dash-tier-needed-text" class="hidden"></div>
+                <div id="dash-tier-min-label" class="hidden">1,000</div>
+                <div id="dash-tier-next-label" class="hidden">1,400</div>
+              </article>
+
+              <!-- Monthly Activity Heatmap -->
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 id="heatmap-month-title" data-i18n="heatmap_title">Lịch tập luyện</h2>
+                    <p data-i18n="heatmap_sub">Chuỗi rèn luyện theo tháng</p>
+                  </div>
+                  <div class="flex items-center gap-1 font-mono text-xs">
+                    <button onclick="changeHeatmapMonth(-1)" class="p-1 hover:text-[var(--lime)] font-bold">‹</button>
+                    <span id="heatmap-month-label" class="font-bold">10/2026</span>
+                    <button onclick="changeHeatmapMonth(1)" class="p-1 hover:text-[var(--lime)] font-bold">›</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-mono text-[var(--muted)] mb-2" id="heatmap-weekday-labels">
+                  <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+                </div>
+                <div id="heatmap-calendar-grid" class="calendar-grid">
+                  <!-- Calendar days injected by app.js -->
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-[var(--muted)] mt-3 pt-2 border-t border-[var(--line)]">
+                  <span data-i18n="legend_less">Ít</span>
+                  <div class="flex items-center gap-1.5">
+                    <div class="w-3 h-3 rounded bg-[var(--panel-2)] border border-[var(--line)]" title="0 reps"></div>
+                    <div class="w-3 h-3 rounded bg-emerald-500/30 border border-emerald-500/50" title="1-49 reps"></div>
+                    <div class="w-3 h-3 rounded bg-[var(--lime)] border border-[var(--lime)]" title="50+ reps"></div>
+                  </div>
+                  <span data-i18n="legend_more">Nhiều</span>
+                </div>
+                <div id="monthly-heatmap-container" class="hidden"></div>
+              </article>
+
+              <!-- Events Section -->
+              <article class="card" id="dash-events-section">
+                <div class="card-head">
+                  <div>
+                    <h2>Sự kiện cộng đồng</h2>
+                    <p>Thử thách &amp; giải đấu ELO</p>
+                  </div>
+                  <button class="link-btn" onclick="switchView('leaderboard')" data-i18n="btn_all_events">Tất cả</button>
+                </div>
+                <div id="dash-events-container" class="space-y-2">
+                  <!-- Injected dynamically by app.js -->
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Bottom Biomechanics Insight Banner -->
+          <article class="insight">
+            <div>
+              <h3>Điểm cần cải thiện: Độ sâu Squat &amp; Kiểm soát hạ hông</h3>
+              <p>Dữ liệu động học chỉ ra góc gối trung bình đang cao hơn vùng mục tiêu 90°. Hãy giảm tốc ở pha hạ trọng tâm và giữ gót chân ổn định trên mặt sàn.</p>
+            </div>
+            <button class="btn" onclick="switchView('studio')">
+              <span data-i18n="btn_train_with_ai">Luyện với AI</span> <svg class="icon"><use href="#i-arrow"/></svg>
+            </button>
+          </article>
+        </section>
+
+        <!-- ==================== VIEW 2: STUDIO (POSE ANALYSIS) ==================== -->
+        <section class="page hidden" id="view-studio" data-sf-root>
+          <div class="page-head">
+            <div>
+              <h1>Phân tích tư thế</h1>
+              <p>Khung theo dõi skeleton, góc khớp, nhịp lặp và phản hồi tức thời.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn" id="calibrateBtn" data-sf-action="recalibrate" onclick="recalibrateStudio()">
+                <svg class="icon"><use href="#i-scan"/></svg><span data-i18n="btn_recalibrate_studio">Căn chỉnh lại</span>
+              </button>
+              <button class="btn" onclick="openPhoneCamModal()">
+                <span class="material-symbols-outlined text-[16px]">smartphone</span><span data-i18n="btn_phone_cam_60fps">Camera Điện Thoại 60FPS</span>
+              </button>
+              <button class="btn" id="studio-voice-btn" onclick="toggleStudioVoice()">
+                <span class="material-symbols-outlined text-[16px]">volume_up</span><span id="studio-voice-btn-text" data-i18n="coach_voice_status_on">HLV: BẬT</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid analysis-grid">
+            <!-- Left: Camera Stage -->
+            <article class="card camera" id="cameraCard">
+              <div class="camera-stage">
+                <!-- 60 FPS Video Feed -->
+                <video id="studio-webcam" data-sf-video autoplay playsinline muted></video>
+                <!-- Canvas Skeleton Layer (Lime #b7f52b) -->
+                <canvas id="studio-canvas" data-sf-canvas></canvas>
+
+                <!-- Calibration Countdown Overlay -->
+                <div id="studio-countdown-overlay" data-sf-overlay="calibration" class="hidden absolute inset-0 z-30 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center text-center p-6">
+                  <span id="studio-countdown-num" data-sf-bind="calibration_num" class="font-mono text-8xl font-black text-[var(--lime)] animate-bounce mb-4">3</span>
+                  <p id="studio-countdown-msg" data-sf-bind="calibration_msg" class="text-sm font-semibold text-white/90" data-i18n="studio_prep_pose">Chuẩn bị tư thế trước camera...</p>
+                </div>
+
+                <!-- Top Badges Overlay -->
+                <div class="camera-top">
+                  <div class="live">
+                    <i></i>
+                    <span id="studio-fps-display" data-sf-bind="fps">60 FPS (16ms)</span>
+                  </div>
+                  <div class="timer" id="studio-live-timer" data-sf-bind="timer">00:00</div>
+                </div>
+
+                <!-- Biomechanical Live Angle Badges Overlay -->
+                <div class="absolute top-16 left-5 z-10 flex flex-col gap-2">
+                  <div class="flex items-center gap-2 bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10">
+                    <span id="studio-primary-angle-badge" class="font-mono text-[10px] text-[var(--lime)] font-bold" data-i18n="badge_knee_angle">GÓC GỐI:</span>
+                    <strong id="studio-primary-angle-val" class="font-mono text-sm font-bold text-white">--°</strong>
+                    <span id="studio-primary-angle-status" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-lime-400/20 text-lime-400 font-bold" data-i18n="badge_optimal">CHUẨN</span>
+                  </div>
+                  <div class="flex items-center gap-2 bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10">
+                    <span id="studio-torso-angle-badge" class="font-mono text-[10px] text-amber-400 font-bold" data-i18n="badge_torso_angle">GÓC THÂN:</span>
+                    <strong id="studio-torso-angle-val" class="font-mono text-sm font-bold text-white">--°</strong>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span id="chk-depth-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-lime-400/20 text-lime-400 border border-lime-400/30" data-i18n="badge_depth_valid">ĐỘ SÂU CHUẨN</span>
+                    <span id="chk-plank-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-lime-400/20 text-lime-400 border border-lime-400/30" data-i18n="badge_spine_neutral">TRỤC THÂN THẲNG</span>
+                  </div>
+                </div>
+
+                <!-- Bottom Coach Feedback & Rep Counter Overlay -->
+                <div class="camera-bottom">
+                  <div class="coach-cue" id="studio-feedback-banner" data-sf-banner="feedback">
+                    <div class="flex items-center gap-1.5">
+                      <span id="studio-feedback-icon" data-sf-icon="feedback" class="text-[var(--lime)] font-bold inline-flex items-center justify-center"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                      <span id="studio-feedback-prefix" data-sf-bind="state_prefix" class="font-mono text-[10px] text-[var(--lime)] font-bold" data-i18n="coach_cue_header">HƯỚNG DẪN KỸ THUẬT</span>
+                    </div>
+                    <strong id="studio-feedback-text" data-sf-bind="feedback" data-i18n="coach_cue_initial">Đứng toàn thân trong khung hình để bắt đầu.</strong>
+                  </div>
+
+                  <div class="rep-display">
+                    <span data-i18n="rep_counter_title">LẦN LẶP</span>
+                    <div class="flex items-baseline justify-end gap-1">
+                      <strong id="studio-rep-counter" data-sf-bind="reps">0</strong>
+                      <span id="studio-rep-target-slash" data-sf-bind="reps_slash" class="font-mono text-sm text-[var(--muted)]">/ 15</span>
+                    </div>
+                    <span id="studio-reps-left" data-sf-bind="reps_left" class="text-[10px] text-[var(--muted)]">15 lần còn lại</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right: Studio Controls Panel -->
+            <aside class="analysis-panel">
+              <!-- Exercise Switcher -->
+              <article class="card">
+                <div class="select-row">
+                  <label data-i18n="current_analyzing_exercise">BÀI TẬP ĐANG PHÂN TÍCH</label>
+                  <div class="flex gap-2">
+                    <button id="btn-studio-squat" data-sf-action="select-exercise" data-sf-exercise="squat" onclick="selectStudioExercise('squat')" class="tab active flex-1 py-2 text-center" data-i18n="exercise_squat_label">Squat</button>
+                    <button id="btn-studio-pushup" data-sf-action="select-exercise" data-sf-exercise="pushup" onclick="selectStudioExercise('pushup')" class="tab flex-1 py-2 text-center" data-i18n="exercise_pushup_label">Hít Đất</button>
+                  </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-[var(--line)]">
+                  <span id="studio-exercise-step" class="text-[10px] font-mono text-[var(--muted)]" data-i18n="step_one_of_two">BƯỚC 1/2</span>
+                  <h3 id="studio-exercise-name" class="font-bold text-base mt-0.5" data-i18n="squat_technique_title">Squat Kỹ Thuật</h3>
+                  <p id="studio-exercise-criteria" class="text-xs text-[var(--muted)] mt-1" data-i18n="squat_criteria">Góc gối ≤ 95° · Lưng nghiêng ≤ 45° · Khóa khớp ≥ 145°</p>
+                </div>
+                <div class="mt-3">
+                  <div class="flex justify-between items-center text-xs">
+                    <strong id="studio-current-set" class="font-mono" data-i18n="set_one_of_three">HIỆP 1 / 3</strong>
+                    <span id="studio-target-label" class="font-mono text-[var(--muted)]" data-i18n="target_reps_fmt">Mục tiêu: 12</span>
+                  </div>
+                  <div id="studio-segmented-bar" data-sf-segments="reps" class="flex gap-1.5 my-2 h-2"></div>
+                  <span id="studio-completed-label" class="text-[10px] text-[var(--muted)] block text-right" data-i18n="completed_reps_fmt">Đã hoàn thành: 0</span>
+                </div>
+              </article>
+
+              <!-- Technical Score & Circular Gauge -->
+              <article class="card">
+                <div class="card-head mb-3">
+                  <div>
+                    <h2>Điểm kỹ thuật</h2>
+                    <p>Cập nhật theo góc sinh cơ học</p>
+                  </div>
+                </div>
+                <div class="score-box">
+                  <div class="relative w-[106px] h-[106px] flex items-center justify-center">
+                    <svg class="w-24 h-24 transform -rotate-90">
+                      <circle cx="48" cy="48" r="40" stroke="var(--panel-2)" stroke-width="8" fill="none"/>
+                      <path id="studio-circle-progress" data-sf-ring="form_score" stroke="var(--lime)" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" d="M 48,8 a 40,40 0 1 1 0,80 a 40,40 0 1 1 0,-80"/>
+                    </svg>
+                    <div id="studio-circle-text" data-sf-bind="form_score" class="absolute font-mono font-bold text-xl text-[var(--ink)]">--%</div>
+                  </div>
+                  <div class="score-copy">
+                    <h3 id="studio-score-title" data-sf-bind="score_title">Chuẩn kỹ thuật NSCA / IPF</h3>
+                    <p id="studio-score-desc" data-sf-bind="score_desc">Hạ hông đạt góc gối ≤ 95°, giữ lưng nghiêng ≤ 45° và đầu gối hướng theo mũi chân.</p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Real-time Angles & Biomechanics Feedback -->
+              <article class="card session-card">
+                <div class="angles">
+                  <div class="angle-row">
+                    <label id="studio-panel-primary-label" data-i18n="angle_knee_elbow">Khớp gối / Khuỷu tay</label>
+                    <b id="scoreValue" data-sf-bind="primary_angle">--°</b>
+                    <div class="bar"><i id="studio-panel-primary-bar" data-sf-bar="primary_angle" style="width: 0%"></i></div>
+                  </div>
+                  <div class="angle-row">
+                    <label id="studio-panel-torso-label" data-i18n="angle_torso_inclination">Độ nghiêng thân người</label>
+                    <b id="torsoScoreValue" data-sf-bind="torso_angle">--°</b>
+                    <div class="bar"><i id="studio-panel-torso-bar" data-sf-bar="torso_angle" style="width: 0%"></i></div>
+                  </div>
+                </div>
+
+                <!-- Upcoming Stage Box -->
+                <div class="mt-4 p-3 rounded-xl bg-[var(--panel-2)] border border-[var(--line)]">
+                  <span id="studio-upcoming-stage" class="text-[9px] font-mono text-[var(--muted)] uppercase block" data-i18n="upcoming_stage_tag">GIAI ĐOẠN TIẾP THEO</span>
+                  <div class="flex items-center gap-2 mt-1">
+                    <span id="studio-upcoming-icon" class="w-5 h-5 flex items-center justify-center"><img src="/static/icons/timer.svg" class="w-4 h-4 object-contain" alt="timer"/></span>
+                    <div>
+                      <h4 id="studio-upcoming-title" class="font-bold text-xs">Nghỉ phục hồi</h4>
+                      <span id="studio-upcoming-sub" class="text-[10px] text-[var(--muted)]">60 giây hồi sức trước hiệp mới</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Toggle / Start Camera Button -->
+                <button id="btn-camera-toggle" data-sf-action="toggle-camera" onclick="toggleCameraStream()" class="btn primary w-full py-3 mt-4 flex items-center justify-center gap-2">
+                  <svg class="icon"><use href="#i-scan"/></svg>
+                  <span id="camera-btn-text" data-sf-bind="camera_btn_text" data-i18n="btn_start_camera">Bật camera &amp; bắt đầu</span>
+                </button>
+
+                <!-- Finish Workout Action -->
+                <button id="btn-studio-finish-workout" onclick="promptEndWorkoutModal()" class="btn w-full py-3 mt-2 flex items-center justify-center gap-2">
+                  <span id="studio-finish-btn-text" data-i18n="btn_finish_workout">KẾT THÚC BÀI TẬP</span>
+                  <span id="studio-elo-preview-pill" data-sf-bind="elo_preview" class="font-mono text-xs px-2 py-0.5 rounded-full bg-black/20 text-[#0c140e] font-bold">+0 ELO</span>
+                </button>
+
+                <p class="text-[10px] text-[var(--muted)] flex items-center gap-1.5 mt-2.5">
+                  <svg class="icon w-3.5 h-3.5"><use href="#i-lock"/></svg>
+                  <span data-i18n="privacy_gpu_note">Video được phân tích trực tiếp trên GPU máy bạn, không tải lên server.</span>
+                </p>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: BENCHMARKS & EXERCISES ==================== -->
+        <section class="page hidden" id="view-benchmarks">
+          <div class="page-head">
+            <div>
+              <h1 data-i18n="bench_title">Thư viện bài tập &amp; Chuẩn NSCA</h1>
+              <p>Tiêu chuẩn động học góc khớp, video đánh giá offline và thư viện bài tập.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn primary" onclick="triggerBenchmarkUpload()">
+                <span class="material-symbols-outlined text-[16px]">upload_file</span>
+                <span data-i18n="btn_upload_video">Tải Video Đánh Giá AI</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter bar -->
+          <div class="filterbar">
+            <button id="bench-filter-all" class="tab active" onclick="filterBenchmarks('all')" data-i18n="filter_all">Tất cả</button>
+            <button id="bench-filter-squat" class="tab" onclick="filterBenchmarks('squat')" data-i18n="filter_squat">Squat</button>
+            <button id="bench-filter-pushup" class="tab" onclick="filterBenchmarks('pushup')" data-i18n="filter_pushup">Hít đất</button>
+            <button id="bench-filter-long" class="tab" onclick="filterBenchmarks('long')" data-i18n="filter_endurance">Thử thách dài</button>
+          </div>
+
+          <!-- Vector Geometric Exercise Art Cards -->
+          <div class="grid exercise-grid mb-6">
+            <!-- Exercise 1: Squat -->
+            <article class="card exercise-card">
+              <div class="exercise-art">
+                <div class="figure">
+                  <i class="f-head"></i><i class="f-body"></i><i class="f-arm"></i><i class="f-leg one"></i><i class="f-leg two"></i>
+                </div>
+              </div>
+              <div class="body">
+                <h3>Squat Kỹ Thuật</h3>
+                <p>Theo dõi góc gối ≤ 95°, lưng nghiêng ≤ 45°, đối xứng hai chân và khóa khớp ≥ 145°.</p>
+                <div class="exercise-foot">
+                  <span class="difficulty">CƠ BẢN</span>
+                  <button class="link-btn" onclick="selectStudioExercise('squat'); switchView('studio');">Phân tích →</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Exercise 2: Pushup -->
+            <article class="card exercise-card">
+              <div class="exercise-art orange">
+                <div class="figure" style="transform:translate(-50%,-50%) rotate(70deg)">
+                  <i class="f-head"></i><i class="f-body"></i><i class="f-arm"></i><i class="f-leg one"></i><i class="f-leg two"></i>
+                </div>
+              </div>
+              <div class="body">
+                <h3>Hít Đất Chuẩn</h3>
+                <p>Đánh giá góc khuỷu ≤ 95°, giữ trục Plank Vai–Hông–Chân ≥ 145° và cố định bàn tay trên sàn.</p>
+                <div class="exercise-foot">
+                  <span class="difficulty">TRUNG BÌNH</span>
+                  <button class="link-btn" onclick="selectStudioExercise('pushup'); switchView('studio');">Phân tích →</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Exercise 3: Mobility -->
+            <article class="card exercise-card">
+              <div class="exercise-art blue">
+                <div class="figure">
+                  <i class="f-head"></i><i class="f-body"></i><i class="f-arm" style="transform:rotate(-42deg)"></i><i class="f-leg one"></i><i class="f-leg two"></i>
+                </div>
+              </div>
+              <div class="body">
+                <h3>Mobility Toàn Thân</h3>
+                <p>Chuỗi giãn động mở rộng biên độ khớp háng, vai và cổ chân phòng tránh chấn thương.</p>
+                <div class="exercise-foot">
+                  <span class="difficulty">NHẸ</span>
+                  <button class="link-btn">12 phút</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Dynamic Benchmark Samples List -->
+          <div class="card mb-6">
+            <div class="card-head">
+              <div>
+                <h2>Mẫu bài tập đánh giá chuẩn hóa</h2>
+                <p>Bấm để xem video mẫu và tiêu chí chấm điểm động học</p>
+              </div>
+            </div>
+            <div id="benchmark-samples-list" class="space-y-3">
+              <!-- Dynamically populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Offline Video Analysis Tool Card -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Đánh giá video tải lên (AI Video Kinematics)</h2>
+                <p>Tải video MP4/MOV để hệ thống AI trích xuất tọa độ xương và đánh giá reps tự động</p>
+              </div>
+            </div>
+
+            <!-- Upload Controls -->
+            <div class="p-6 rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--panel-2)] text-center cursor-pointer hover:border-[var(--lime)] transition-colors" onclick="document.getElementById('bench-video-input').click()">
+              <input id="bench-video-input" type="file" accept="video/*" class="hidden" onchange="handleBenchmarkUpload(event)"/>
+              <span class="material-symbols-outlined text-4xl text-[var(--lime)] mb-2 block">cloud_upload</span>
+              <strong class="font-bold text-sm block" data-i18n="drag_video_drop">Chọn tệp video hoặc kéo thả vào đây</strong>
+              <span class="text-xs text-[var(--muted)] mt-1 block" data-i18n="video_support_fmt">Hỗ trợ MP4, WEBM, MOV (Tối đa 150MB)</span>
+              <div class="flex items-center justify-center gap-2 mt-4">
+                <button id="btn-bench-squat" type="button" onclick="event.stopPropagation(); setBenchmarkUploadExercise('squat')" class="tab active text-xs py-1.5 px-3">Squat</button>
+                <button id="btn-bench-pushup" type="button" onclick="event.stopPropagation(); setBenchmarkUploadExercise('pushup')" class="tab text-xs py-1.5 px-3">Hít Đất</button>
+              </div>
+              <span id="bench-file-name" class="font-mono text-xs text-[var(--lime)] font-bold mt-3 block"></span>
+              <div class="mt-3">
+                <button type="button" onclick="event.stopPropagation(); triggerBenchmarkUpload()" class="btn primary text-xs py-2 px-4 inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[15px]">rocket_launch</span>
+                  <span data-i18n="btn_analyze_video">Phân Tích Video Ngay</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Analysis Progress Card -->
+            <div id="bench-progress-card" class="hidden mt-4 p-4 rounded-xl bg-[var(--panel-2)] border border-[var(--line)]">
+              <div class="flex items-center justify-between mb-2">
+                <h3 id="bench-progress-title" class="font-bold text-xs" data-i18n="analyzing_frames">AI đang phân tích chuyển động từng frame...</h3>
+                <span class="font-mono text-xs text-[var(--lime)] font-bold">60 FPS</span>
+              </div>
+              <div class="w-full h-2 bg-[var(--panel)] rounded-full overflow-hidden">
+                <div class="h-full bg-[var(--lime)] rounded-full transition-all duration-300" style="width: 65%"></div>
+              </div>
+            </div>
+
+            <!-- Analysis Results Card -->
+            <div id="bench-results-card" class="hidden mt-4 p-5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-4">
+              <div class="flex items-center justify-between">
+                <span id="bench-result-tag" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-lime-400/20 text-lime-400 border border-lime-400/30" data-i18n="audit_result_tag">KẾT QUẢ ĐÁNH GIÁ AI</span>
+                <a id="bench-download-btn" class="btn text-xs py-1.5 px-3" data-i18n="btn_download_json">Tải Báo Cáo JSON</a>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3 rounded-lg bg-[var(--panel)] text-center">
+                  <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_valid_reps">Lần hợp lệ</span>
+                  <strong id="bench-val-reps" class="font-mono text-xl text-[var(--lime)] font-bold">0</strong>
+                </div>
+                <div class="p-3 rounded-lg bg-[var(--panel)] text-center">
+                  <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_form_faults">Lần lỗi form</span>
+                  <strong id="bench-inval-reps" class="font-mono text-xl text-[var(--orange)] font-bold">0</strong>
+                </div>
+                <div class="p-3 rounded-lg bg-[var(--panel)] text-center">
+                  <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_accuracy">Độ chính xác</span>
+                  <strong id="bench-accuracy" class="font-mono text-xl text-white font-bold">0%</strong>
+                </div>
+                <div class="p-3 rounded-lg bg-[var(--panel)] text-center">
+                  <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_energy">Năng lượng</span>
+                  <strong id="bench-calories" class="font-mono text-xl text-white font-bold">0 kcal</strong>
+                </div>
+              </div>
+
+              <!-- Result Video Player -->
+              <div class="rounded-xl overflow-hidden border border-[var(--line)] bg-black w-full flex items-center justify-center p-2">
+                <video id="bench-result-video" controls class="w-full max-h-[520px] object-contain rounded-lg"></video>
+              </div>
+
+              <!-- Timeline Breakdown List -->
+              <div>
+                <h4 class="font-bold text-xs mb-2" data-i18n="timeline_details_title">Chi tiết từng rep theo thời gian:</h4>
+                <div id="bench-timeline-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== VIEW 4: GHOST ARENA & ENTERTAINMENT ==================== -->
+        <section class="page hidden" id="view-ghost">
+          <div class="page-head">
+            <div>
+              <h1 data-i18n="ghost_title">Vận động &amp; Đấu ma (Ghost Arena)</h1>
+              <p data-i18n="ghost_sub">Biến bài tập thành trò chơi sinh động, đọ sức với bóng ma bản thân ngày hôm qua.</p>
+            </div>
+          </div>
+
+          <div class="grid entertainment-grid">
+            <!-- Feature Game Banner -->
+            <article class="card feature-game">
+              <div class="game-stat">
+                <strong>06</strong>
+                <span data-i18n="consecutive_days_suffix">ngày liên tiếp</span>
+              </div>
+              <h2>Squat theo nhịp.<br/>Giữ chuỗi chính xác.</h2>
+              <p>Hạ đúng độ sâu khi vòng nhịp đi qua vùng mục tiêu. Điểm số tăng theo độ đều và chuẩn kỹ thuật sinh cơ học.</p>
+              <button class="btn primary" onclick="switchView('studio')">
+                <svg class="icon"><use href="#i-play"/></svg>
+                <span data-i18n="btn_play_now">Chơi thử ngay</span>
+              </button>
+            </article>
+
+            <!-- Mini Games Grid -->
+            <div class="grid mini-games">
+              <article class="card mini-game">
+                <div class="game-symbol">01</div>
+                <div>
+                  <h3>Phản xạ tư thế</h3>
+                  <p>Đổi tư thế đúng trong 30 giây theo hiệu lệnh AI.</p>
+                </div>
+              </article>
+
+              <article class="card mini-game">
+                <div class="game-symbol" style="color:var(--blue)">02</div>
+                <div>
+                  <h3>Đấu trường Plank</h3>
+                  <p>Giữ form chuẩn để bảo toàn năng lượng và leo top.</p>
+                </div>
+              </article>
+
+              <!-- Streak Days Card -->
+              <article class="card streak-card">
+                <div>
+                  <span class="meta-tag" style="color:#294119">CHUỖI TUẦN</span>
+                  <h3 style="margin:5px 0 0; font-weight:800; font-size:16px">6 ngày vận động</h3>
+                </div>
+                <div class="streak-days">
+                  <i class="on">T2</i><i class="on">T3</i><i class="on">T4</i><i class="on">T5</i><i class="on">T6</i><i class="on">T7</i><i>CN</i>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Ghost Arena vs Yesterday Stats -->
+          <article class="card mt-6">
+            <div class="card-head">
+              <div>
+                <h2>Đối đầu bóng ma ngày hôm qua (Holographic Ghost Duel)</h2>
+                <p>AI tái hiện phiên tập tốt nhất của bạn hôm qua để thúc đẩy kỷ lục mới</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div class="p-3.5 rounded-xl bg-[var(--panel-2)] text-center">
+                <span class="text-[10px] text-[var(--muted)] block">Hôm qua</span>
+                <strong id="ghost-view-yesterday-reps" class="font-mono text-xl font-bold text-[var(--ink)]">0 Reps</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--panel-2)] text-center">
+                <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_form_score_simple">Độ chuẩn form</span>
+                <strong id="ghost-view-form" class="font-mono text-xl font-bold text-[var(--lime)]">90%</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--panel-2)] text-center">
+                <span class="text-[10px] text-[var(--muted)] block" data-i18n="depth_knee_angle_label">Độ sâu góc gối</span>
+                <strong id="ghost-view-depth" class="font-mono text-xl font-bold text-[var(--ink)]">88°</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--panel-2)] text-center">
+                <span class="text-[10px] text-[var(--muted)] block" data-i18n="target_today_label">Mục tiêu hôm nay</span>
+                <strong id="ghost-view-target-reps" class="font-mono text-xl font-bold text-[var(--lime)]">12 Reps</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--panel-2)] text-center">
+                <span class="text-[10px] text-[var(--muted)] block" data-i18n="delta_needed_label">Chênh lệch</span>
+                <strong id="ghost-view-delta" class="font-mono text-xl font-bold text-[var(--orange)]">+2 Reps</strong>
+              </div>
+            </div>
+
+            <!-- Matchups History Table -->
+            <div class="mt-6">
+              <h3 class="font-bold text-xs mb-3" data-i18n="matchups_history_title">Lịch sử các trận đấu ma gần nhất:</h3>
+              <div class="overflow-x-auto">
+                <table class="leader-table">
+                  <thead>
+                    <tr>
+                      <th>THỜI GIAN</th>
+                      <th>BÀI TẬP</th>
+                      <th>BÓNG MA</th>
+                      <th>REPS CỦA BẠN</th>
+                      <th>ĐỘ CHUẨN FORM</th>
+                      <th>KẾT QUẢ</th>
+                      <th class="text-right">THƯỞNG ELO</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ghost-matchups-tbody">
+                    <!-- Injected dynamically by app.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== VIEW 5: LEADERBOARD & COMPETITION ==================== -->
+        <section class="page hidden" id="view-leaderboard">
+          <div class="page-head">
+            <div>
+              <h1 data-i18n="lead_title">Thi đua &amp; Bảng xếp hạng</h1>
+              <p data-i18n="lead_sub">Xếp hạng bằng điểm kỹ thuật, sự kiên trì chuỗi ngày và thành tích giải đấu ELO.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn primary" onclick="openRankTiersModal()" data-i18n="btn_view_seven_tiers">Xem 7 bậc xếp hạng</button>
+            </div>
+          </div>
+
+          <!-- Lead Admin Banner -->
+          <div id="lead-admin-banner" class="hidden mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+            <span data-i18n="admin_lead_mode_banner">Chế độ quản trị viên: Xem và điều phối bảng xếp hạng toàn server.</span>
+          </div>
+
+          <!-- Competition Hero Banner -->
+          <article class="card competition-hero mb-6">
+            <div class="competition-copy">
+              <span class="meta-tag" data-i18n="monthly_challenge_tag">THỬ THÁCH THÁNG 10</span>
+              <h2>Form chuẩn.<br/>Nhiều reps hơn.</h2>
+              <p>Hoàn thành các phiên Squat và Hít đất với điểm kỹ thuật từ 80 trở lên để nhận điểm ELO và leo hạng giải đấu quốc gia.</p>
+              <button class="btn dark mt-3" onclick="switchView('studio')" data-i18n="btn_start_scored_session">Bắt đầu phiên tính điểm</button>
+            </div>
+            <div class="competition-score">
+              <span data-i18n="your_current_rank">Hạng hiện tại của bạn</span>
+              <strong id="lead-user-elo">1,000</strong>
+              <small id="lead-user-tier-badge">Tân Binh · Còn 26 ngày mùa giải</small>
+            </div>
+          </article>
+
+          <!-- Current User Status Card -->
+          <article class="card mb-6" id="lead-user-card">
+            <div class="card-head">
+              <div class="flex items-center gap-3">
+                <span id="lead-user-tier-icon" class="material-symbols-outlined text-3xl">military_tech</span>
+                <div>
+                  <h3 id="lead-user-name" class="font-bold text-base">Vận động viên</h3>
+                  <span id="lead-user-target-text" class="text-xs text-[var(--muted)]">Mục tiêu kế tiếp: Hạng Đồng</span>
+                </div>
+              </div>
+              <span id="lead-user-needed-text" class="font-mono text-xs font-bold text-[var(--lime)]">Cần +200 ELO</span>
+            </div>
+            <div class="w-full h-2.5 bg-[var(--panel-2)] rounded-full overflow-hidden">
+              <div id="lead-user-progress-bar" class="h-full bg-[var(--lime)] rounded-full transition-all" style="width: 45%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono text-[var(--muted)] mt-1.5">
+              <span id="lead-user-min-label">1,000 ELO</span>
+              <span id="lead-user-next-label">1,200 ELO</span>
+            </div>
+          </article>
+
+          <!-- Leaderboard Layout -->
+          <div class="grid leader-layout">
+            <!-- Table Container -->
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Bảng xếp hạng vận động viên</h2>
+                  <p>Xếp theo điểm ELO và độ chuẩn form</p>
+                </div>
+                <div class="flex gap-1">
+                  <button id="btn-lead-weekly" onclick="switchLeaderboardTab('weekly')" class="tab active py-1 px-3 text-xs" data-i18n="tab_lead_weekly">Tuần này</button>
+                  <button id="btn-lead-global" onclick="switchLeaderboardTab('global')" class="tab py-1 px-3 text-xs" data-i18n="tab_lead_global">Toàn quốc</button>
+                  <button id="btn-lead-friends" onclick="switchLeaderboardTab('friends')" class="tab py-1 px-3 text-xs" data-i18n="tab_lead_friends">Bạn bè</button>
+                </div>
+              </div>
+
+              <div id="dash-leaderboard-list">
+                <!-- Dynamically loaded table by app.js -->
+              </div>
+            </article>
+
+            <!-- Right: Rank Divisions Roadmap Preview -->
+            <aside class="space-y-4">
+              <!-- 7 Rank Divisions Roadmap Preview Container -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 data-i18n="rank_divisions_preview_title">Bậc hạng danh dự</h2>
+                    <p data-i18n="rank_divisions_preview_sub">Lộ trình từ Tân Binh tới Huyền Thoại</p>
+                  </div>
+                  <button class="link-btn" onclick="openRankTiersModal()" data-i18n="btn_view_seven_tiers">Chi tiết →</button>
+                </div>
+                <div id="lead-rank-divisions-container" class="space-y-2">
+                  <!-- Injected dynamically by app.js -->
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: SETTINGS ==================== -->
+        <section class="page hidden" id="view-settings">
+          <div class="page-head">
+            <div>
+              <h1 data-i18n="settings_title">Cài đặt cá nhân</h1>
+              <p data-i18n="settings_sub">Hồ sơ vận động viên, huấn luyện viên giọng nói và bảo mật tài khoản.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn primary" onclick="saveAllSettings()" data-i18n="btn_save_changes">Lưu thay đổi</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left: Profile Summary Card -->
+            <article class="card text-center flex flex-col items-center">
+              <div class="relative group cursor-pointer mb-2" onclick="document.getElementById('settings-avatar-file-input').click()" title="Bấm để tải ảnh đại diện từ máy">
+                <div class="w-24 h-24 rounded-full bg-[var(--green)] text-white font-black text-3xl grid place-items-center shadow-lg transition-transform group-hover:scale-105 overflow-hidden border-2 border-[var(--lime)]" id="settings-avatar-text">
+                  M
+                </div>
+                <div class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[var(--lime)] text-[#0c140e] flex items-center justify-center text-xs shadow-md border-2 border-[var(--panel)]">
+                  <span class="material-symbols-outlined text-[13px]">photo_camera</span>
+                </div>
+              </div>
+              <input type="file" id="settings-avatar-file-input" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="handleAvatarFileUpload(event)"/>
+
+              <button type="button" onclick="document.getElementById('settings-avatar-file-input').click()" class="btn primary text-xs py-1.5 px-3 flex items-center justify-center gap-1.5 w-full mt-2 mb-3 shadow-md">
+                <span class="material-symbols-outlined text-[15px]">cloud_upload</span>
+                <span data-i18n="btn_upload_avatar_photo">Tải ảnh tự do từ máy</span>
+              </button>
+
+              <!-- Avatar Quick Selector -->
+              <div class="w-full mb-3 px-1 space-y-2">
+                <label class="text-[10px] text-[var(--muted)] font-bold block" data-i18n="lbl_select_avatar">CHỌN BIỂU TƯỢNG HOẶC NHẬP AVATAR</label>
+                <div class="flex flex-wrap justify-center gap-1.5" id="settings-avatar-presets">
+                  <button type="button" onclick="selectAvatarPreset('bolt')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Bolt"><img src="/static/icons/bolt.svg" class="w-4 h-4 object-contain" alt="bolt"/></button>
+                  <button type="button" onclick="selectAvatarPreset('fire')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Fire"><img src="/static/icons/fire.svg" class="w-4 h-4 object-contain" alt="fire"/></button>
+                  <button type="button" onclick="selectAvatarPreset('trophy')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Trophy"><img src="/static/icons/trophy.svg" class="w-4 h-4 object-contain" alt="trophy"/></button>
+                  <button type="button" onclick="selectAvatarPreset('target')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Target"><img src="/static/icons/target.svg" class="w-4 h-4 object-contain" alt="target"/></button>
+                  <button type="button" onclick="selectAvatarPreset('star')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Star"><img src="/static/icons/star.svg" class="w-4 h-4 object-contain" alt="star"/></button>
+                  <button type="button" onclick="selectAvatarPreset('crown')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Crown"><img src="/static/icons/crown.svg" class="w-4 h-4 object-contain" alt="crown"/></button>
+                  <button type="button" onclick="selectAvatarPreset('swords')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Swords"><img src="/static/icons/swords.svg" class="w-4 h-4 object-contain" alt="swords"/></button>
+                  <button type="button" onclick="selectAvatarPreset('shield')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Shield"><img src="/static/icons/shield.svg" class="w-4 h-4 object-contain" alt="shield"/></button>
+                  <button type="button" onclick="selectAvatarPreset('weightlifter')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Weightlifter"><img src="/static/icons/weightlifter.svg" class="w-4 h-4 object-contain" alt="weightlifter"/></button>
+                  <button type="button" onclick="selectAvatarPreset('bicep')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Bicep"><img src="/static/icons/bicep.svg" class="w-4 h-4 object-contain" alt="bicep"/></button>
+                  <button type="button" onclick="selectAvatarPreset('karate')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Karate"><img src="/static/icons/karate.svg" class="w-4 h-4 object-contain" alt="karate"/></button>
+                  <button type="button" onclick="selectAvatarPreset('ninja')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Ninja"><img src="/static/icons/ninja.svg" class="w-4 h-4 object-contain" alt="ninja"/></button>
+                  <button type="button" onclick="selectAvatarPreset('lion')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Lion"><img src="/static/icons/lion.svg" class="w-4 h-4 object-contain" alt="lion"/></button>
+                  <button type="button" onclick="selectAvatarPreset('eagle')" class="w-7 h-7 rounded-lg bg-[var(--panel-2)] hover:bg-[var(--lime)] hover:text-black border border-[var(--line)] flex items-center justify-center transition-all" title="Eagle"><img src="/static/icons/eagle.svg" class="w-4 h-4 object-contain" alt="eagle"/></button>
+                </div>
+                <div class="flex items-center justify-center gap-2 mt-1">
+                  <input id="settings-avatar-input" class="w-28 text-center p-1.5 rounded-lg bg-[var(--panel-2)] border border-[var(--line)] text-xs font-mono font-bold" type="text" maxlength="12" placeholder="VD: bolt, fire, AM" oninput="updateAvatarPreview(this.value)"/>
+                  <button type="button" onclick="resetAvatarToCallsign()" class="btn text-[10px] py-1 px-2" data-i18n="btn_avatar_initials">Chữ cái</button>
+                </div>
+              </div>
+
+              <h2 id="settings-display-name" class="font-extrabold text-xl text-[var(--ink)]">Vận động viên</h2>
+              <span id="settings-display-tier" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-lime-400/20 text-lime-400 mt-2 border border-lime-400/30">TÂN BINH · 1,000 ELO</span>
+
+              <div class="w-full mt-6 pt-6 border-t border-[var(--line)] text-left space-y-3">
+                <div class="space-y-1">
+                  <label class="text-[10px] text-[var(--muted)] font-bold" data-i18n="lbl_full_name">HỌ VÀ TÊN</label>
+                  <input id="settings-input-name" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-sm font-semibold" type="text" placeholder="Tên của bạn"/>
+                </div>
+                <div class="space-y-1">
+                  <label class="text-[10px] text-[var(--muted)] font-bold" data-i18n="lbl_callsign">CALLSIGN (BIỆT DANH)</label>
+                  <input id="settings-input-callsign" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-sm font-mono font-semibold" type="text" placeholder="CALLSIGN"/>
+                </div>
+                <div class="space-y-1">
+                  <label class="text-[10px] text-[var(--muted)] font-bold" data-i18n="lbl_email_addr">ĐỊA CHỈ EMAIL</label>
+                  <input id="settings-input-email" disabled class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] opacity-60 border border-[var(--line)] text-sm font-mono" type="email" placeholder="athlete@example.com"/>
+                </div>
+              </div>
+            </article>
+
+            <!-- Middle & Right: Preferences and Security -->
+            <div class="lg:col-span-2 space-y-6">
+              <!-- AI Biometric Assessment Card in Settings -->
+              <article class="card">
+                <div class="card-head">
+                  <div class="flex items-center gap-2">
+                    <img src="/static/icons/ai-brain.svg" class="w-5 h-5 object-contain" alt="AI Brain"/>
+                    <div>
+                      <h2 data-i18n="dash_ai_card_title">Tư vấn thể trạng & Sinh trắc học AI</h2>
+                      <p data-i18n="dash_ai_card_sub">Tối ưu hóa góc khớp và cá nhân hóa lộ trình tập luyện bằng Groq AI</p>
+                    </div>
+                  </div>
+                  <button type="button" class="btn primary text-xs py-2 px-3 flex items-center gap-1.5 shrink-0" onclick="openAiOnboardingModal()">
+                    <img src="/static/icons/sparkles.svg" class="w-3.5 h-3.5" alt="sparkles"/>
+                    <span data-i18n="btn_ai_consult">Mở khảo sát AI</span>
+                  </button>
+                </div>
+                <p class="text-xs text-[var(--muted)] leading-relaxed">
+                  Cập nhật chiều cao, cân nặng, độ tuổi và mục tiêu để AI thiết lập góc hạ hông squat, góc khóa khuỷu tay và giáo án 4 bước hàng ngày phù hợp với hệ thống cơ xương khớp của bạn.
+                </p>
+              </article>
+              <!-- Training Focus & Daily Target -->
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Mục tiêu luyện tập</h2>
+                    <p>Định hướng các bài tập và chỉ tiêu rep hàng ngày</p>
+                  </div>
+                </div>
+                <div class="space-y-4">
+                  <div class="space-y-1.5">
+                    <label class="text-xs text-[var(--muted)] font-bold" data-i18n="lbl_training_focus">TRỌNG TÂM HUẤN LUYỆN</label>
+                    <div id="settings-focus-container" class="grid grid-cols-3 gap-2"></div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs text-[var(--muted)] font-bold" data-i18n="lbl_daily_rep_target">CHỈ TIÊU REPS MỖI NGÀY</label>
+                    <input id="settings-daily-target" class="w-full p-3 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] font-mono text-base font-bold text-[var(--ink)]" type="number" min="5" max="150" value="20"/>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Voice Audio Coach & Reminders -->
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Huấn luyện viên giọng nói (Web Speech AI)</h2>
+                    <p>Phản hồi âm thanh theo thời gian thực khi squat hoặc hít đất</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="p-3.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] flex items-center justify-between">
+                    <div>
+                      <strong class="text-xs font-bold block">HLV giọng nói</strong>
+                      <span class="text-[10px] text-[var(--muted)]">Nhắc góc khớp khi tập</span>
+                    </div>
+                    <input id="settings-voice-toggle" type="checkbox" class="w-5 h-5 accent-[var(--lime)] cursor-pointer" checked/>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-1">
+                    <label class="text-[10px] text-[var(--muted)] font-bold" data-i18n="lbl_voice_lang">NGÔN NGỮ GIỌNG NÓI</label>
+                    <select id="settings-voice-lang" class="w-full p-1.5 rounded-lg bg-[var(--panel)] border border-[var(--line)] text-xs font-semibold">
+                      <option value="vi-VN" selected>[VN] Tiếng Việt</option>
+                      <option value="en-US">[US] English (US)</option>
+                    </select>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Danger Alert SMTP Config Card (if admin) -->
+              <article class="card" id="admin-smtp-config-card">
+                <div class="card-head">
+                  <div>
+                    <h2>Cảnh báo chuỗi (Streak Danger Alerts)</h2>
+                    <p>Hệ thống tự động gửi email nhắc nhở trước khi chuỗi bị đóng băng</p>
+                  </div>
+                  <span id="smtp-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-lime-400/20 text-lime-400 border border-lime-400/30">SMTP SẴN SÀNG</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                  <div class="p-3.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] flex items-center justify-between">
+                    <div>
+                      <strong class="text-xs font-bold block">Email cảnh báo</strong>
+                      <span class="text-[10px] text-[var(--muted)]">Gửi qua SMTP</span>
+                    </div>
+                    <input id="settings-alert-toggle" type="checkbox" class="w-5 h-5 accent-[var(--lime)] cursor-pointer" checked/>
+                    <input id="streak-danger-toggle" type="checkbox" class="hidden" checked/>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-1">
+                    <label class="text-[10px] text-[var(--muted)] font-bold" data-i18n="lbl_reminder_hour">GIỜ GỬI NHẮC NHỞ</label>
+                    <select id="settings-alert-time" class="w-full p-1.5 rounded-lg bg-[var(--panel)] border border-[var(--line)] text-xs font-semibold">
+                      <option value="20:00">20:00 Hàng ngày</option>
+                      <option value="21:00" selected>21:00 Hàng ngày</option>
+                      <option value="22:00">22:00 Hàng ngày</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- SMTP Server Credentials -->
+                <div class="p-4 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold" data-i18n="smtp_relay_title">Cấu hình SMTP Relay Server</span>
+                    <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+                      <input id="smtp-enabled-chk" type="checkbox" class="accent-[var(--lime)]" checked/>
+                      <span data-i18n="lbl_activate">Kích hoạt</span>
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="smtp-host" type="text" placeholder="smtp.gmail.com" class="p-2 rounded-lg bg-[var(--panel)] border border-[var(--line)] text-xs font-mono"/>
+                    <input id="smtp-port" type="number" placeholder="587" class="p-2 rounded-lg bg-[var(--panel)] border border-[var(--line)] text-xs font-mono"/>
+                    <input id="smtp-user" type="text" placeholder="user@gmail.com" class="p-2 rounded-lg bg-[var(--panel)] border border-[var(--line)] text-xs font-mono"/>
+                    <input id="smtp-password" type="password" placeholder="••••••••" class="p-2 rounded-lg bg-[var(--panel)] border border-[var(--line)] text-xs font-mono"/>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 pt-2">
+                    <input id="smtp-test-recipient" type="email" placeholder="test@example.com" class="p-2 rounded-lg bg-[var(--panel)] border border-[var(--line)] text-xs flex-1"/>
+                    <button type="button" onclick="saveSmtpConfig()" class="btn primary text-xs py-2 px-3">Lưu SMTP</button>
+                    <button type="button" onclick="testSmtpConnection()" class="btn text-xs py-2 px-3" data-i18n="btn_test_smtp">Gửi Test</button>
+                    <button type="button" onclick="toggleSmtpGuide()" class="btn text-xs py-2 px-3" data-i18n="btn_smtp_guide">Hướng dẫn</button>
+                  </div>
+                  <div id="smtp-guide-box" class="hidden text-xs text-[var(--muted)] p-3 rounded-lg bg-[var(--panel)] border border-[var(--line)] space-y-1">
+                    <p>• Dùng Mật khẩu ứng dụng (App Password) của Gmail/Outlook.</p>
+                    <p>• Cổng SMTP khuyên dùng: 587 (TLS) hoặc 465 (SSL).</p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Password Change Form -->
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Đổi mật khẩu tài khoản</h2>
+                    <p>Bảo mật thông tin đăng nhập và dữ liệu tập luyện</p>
+                  </div>
+                </div>
+                <form class="space-y-3" onsubmit="event.preventDefault(); submitChangePassword();">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input id="settings-curr-pass" type="password" placeholder="Mật khẩu hiện tại" class="p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-xs" required/>
+                    <input id="settings-new-pass" type="password" placeholder="Mật khẩu mới" class="p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-xs" required/>
+                    <input id="settings-conf-pass" type="password" placeholder="Xác nhận mật khẩu" class="p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-xs" required/>
+                  </div>
+                  <button type="submit" class="btn text-xs py-2 px-4" data-i18n="btn_update_password">Cập nhật mật khẩu</button>
+                </form>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: ADMIN PORTAL ==================== -->
+        <section class="page hidden" id="view-admin">
+          <div class="page-head">
+            <div>
+              <h1>Cổng Quản Trị Hệ Thống</h1>
+              <p>Giám sát máy chủ, quản lý vận động viên và tạo thử thách cộng đồng.</p>
+            </div>
+          </div>
+
+          <!-- Telemetry Stats Cards -->
+          <div class="grid metrics mb-6" id="admin-section-telemetry">
+            <article class="metric">
+              <div class="metric-top"><div class="metric-icon"><img src="/static/icons/users.svg" class="w-4 h-4" alt="users"/></div><span class="trend">Toàn hệ thống</span></div>
+              <div class="value" id="admin-stat-users">0</div>
+              <p data-i18n="stat_total_athletes">Tổng số vận động viên</p>
+            </article>
+            <article class="metric">
+              <div class="metric-top"><div class="metric-icon"><img src="/static/icons/sparkles.svg" class="w-4 h-4" alt="active"/></div><span class="trend">Trực tuyến</span></div>
+              <div class="value" id="admin-stat-active-users">0</div>
+              <p data-i18n="stat_active_athletes">Vận động viên hoạt động</p>
+            </article>
+            <article class="metric">
+              <div class="metric-top"><div class="metric-icon"><img src="/static/icons/weightlifter.svg" class="w-4 h-4" alt="workouts"/></div><span class="trend">Hoàn thành</span></div>
+              <div class="value" id="admin-stat-workouts">0</div>
+              <p data-i18n="stat_total_workouts">Tổng số phiên tập</p>
+            </article>
+            <article class="metric">
+              <div class="metric-top"><div class="metric-icon"><img src="/static/icons/target.svg" class="w-4 h-4" alt="reps"/></div><span class="trend">Chuẩn NSCA</span></div>
+              <div class="value" id="admin-stat-reps">0</div>
+              <p data-i18n="stat_total_reps">Tổng số reps đã chấm</p>
+              <span id="admin-stat-form" class="hidden">90%</span>
+              <span id="admin-stat-active-events" class="hidden">0</span>
+            </article>
+          </div>
+
+          <!-- Users Management Section -->
+          <article class="card mb-6" id="admin-section-users">
+            <div class="card-head">
+              <div>
+                <h2>Danh sách người dùng (<span id="admin-users-count">0</span>)</h2>
+                <p>Tra cứu thông tin, lịch sử tập luyện và phân quyền</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input id="admin-user-search-input" oninput="handleAdminUserSearch(this.value)" type="search" placeholder="Tìm theo tên, email..." class="p-2 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-xs"/>
+                <button id="admin-filter-pill-all" onclick="setAdminUserFilter('all', this)" class="admin-user-filter-pill tab active text-xs py-1 px-3">Tất cả (<span id="count-filter-all">0</span>)</button>
+                <button id="admin-filter-pill-active" onclick="setAdminUserFilter('active', this)" class="admin-user-filter-pill tab text-xs py-1 px-3">Hoạt động (<span id="count-filter-active">0</span>)</button>
+                <button id="admin-filter-pill-athlete" onclick="setAdminUserFilter('athlete', this)" class="admin-user-filter-pill tab text-xs py-1 px-3">Athlete (<span id="count-filter-athlete">0</span>)</button>
+                <button id="admin-filter-pill-admin" onclick="setAdminUserFilter('admin', this)" class="admin-user-filter-pill tab text-xs py-1 px-3">Admin (<span id="count-filter-admin">1</span>)</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="leader-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>VẬN ĐỘNG VIÊN</th>
+                    <th>EMAIL</th>
+                    <th>VAI TRÒ</th>
+                    <th>ELO</th>
+                    <th>CHUỖI</th>
+                    <th>HÀNH ĐỘNG</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Events Management Section -->
+          <article class="card" id="admin-section-events">
+            <div class="card-head">
+              <div>
+                <h2>Quản lý thử thách sự kiện (<span id="admin-events-count">0</span>)</h2>
+                <p>Khởi tạo sự kiện cộng đồng với phần thưởng XP và ELO</p>
+              </div>
+            </div>
+
+            <!-- Create Event Form -->
+            <form class="p-4 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-3 mb-6" onsubmit="event.preventDefault(); submitCreateEvent();">
+              <h3 class="font-bold text-xs uppercase tracking-wider text-[var(--muted)]" data-i18n="create_new_event">TẠO SỰ KIỆN MỚI</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="admin-event-title" type="text" placeholder="Tiêu đề thử thách" class="p-2.5 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-xs" required/>
+                <select id="admin-event-exercise" class="p-2.5 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-xs">
+                  <option value="squat">Squat Kỹ Thuật</option>
+                  <option value="pushup">Hít Đất Chuẩn</option>
+                </select>
+                <input id="admin-event-reps" type="number" placeholder="Số Reps mục tiêu (vd: 50)" class="p-2.5 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-xs" required/>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="admin-event-elo" type="number" placeholder="Thưởng ELO (vd: 50)" class="p-2.5 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-xs" required/>
+                <input id="admin-event-xp" type="number" placeholder="Thưởng XP (vd: 500)" class="p-2.5 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-xs" required/>
+                <input id="admin-event-end-date" type="date" class="p-2.5 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-xs" required/>
+              </div>
+              <textarea id="admin-event-desc" rows="2" placeholder="Mô tả thể lệ và điều kiện hoàn thành..." class="w-full p-2.5 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-xs"></textarea>
+              <button type="submit" class="btn primary text-xs py-2 px-5 font-bold" data-i18n="btn_deploy_event">Khởi tạo sự kiện ngay</button>
+            </form>
+
+            <div class="overflow-x-auto">
+              <table class="leader-table">
+                <thead>
+                  <tr>
+                    <th>TIÊU ĐỀ</th>
+                    <th>BÀI TẬP</th>
+                    <th>MỤC TIÊU</th>
+                    <th>THƯỞNG ELO/XP</th>
+                    <th>TRẠNG THÁI</th>
+                    <th>HẾT HẠN</th>
+                    <th class="text-right">HÀNH ĐỘNG</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-events-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Điều hướng di động">
+    <button class="active" onclick="switchView('dashboard')"><svg class="icon"><use href="#i-grid"/></svg>Tổng quan</button>
+    <button onclick="switchView('studio')"><svg class="icon"><use href="#i-scan"/></svg>Phân tích</button>
+    <button onclick="switchView('benchmarks')"><svg class="icon"><use href="#i-bolt"/></svg>Bài tập</button>
+    <button onclick="switchView('ghost')"><svg class="icon"><use href="#i-play"/></svg>Đấu ma</button>
+    <button onclick="switchView('leaderboard')"><svg class="icon"><use href="#i-trophy"/></svg>Thi đấu</button>
+  </nav>
+
+  <!-- ==================== VIEW AUTHENTICATION (SPLIT GATEWAY) ==================== -->
+  <div id="view-auth" class="fixed inset-0 z-[100] w-full min-h-screen bg-[var(--bg)] text-[var(--ink)] overflow-y-auto hidden">
+    <!-- Floating Top Bar -->
+    <div class="fixed top-4 right-6 z-[110] flex items-center gap-2 bg-[var(--panel)]/90 backdrop-blur-md p-1.5 rounded-2xl border border-[var(--line)] shadow-xl">
+      <select id="auth-lang-select" onchange="changeLanguage(this.value)" class="bg-transparent text-[var(--ink)] text-xs font-semibold py-1.5 px-3 rounded-xl focus:outline-none cursor-pointer">
+        <option value="vi" selected>[VN] Tiếng Việt</option>
+        <option value="en">[GB] English</option>
+        <option value="zh">[CN] 中文</option>
+        <option value="ja">[JP] 日本語</option>
+      </select>
+      <button onclick="toggleThemeMode()" class="w-8 h-8 rounded-xl bg-[var(--panel-2)] hover:bg-[var(--line)] flex items-center justify-center text-[var(--ink)] transition-colors" title="Đổi chế độ Sáng / Tối">
+        <span class="material-symbols-outlined text-[18px] theme-icon-shared">light_mode</span>
+      </button>
+    </div>
+
+    <div class="w-full min-h-screen flex flex-col lg:flex-row">
+      <!-- Left Column: Athletic Minimalist Hero -->
+      <div class="w-full lg:w-1/2 min-h-screen relative flex flex-col justify-between p-8 sm:p-12 lg:p-16 bg-[#101613] text-white overflow-hidden">
+        <div class="relative z-10 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-xs font-mono">
+            <span class="w-2 h-2 rounded-full bg-[var(--lime)] animate-pulse"></span>
+            <span class="text-[var(--lime)] font-bold">AI COMPUTER VISION KINEMATICS</span>
+            <span class="text-white/50">• 60 FPS WEBGL GPU</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-none">
+            RÈN LUYỆN CHUẨN ĐỘNG HỌC.<br/>
+            <span class="text-[var(--lime)]">GIỮ VỮNG CHUỖI.</span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-white/70 max-w-md leading-relaxed">
+            Phân tích chuyển động bằng AI theo thời gian thực. Đọ sức cùng bóng ma kỹ thuật hôm qua. Bảo vệ chuỗi ngày kiên trì.
+          </p>
+        </div>
+
+        <!-- Central Athletic Art Card -->
+        <div class="relative z-10 my-8 rounded-2xl overflow-hidden bg-black/40 border border-white/10 p-8 flex items-center justify-center">
+          <div class="relative w-full max-w-sm h-64 flex items-center justify-center">
+            <div class="w-48 h-48 rounded-full border-4 border-dashed border-[var(--lime)]/40 animate-spin" style="animation-duration: 25s"></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="font-mono text-5xl font-black text-[var(--lime)]">60 FPS</span>
+              <span class="text-xs font-mono text-white/80 mt-1 uppercase tracking-widest">SUB-MILLIMETER POSE RIG</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Highlights -->
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-[var(--lime)] font-mono text-xs font-bold flex items-center gap-1.5 mb-1"><img src="/static/icons/camera.svg" class="w-3.5 h-3.5" alt="pose"/> POSE ESTIMATION</span>
+            <p class="text-xs text-white/70">MediaPipe 33 điểm khớp với độ chính xác góc sinh cơ học cao.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-[var(--orange)] font-mono text-xs font-bold flex items-center gap-1.5 mb-1"><img src="/static/icons/fire.svg" class="w-3.5 h-3.5" alt="streaks"/> AUTO STREAKS</span>
+            <p class="text-xs text-white/70">Tự động ghi nhận chuỗi và khóa đóng băng an toàn.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-[var(--blue)] font-mono text-xs font-bold flex items-center gap-1.5 mb-1"><img src="/static/icons/trophy.svg" class="w-3.5 h-3.5" alt="leagues"/> ELO LEAGUES</span>
+            <p class="text-xs text-white/70">Thi đấu xếp hạng ELO trên 7 bậc vinh quang.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Authentication Card Forms -->
+      <div class="w-full lg:w-1/2 min-h-screen flex items-center justify-center p-6 sm:p-12 lg:p-16 bg-[var(--bg)] relative z-20">
+        <div class="w-full max-w-md space-y-6">
+
+          <!-- PANEL 1: SIGN IN -->
+          <div id="auth-panel-signin" class="space-y-6">
+            <div class="space-y-2">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-[var(--lime)] text-[#0c140e] flex items-center justify-center font-black text-xl">SF</span>
+                <span class="font-extrabold text-2xl tracking-tight text-[var(--ink)]">STREAK.FIT</span>
+              </div>
+              <h2 class="text-xl font-bold text-[var(--ink)]">Đăng nhập tài khoản</h2>
+              <p class="text-xs text-[var(--muted)]">Nhập thông tin xác thực để kết nối phiên tập luyện AI của bạn.</p>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="p-1 rounded-xl bg-[var(--panel-2)] grid grid-cols-2 gap-1 border border-[var(--line)]">
+              <button class="py-2.5 rounded-lg text-xs font-bold text-[#0c140e] bg-[var(--lime)] shadow-sm" type="button" data-i18n="tab_signin">ĐĂNG NHẬP</button>
+              <button onclick="showAuthMode('register')" class="py-2.5 rounded-lg text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]" type="button" data-i18n="tab_register">TẠO TÀI KHOẢN</button>
+            </div>
+
+            <form class="space-y-4" onsubmit="event.preventDefault(); submitLogin();">
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-[var(--muted)] tracking-wider" for="login-email" data-i18n="lbl_email_addr">ĐỊA CHỈ EMAIL</label>
+                <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold text-[var(--ink)] focus:outline-none focus:border-[var(--lime)]" id="login-email" placeholder="athlete@example.com" required type="email"/>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <label class="text-[10px] font-bold text-[var(--muted)] tracking-wider" for="login-password" data-i18n="lbl_password">MẬT KHẨU</label>
+                  <a href="#" onclick="showAuthMode('forgot')" class="text-xs text-[var(--blue)] font-bold hover:underline">Quên mật khẩu?</a>
+                </div>
+                <div class="relative flex items-center">
+                  <input class="w-full p-3 pr-10 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold text-[var(--ink)] focus:outline-none focus:border-[var(--lime)]" id="login-password" placeholder="••••••••" required type="password"/>
+                  <button type="button" id="login-pass-toggle" onclick="toggleLoginPassword()" class="absolute right-3 text-[var(--muted)] hover:text-[var(--ink)]">
+                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <button class="w-full py-3.5 rounded-xl bg-[var(--lime)] text-[#0c140e] font-extrabold text-sm uppercase tracking-wider hover:brightness-105 shadow-md transition-all mt-2" type="submit"><span data-i18n="btn_enter_studio">VÀO PHÒNG HUẤN LUYỆN</span></button>
+
+              <button type="button" onclick="quickDemoLogin()" class="w-full py-3 rounded-xl bg-[var(--panel-2)] hover:bg-[var(--line)] text-[var(--ink)] font-bold text-xs flex items-center justify-center gap-2 border border-[var(--line)] transition-all">
+                <span class="material-symbols-outlined text-[16px]">sports_martial_arts</span>
+                <span data-i18n="btn_demo_athlete">Dùng Thử Nhanh (Demo Athlete)</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- PANEL 2: REGISTER -->
+          <div id="auth-panel-register" class="space-y-6 hidden">
+            <div class="space-y-2">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-[var(--lime)] text-[#0c140e] flex items-center justify-center font-black text-xl">SF</span>
+                <span class="font-extrabold text-2xl tracking-tight text-[var(--ink)]">STREAK.FIT</span>
+              </div>
+              <h2 class="text-xl font-bold text-[var(--ink)]" data-i18n="register_card_title">Tạo tài khoản mới</h2>
+              <p class="text-xs text-[var(--muted)]" data-i18n="register_card_sub">Mã xác thực OTP gồm 6 chữ số sẽ được gửi về email của bạn.</p>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="p-1 rounded-xl bg-[var(--panel-2)] grid grid-cols-2 gap-1 border border-[var(--line)]">
+              <button onclick="showAuthMode('signin')" class="py-2.5 rounded-lg text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]" type="button" data-i18n="tab_signin">ĐĂNG NHẬP</button>
+              <button class="py-2.5 rounded-lg text-xs font-bold text-[#0c140e] bg-[var(--lime)] shadow-sm" type="button" data-i18n="tab_register">TẠO TÀI KHOẢN</button>
+            </div>
+
+            <form class="space-y-4" onsubmit="event.preventDefault(); submitRegister();">
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-[var(--muted)] tracking-wider" for="reg-name" data-i18n="lbl_full_name">HỌ VÀ TÊN</label>
+                <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold text-[var(--ink)] focus:outline-none focus:border-[var(--lime)]" id="reg-name" placeholder="Nguyễn Văn A" required type="text"/>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-[var(--muted)] tracking-wider" for="reg-email" data-i18n="lbl_email_addr">ĐỊA CHỈ EMAIL</label>
+                <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold text-[var(--ink)] focus:outline-none focus:border-[var(--lime)]" id="reg-email" placeholder="athlete@example.com" required type="email"/>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label class="text-[10px] font-bold text-[var(--muted)] tracking-wider" for="reg-password" data-i18n="lbl_password">MẬT KHẨU</label>
+                  <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold text-[var(--ink)] focus:outline-none focus:border-[var(--lime)]" id="reg-password" placeholder="••••••••" required type="password"/>
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-[10px] font-bold text-[var(--muted)] tracking-wider" for="reg-conf-password" data-i18n="lbl_conf_password">XÁC NHẬN MẬT KHẨU</label>
+                  <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold text-[var(--ink)] focus:outline-none focus:border-[var(--lime)]" id="reg-conf-password" placeholder="••••••••" required type="password"/>
+                </div>
+              </div>
+
+              <!-- Kinematic Focus Pills -->
+              <div class="space-y-1.5 pt-1">
+                <label class="text-[10px] font-bold text-[var(--muted)] tracking-wider" data-i18n="lbl_training_goal">MỤC TIÊU HUẤN LUYỆN</label>
+                <div class="grid grid-cols-3 gap-2" id="regFocusPills">
+                  <button class="reg-focus-pill py-2 px-2 rounded-xl text-xs font-bold bg-[var(--lime)] text-[#0c140e] shadow-sm flex items-center justify-center gap-1.5" onclick="selectRegFocus(this, 'strength')" type="button">
+                    <img src="/static/icons/bicep.svg" class="w-3.5 h-3.5 inline" alt="strength"/><span data-i18n="goal_strength">Sức Mạnh</span>
+                  </button>
+                  <button class="reg-focus-pill py-2 px-2 rounded-xl text-xs font-bold bg-[var(--panel-2)] text-[var(--muted)] flex items-center justify-center gap-1.5" onclick="selectRegFocus(this, 'mobility')" type="button">
+                    <img src="/static/icons/target.svg" class="w-3.5 h-3.5 inline" alt="mobility"/><span data-i18n="goal_mobility">Dẻo Dai</span>
+                  </button>
+                  <button class="reg-focus-pill py-2 px-2 rounded-xl text-xs font-bold bg-[var(--panel-2)] text-[var(--muted)] flex items-center justify-center gap-1.5" onclick="selectRegFocus(this, 'calisthenics')" type="button">
+                    <img src="/static/icons/weightlifter.svg" class="w-3.5 h-3.5 inline" alt="calisthenics"/><span>Calisthenics</span>
+                  </button>
+                </div>
+              </div>
+
+              <button class="w-full py-3.5 rounded-xl bg-[var(--lime)] text-[#0c140e] font-extrabold text-sm uppercase tracking-wider hover:brightness-105 shadow-md transition-all mt-2" type="submit"><span data-i18n="btn_register_otp">ĐĂNG KÝ VÀ NHẬN MÃ OTP</span></button>
+            </form>
+          </div>
+
+          <!-- PANEL 3: OTP VERIFICATION -->
+          <div id="auth-panel-verify" class="space-y-6 hidden">
+            <div class="space-y-2 text-center sm:text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-[var(--lime)] text-[#0c140e] flex items-center justify-center font-black text-xl">OTP</span>
+                <span class="font-extrabold text-2xl tracking-tight text-[var(--ink)]" data-i18n="otp_title">Xác Thực Email</span>
+              </div>
+              <p class="text-xs text-[var(--muted)]">
+                <span data-i18n="verify_email_notice">Nhập mã xác thực 6 chữ số gửi tới:</span> <strong id="verify-email-display" class="text-[var(--lime)]"></strong>
+              </p>
+            </div>
+
+            <form class="space-y-5" onsubmit="event.preventDefault(); submitVerifyOtp();">
+              <div class="space-y-2">
+                <input id="verify-otp-input" class="w-full py-4 px-4 rounded-xl bg-[var(--panel)] border-2 border-[var(--line)] focus:border-[var(--lime)] font-mono text-center text-3xl font-extrabold text-[var(--ink)] tracking-[0.5em] focus:outline-none uppercase" maxlength="6" placeholder="000000" required type="text"/>
+              </div>
+
+              <button class="w-full py-3.5 rounded-xl bg-[var(--lime)] text-[#0c140e] font-extrabold text-sm uppercase tracking-wider hover:brightness-105 shadow-md transition-all" type="submit"><span data-i18n="btn_verify_activate">XÁC THỰC VÀ KÍCH HOẠT</span></button>
+
+              <div class="text-center">
+                <button id="btn-resend-otp" type="button" onclick="resendVerificationOtp()" class="text-xs text-[var(--blue)] font-bold hover:underline"><span data-i18n="btn_resend_otp_text">Chưa nhận được mã? Gửi lại mã OTP</span></button>
+              </div>
+            </form>
+          </div>
+
+          <!-- PANEL 4: FORGOT PASSWORD -->
+          <div id="auth-panel-forgot" class="space-y-6 hidden">
+            <div class="space-y-2">
+              <h2 class="text-xl font-bold text-[var(--ink)]" data-i18n="forgot_card_title">Khôi phục mật khẩu</h2>
+              <p class="text-xs text-[var(--muted)]" data-i18n="forgot_card_sub">Nhập email của bạn để nhận liên kết đặt lại mật khẩu an toàn.</p>
+            </div>
+
+            <!-- Step 1: Request Code -->
+            <form id="forgot-step-1" class="space-y-4" onsubmit="event.preventDefault(); submitForgotPassword();">
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-[var(--muted)]" for="forgot-email" data-i18n="lbl_email_addr">ĐỊA CHỈ EMAIL</label>
+                <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold text-[var(--ink)]" id="forgot-email" placeholder="athlete@example.com" required type="email"/>
+              </div>
+
+              <button class="w-full py-3.5 rounded-xl bg-[var(--lime)] text-[#0c140e] font-extrabold text-sm uppercase tracking-wider hover:brightness-105 shadow-md transition-all" type="submit"><span data-i18n="btn_send_reset_code">GỬI MÃ ĐẶT LẠI MẬT KHẨU</span></button>
+
+              <button type="button" onclick="showAuthMode('signin')" class="w-full py-2.5 text-xs text-[var(--muted)] font-bold hover:text-[var(--ink)]">
+                <span data-i18n="btn_back_to_signin">← Quay lại đăng nhập</span>
+              </button>
+            </form>
+
+            <!-- Step 2: Set New Password -->
+            <form id="forgot-step-2" class="space-y-4 hidden" onsubmit="event.preventDefault(); submitResetPasswordWithOtp();">
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_otp_6_digits">MÃ XÁC THỰC 6 CHỮ SỐ</label>
+                <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-mono text-center tracking-[0.3em] font-bold" id="forgot-otp-input" placeholder="000000" maxlength="6" required type="text"/>
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_new_password">MẬT KHẨU MỚI</label>
+                <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold" id="forgot-new-pass" placeholder="••••••••" required type="password"/>
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_conf_new_password">XÁC NHẬN MẬT KHẨU MỚI</label>
+                <input class="w-full p-3 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-sm font-semibold" id="forgot-conf-pass" placeholder="••••••••" required type="password"/>
+              </div>
+
+              <button class="w-full py-3.5 rounded-xl bg-[var(--lime)] text-[#0c140e] font-extrabold text-sm uppercase tracking-wider hover:brightness-105 shadow-md transition-all" type="submit">
+                <span data-i18n="btn_save_new_password">LƯU MẬT KHẨU MỚI</span>
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Rank Tiers Roadmap -->
+  <div id="modal-rank-tiers" class="fixed inset-0 z-[150] bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-[var(--panel)] border border-[var(--line)] rounded-[var(--radius)] shadow-2xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between pb-4 border-b border-[var(--line)]">
+        <div class="flex items-center gap-3">
+          <div id="modal-user-rank-icon-wrap" class="w-12 h-12 rounded-2xl bg-[var(--panel-2)] flex items-center justify-center">
+            <span id="modal-user-rank-icon" class="flex items-center justify-center"><img src="/static/icons/crown.svg" class="w-6 h-6 object-contain" alt="rank"/></span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="modal-user-name" class="font-bold text-base" data-i18n="user_callsign_default">Vận động viên</h3>
+              <span id="modal-user-tier-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-lime-400/20 text-lime-400 font-bold" data-i18n="user_tier_default">TÂN BINH</span>
+            </div>
+            <p class="text-xs text-[var(--muted)]">ELO: <strong id="modal-user-elo" class="font-mono text-[var(--lime)]">1,000</strong> · <span id="modal-user-division" data-i18n="division_tier_1">Hạng 1</span></p>
+          </div>
+        </div>
+        <button onclick="closeRankTiersModal()" class="w-8 h-8 rounded-full bg-[var(--panel-2)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)]"><img src="/static/icons/cross.svg" class="w-3.5 h-3.5 object-contain opacity-70 hover:opacity-100" alt="close"/></button>
+      </div>
+
+      <p id="modal-user-next-tier-info" class="text-xs text-[var(--muted)] bg-[var(--panel-2)] p-3 rounded-xl border border-[var(--line)]" data-i18n="tier_progress_hint">
+        Tích lũy ELO thông qua các phiên tập đạt chuẩn kỹ thuật trên 80% để thăng hạng qua 7 bậc vinh quang.
+      </p>
+
+      <div class="space-y-3" id="rank-tiers-list-container">
+        <!-- Rendered by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: AI Onboarding Survey -->
+  <div id="modal-ai-onboarding" class="fixed inset-0 z-[160] bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[var(--panel)] border border-[var(--line)] rounded-[var(--radius)] shadow-2xl p-6 space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono text-[var(--lime)] font-bold uppercase" data-i18n="ai_onboard_modal_badge">PHÂN TÍCH THỂ TRẠNG BMI</span>
+          <h3 class="font-extrabold text-lg" data-i18n="ai_onboard_modal_title">Phân Tích Thể Trạng &amp; BMI</h3>
+        </div>
+        <button onclick="closeAiOnboardingModal()" class="w-8 h-8 rounded-full bg-[var(--panel-2)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)]"><img src="/static/icons/cross.svg" class="w-3.5 h-3.5 object-contain opacity-70 hover:opacity-100" alt="close"/></button>
+      </div>
+
+      <!-- Survey Inputs -->
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_age">TUỔI</label>
+            <input id="onboard-age" type="number" min="10" max="99" value="22" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-sm font-semibold"/>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_gender">GIỚI TÍNH</label>
+            <select id="onboard-gender" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-sm font-semibold">
+              <option value="male" selected>Nam</option>
+              <option value="female">Nữ</option>
+              <option value="other">Khác</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_height_cm">CHIỀU CAO (CM)</label>
+            <input id="onboard-height" type="number" min="100" max="230" value="172" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-sm font-semibold"/>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_weight_kg">CÂN NẶNG (KG)</label>
+            <input id="onboard-weight" type="number" min="30" max="200" value="65" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-sm font-semibold"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_sessions_per_week">BUỔI TẬP / TUẦN</label>
+            <input id="onboard-days" type="number" min="1" max="7" value="4" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-sm font-semibold"/>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="goal_label">MỤC TIÊU</label>
+            <select id="onboard-goal" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-sm font-semibold">
+              <option value="strength" selected>Tăng Sức Mạnh</option>
+              <option value="weight_loss">Giảm Cân / Đốt Mỡ</option>
+              <option value="mobility">Độ Dẻo Dai Khớp</option>
+              <option value="general_health">Duy Trì Thể Lực</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="btn-submit-ai-onboard" type="button" onclick="submitAiOnboarding()" class="btn primary w-full py-3.5 font-bold uppercase tracking-wider text-xs" data-i18n="btn_analyze_bmi">
+          Phân Tích Thể Trạng BMI
+        </button>
+
+        <!-- Loading indicator -->
+        <div id="onboard-loading" class="hidden text-center py-4 text-xs text-[var(--lime)] font-mono font-bold">
+          <span data-i18n="onboard_calculating">AI đang tính toán chỉ số sinh trắc học và tối ưu góc khớp...</span>
+        </div>
+
+        <!-- Results Card -->
+        <div id="onboard-result-card" class="hidden p-4 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[var(--ink)]" data-i18n="onboard_result_header">KẾT QUẢ ĐÁNH GIÁ THỂ TRẠNG</span>
+            <span id="onboard-result-bmi" class="font-mono text-xs font-bold text-[var(--lime)]">BMI 21.9</span>
+          </div>
+          <p id="onboard-result-assessment" class="text-xs text-[var(--muted)] leading-relaxed"></p>
+          <div id="onboard-result-recs" class="text-xs text-[var(--ink)] bg-[var(--panel)] p-3 rounded-lg border border-[var(--line)]"></div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button id="btn-reanalyze-ai-onboard" type="button" onclick="reanalyzeAiOnboarding()" class="btn w-full py-2.5 text-xs font-bold" data-i18n="btn_reanalyze">
+              Phân Tích Lại
+            </button>
+            <button id="btn-close-ai-onboard" type="button" onclick="closeAiOnboardingModal()" class="btn primary w-full py-2.5 text-xs font-bold" data-i18n="btn_close">
+              Đóng
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Training Plans -->
+  <div id="modal-training-plans" class="fixed inset-0 z-[150] bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl bg-[var(--panel)] border border-[var(--line)] rounded-[var(--radius)] shadow-2xl p-6 max-h-[90vh] overflow-y-auto space-y-6">
+      <div class="flex items-center justify-between pb-4 border-b border-[var(--line)]">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="plans-current-day-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-lime-400/20 text-lime-400 font-bold border border-lime-400/30" data-i18n="plans_roadmap_day_badge">NGÀY 01 / 28</span>
+            <h3 id="plans-roadmap-title" class="font-extrabold text-lg" data-i18n="plans_roadmap_main_title">Giáo Án Rèn Luyện 4 Tuần Chuẩn NSCA</h3>
+          </div>
+          <p class="text-xs text-[var(--muted)] mt-1" data-i18n="plans_roadmap_main_sub">Lộ trình rèn luyện sức mạnh, biên độ khớp và độ bền tim mạch</p>
+        </div>
+        <button onclick="closeTrainingPlansModal()" class="w-8 h-8 rounded-full bg-[var(--panel-2)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)]"><img src="/static/icons/cross.svg" class="w-3.5 h-3.5 object-contain opacity-70 hover:opacity-100" alt="close"/></button>
+      </div>
+
+      <!-- Roadmap Days Container -->
+      <div id="plans-days-container" class="space-y-3">
+        <!-- Injected dynamically by app.js -->
+      </div>
+
+      <!-- Track Grid for Available Plans -->
+      <div>
+        <h4 class="font-bold text-xs uppercase tracking-wider text-[var(--muted)] mb-3" data-i18n="plans_other_recommended">CÁC LỘ TRÌNH KHÁC ĐƯỢC ĐỀ XUẤT</h4>
+        <div id="plans-track-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Injected dynamically by app.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Athlete Profile -->
+  <div id="modal-athlete-profile" class="fixed inset-0 z-[150] bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-[var(--panel)] border border-[var(--line)] rounded-[var(--radius)] shadow-2xl p-6 max-h-[90vh] overflow-y-auto space-y-6">
+      <div class="flex items-center justify-between pb-4 border-b border-[var(--line)]">
+        <div class="flex items-center gap-4">
+          <div id="profile-modal-avatar-ring" class="w-16 h-16 rounded-full bg-[var(--green)] text-white font-black text-2xl flex items-center justify-center overflow-hidden cursor-pointer relative group border-2 border-[var(--lime)]" onclick="document.getElementById('profile-modal-avatar-file-input').click()" title="Bấm để tải ảnh đại diện">
+            <span id="profile-modal-avatar-text" class="w-full h-full flex items-center justify-center">M</span>
+            <div class="absolute inset-0 bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+            </div>
+          </div>
+          <input type="file" id="profile-modal-avatar-file-input" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="handleAvatarFileUpload(event)"/>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="profile-modal-name" class="font-extrabold text-lg" data-i18n="user_callsign_default">Vận động viên</h3>
+              <span id="profile-modal-tier-mini-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-lime-400/20 text-lime-400 font-bold" data-i18n="user_tier_default">TÂN BINH</span>
+            </div>
+            <p id="profile-modal-callsign-country" class="text-xs text-[var(--muted)]" data-i18n="profile_callsign_country">CALLSIGN · Việt Nam</p>
+            <span id="profile-modal-role-badge" class="hidden">ATHLETE</span>
+            <span id="profile-modal-email" class="hidden"></span>
+          </div>
+        </div>
+        <button onclick="closeAthleteProfileModal()" class="w-8 h-8 rounded-full bg-[var(--panel-2)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)]"><img src="/static/icons/cross.svg" class="w-3.5 h-3.5 object-contain opacity-70 hover:opacity-100" alt="close"/></button>
+      </div>
+
+      <!-- ELO Progress Bar -->
+      <div class="space-y-1.5 p-4 rounded-xl bg-[var(--panel-2)] border border-[var(--line)]">
+        <div class="flex justify-between items-center text-xs">
+          <span id="profile-modal-tier-badge" class="font-bold"><span data-i18n="rank_elo_label">Hạng ELO</span>: <strong id="profile-modal-elo" class="font-mono text-[var(--lime)]">1,000</strong></span>
+          <span id="profile-modal-needed-label" class="font-mono text-[var(--lime)] font-bold" data-i18n="tier_needed_next_fmt">+200 ELO lên Hạng Đồng</span>
+        </div>
+        <div class="w-full h-2.5 bg-[var(--panel)] rounded-full overflow-hidden">
+          <div id="profile-modal-progress-bar" class="h-full bg-[var(--lime)] rounded-full" style="width: 40%"></div>
+        </div>
+        <div class="flex justify-between text-[10px] font-mono text-[var(--muted)]">
+          <span id="profile-modal-min-label">1,000</span>
+          <span id="profile-modal-next-target" class="hidden">1,200</span>
+          <span id="profile-modal-next-label">1,200</span>
+        </div>
+      </div>
+
+      <!-- Biometric Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-center">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_age_simple">Tuổi</span>
+          <strong id="profile-modal-age" class="font-mono text-sm font-bold">22</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-center">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_height_simple">Chiều cao</span>
+          <strong id="profile-modal-height" class="font-mono text-sm font-bold">172 cm</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-center">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_weight_simple">Cân nặng</span>
+          <strong id="profile-modal-weight" class="font-mono text-sm font-bold">65 kg</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-center">
+          <span class="text-[10px] text-[var(--muted)] block">BMI</span>
+          <strong id="profile-modal-bmi" class="font-mono text-sm font-bold">21.9</strong>
+        </div>
+      </div>
+
+      <!-- Athletic Record Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-center">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_form_score_simple">Độ chuẩn form</span>
+          <strong id="profile-modal-accuracy" class="font-mono text-sm font-bold text-[var(--lime)]">92%</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-center">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_current_streak_simple">Chuỗi hiện tại</span>
+          <strong id="profile-modal-streak" class="font-mono text-sm font-bold text-[var(--orange)]">0</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-center">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_best_streak_simple">Kỷ lục chuỗi</span>
+          <strong id="profile-modal-best-streak" class="font-mono text-sm font-bold">0</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-center">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_total_reps_simple">Tổng reps</span>
+          <strong id="profile-modal-reps" class="font-mono text-sm font-bold">0</strong>
+        </div>
+      </div>
+
+      <span id="profile-modal-goal" class="hidden">STRENGTH</span>
+
+      <div id="profile-modal-my-actions" class="flex gap-3">
+        <button onclick="closeAthleteProfileModal(); switchView('settings');" class="btn flex-1 py-2.5" data-i18n="btn_edit_profile">Chỉnh sửa hồ sơ</button>
+        <button onclick="closeAthleteProfileModal(); openAiOnboardingModal();" class="btn primary flex-1 py-2.5 flex items-center justify-center gap-1.5" data-i18n="btn_ai_consult">
+          <img src="/static/icons/sparkles.svg" class="w-3.5 h-3.5" alt="ai"/>
+          <span data-i18n="btn_ai_consult">Tư vấn thể trạng AI</span>
+        </button>
+      </div>
+      <div id="profile-modal-other-actions" class="hidden flex gap-3">
+        <button onclick="challengeAthleteFromProfile()" class="btn primary flex-1 py-2.5" data-i18n="btn_challenge_1v1">Thách đấu 1v1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Workout Summary -->
+  <div id="modal-workout-summary" class="fixed inset-0 z-[170] bg-black/75 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[var(--panel)] border border-[var(--line)] rounded-[var(--radius)] shadow-2xl p-6 space-y-6 text-center">
+      <div class="w-16 h-16 rounded-full bg-lime-400/20 text-[var(--lime)] font-black text-3xl grid place-items-center mx-auto border-2 border-[var(--lime)]">
+        <img src="/static/icons/trophy.svg" class="w-8 h-8 object-contain" alt="accomplished"/>
+      </div>
+      <div>
+        <span class="text-[10px] font-mono text-[var(--lime)] font-bold uppercase tracking-widest">SESSION ACCOMPLISHED</span>
+        <h2 id="summary-workout-title" class="text-2xl font-extrabold text-[var(--ink)] mt-1" data-i18n="workout_accomplished_title">Hoàn Thành Phiên Tập!</h2>
+        <span id="summary-exercise-name" class="font-bold text-sm text-[var(--muted)] block mt-0.5" data-i18n="squat_technique_title">Squat Kỹ Thuật</span>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-[var(--panel-2)] border border-[var(--line)]">
+        <div>
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="summary_valid_reps_lbl">Tổng Reps Hợp Lệ</span>
+          <strong id="summary-valid-reps" class="font-mono text-2xl font-black text-[var(--ink)]">12</strong>
+          <span id="summary-val-reps" class="hidden">12</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="summary_invalid_reps_lbl">Lần Lỗi Kỹ Thuật</span>
+          <strong id="summary-invalid-reps" class="font-mono text-2xl font-black text-[var(--orange)]">0</strong>
+        </div>
+        <div>
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="summary_form_score_lbl">Độ Chuẩn Form</span>
+          <strong id="summary-form-score" class="font-mono text-2xl font-black text-[var(--lime)]">95%</strong>
+          <span id="summary-form-pct" class="hidden">95%</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-left">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="overall_evaluation_label">ĐÁNH GIÁ CHUNG</span>
+          <strong id="summary-form-status" class="font-bold text-[var(--lime)]" data-i18n="status_excellent">Xuất Sắc</strong>
+          <span id="summary-target-reps" class="hidden">12</span>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-left">
+          <span class="text-[10px] text-[var(--muted)] block" data-i18n="energy_burned_label">TIÊU HAO NĂNG LƯỢNG</span>
+          <strong id="summary-calories" class="font-mono font-bold text-[var(--ink)]">48 kcal</strong>
+          <span id="summary-elo-gain" class="hidden">+25</span>
+        </div>
+      </div>
+
+      <div class="text-left text-xs bg-[var(--panel-2)] p-3.5 rounded-xl border border-[var(--line)] space-y-1">
+        <span class="text-[10px] font-mono text-[var(--lime)] font-bold uppercase block" data-i18n="biomech_feedback_title">PHẢN HỒI SINH CƠ HỌC</span>
+        <p id="summary-feedback-detail" class="text-[var(--muted)] leading-relaxed" data-i18n="summary_feedback_text">
+          Biên độ chuyển động kiểm soát tốt. Góc gối đạt vùng mục tiêu tối ưu theo tiêu chuẩn NSCA.
+        </p>
+        <span id="summary-elo-formula" class="font-mono text-[10px] text-[var(--muted)] block pt-1" data-i18n="summary_elo_formula">Thưởng ELO: +25 (Base 15 + Accuracy 10)</span>
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="closeWorkoutSummaryModal(false)" class="btn flex-1 py-3" data-i18n="btn_review_workout">Xem Lại</button>
+        <button onclick="confirmEndWorkoutAndSave()" class="btn primary flex-1 py-3 font-bold" data-i18n="btn_back_to_dashboard">Lưu &amp; Về Tổng Quan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Phone Camera 60 FPS Connection -->
+  <div id="modal-phone-camera" class="fixed inset-0 z-[150] bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[var(--panel)] border border-[var(--line)] rounded-[var(--radius)] shadow-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--line)]">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[var(--lime)] text-2xl">smartphone</span>
+          <h3 class="font-extrabold text-base" data-i18n="phone_cam_modal_title">Kết Nối Camera Điện Thoại 60 FPS</h3>
+        </div>
+        <button onclick="closePhoneCamModal()" class="w-8 h-8 rounded-full bg-[var(--panel-2)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)]"><img src="/static/icons/cross.svg" class="w-3.5 h-3.5 object-contain opacity-70 hover:opacity-100" alt="close"/></button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label class="text-[10px] font-bold text-[var(--muted)]" data-i18n="lbl_select_cam_device">CHỌN THIẾT BỊ CAMERA ĐÃ NHẬN DIỆN</label>
+          <select id="studio-camera-device-select" onchange="onCameraDeviceSelected(this.value)" class="w-full p-2.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-xs font-semibold">
+            <option value="">Đang dò tìm camera trên thiết bị...</option>
+          </select>
+        </div>
+
+        <div id="phone-cam-detected-badge" class="hidden p-3 rounded-xl bg-lime-400/10 border border-lime-400/30 text-lime-400 text-xs font-bold flex items-center gap-2">
+          <img src="/static/icons/check.svg" class="w-4 h-4 inline mr-1" alt="detected"/><span data-i18n="phone_cam_detected_msg">Đã tìm thấy Camera Điện Thoại! Bấm Áp Dụng để sử dụng ngay.</span>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-2">
+          <strong class="text-xs font-bold text-[var(--ink)] block" data-i18n="phone_cam_method1_title">Cách 1: Iriun Webcam 60 FPS (Khuyên Dùng)</strong>
+          <p class="text-xs text-[var(--muted)] leading-relaxed" data-i18n="phone_cam_method1_desc">Cài app Iriun trên điện thoại và máy tính, cắm cáp sạc USB để nhận 1080p 60 FPS ổn định 100%.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-2">
+          <strong class="text-xs font-bold text-[var(--ink)] block" data-i18n="phone_cam_method2_title">Cách 2: Mở Trực Tiếp Trên Trình Duyệt Điện Thoại</strong>
+          <div class="flex items-center justify-between p-2 rounded-lg bg-[var(--panel)] font-mono text-xs text-[var(--lime)] border border-[var(--line)]">
+            <span id="phone-lan-url">http://192.168.0.115:8000</span>
+            <button onclick="navigator.clipboard.writeText(document.getElementById('phone-lan-url').innerText); showNotificationToast('Đã sao chép link!');" class="text-xs text-[var(--muted)] hover:text-white cursor-pointer" data-i18n="btn_copy_link">Sao chép</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-3 border-t border-[var(--line)]">
+        <button onclick="closePhoneCamModal()" class="btn py-2 px-4 text-xs" data-i18n="btn_close_simple">Đóng</button>
+        <button onclick="applySelectedCameraAndStart()" class="btn primary py-2 px-5 text-xs font-bold" data-i18n="btn_apply_camera">Áp Dụng Camera Này</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popovers and Toast Containers -->
+  <div id="leaderboard-profile-popover" class="hidden fixed z-[180] bg-[var(--panel)] border border-[var(--line)] rounded-2xl shadow-2xl p-4 w-72 space-y-3">
+    <div class="flex items-center gap-3">
+      <div id="popover-avatar" class="w-10 h-10 rounded-full bg-[var(--green)] text-white font-bold flex items-center justify-center text-sm">AT</div>
+      <div>
+        <h4 id="popover-name" class="font-bold text-xs">Athlete</h4>
+        <span id="popover-callsign" class="text-[10px] text-[var(--muted)] block font-mono">CALLSIGN</span>
+        <span id="popover-country" class="hidden"></span>
+      </div>
+    </div>
+    <div class="flex items-center justify-between text-xs">
+      <span id="popover-tier-badge" class="px-2 py-0.5 rounded-full text-[9px] font-mono bg-lime-400/20 text-lime-400 font-bold" data-i18n="user_tier_default">TÂN BINH</span>
+      <span id="popover-elo" class="font-mono font-bold text-[var(--lime)]">1,000 ELO</span>
+    </div>
+    <div class="flex justify-between text-[11px] text-[var(--muted)] pt-2 border-t border-[var(--line)]">
+      <span><span data-i18n="lbl_form_score_simple">Độ chuẩn form</span>:</span>
+      <strong id="popover-form" class="text-[var(--ink)] font-mono">92%</strong>
+    </div>
+    <div id="popover-stats" class="text-[10px] text-[var(--muted)]"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div id="app-notification-toast" class="toast-hidden hidden"></div>
+
+  <!-- MediaPipe Pose WebGL GPU Engine (Local Fast Loading with CDN fallback) -->
+  <script src="/static/mediapipe/pose.js"></script>
+
+  <!-- Application Logic & Translations -->
+  <script src="/static/core/pose_engine.js?v=5.1.0"></script>
+  <script src="/static/core/ui_adapter.js?v=5.1.0"></script>
+  <script src="/static/i18n.js?v=5.1.0"></script>
+  <script src="/static/app.js?v=5.1.0"></script>
+
+  <!-- Global Keyboard Shortcut for Search (⌘ K) -->
+  <script>
+    document.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        var s = document.getElementById('globalSearch');
+        if (s) s.focus();
+      }
+    });
+  </script>
+</body>
+</html>

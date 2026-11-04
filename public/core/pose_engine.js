@@ -1,0 +1,1833 @@
+/**
+ * ============================================================================
+ * STREAKFIT BIOMECHANICS CORE ENGINE SDK (v2.0 - UI-Agnostic Standalone Core)
+ * ============================================================================
+ * Pure Computer Vision, Signal Filtering (1€ Filter), Isotropic Metric Geometry,
+ * Scale-Invariant Anthropometric Exercise FSM, Dual-Engine Pose Transport
+ * (60 FPS Local MediaPipe WebGL GPU + Binary WebSocket Stream Fallback),
+ * and Object-Fit-Synced Canvas Skeleton Renderer.
+ *
+ * ARCHITECTURAL GUARANTEE:
+ * - ZERO hardcoded DOM IDs or CSS classes inside this engine.
+ * - Any UI (HTML/CSS/Tailwind/React/Vue/Custom) can be replaced freely without
+ *   ever breaking pose tracking, rep counting, or biomechanical telemetry.
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+
+  /* ------------------------------------------------------------------------
+   * 1. ANATOMICAL TOPOLOGY & CONSTANTS (MediaPipe BlazePose 33 Keypoints)
+   * ------------------------------------------------------------------------ */
+  const POSE_CONNECTIONS = [
+    [0, 11], [0, 12],                                 // Head-to-Shoulders axis
+    [11, 12], [11, 13], [13, 15],                     // Clavicle & Left Arm
+    [12, 14], [14, 16],                               // Right Arm
+    [11, 23], [12, 24], [23, 24],                     // Torso & Pelvis
+    [23, 25], [25, 27], [27, 29], [29, 31], [27, 31], // Left Lower Limb
+    [24, 26], [26, 28], [28, 30], [30, 32], [28, 32]  // Right Lower Limb
+  ];
+
+  const ATHLETIC_JOINTS = new Set([
+    0, 11, 12, 13, 14, 15, 16,
+    23, 24, 25, 26, 27, 28, 29, 30, 31, 32
+  ]);
+
+  /* ------------------------------------------------------------------------
+   * 2. ADAPTIVE SIGNAL PROCESSING: 1€ FILTER (Casiez et al., CHI 2012)
+   *    Eliminates stationary keypoint jitter while keeping <3ms lag at high speed.
+   * ------------------------------------------------------------------------ */
+  class LowPassFilter1D {
+    constructor(alpha = 0.5) {
+      this.alpha = alpha;
+      this.prev = null;
+    }
+    reset() {
+      this.prev = null;
+    }
+    filter(x, alpha) {
+      if (alpha !== undefined) this.alpha = alpha;
+      if (this.prev === null || !Number.isFinite(this.prev)) {
+        this.prev = x;
+        return x;
+      }
+      const out = this.alpha * x + (1.0 - this.alpha) * this.prev;
+      this.prev = out;
+      return out;
+    }
+  }
+
+  class OneEuroFilter1D {
+    constructor(minCutoff = 1.35, beta = 0.04, dCutoff = 1.0) {
+      this.minCutoff = minCutoff;
+      this.beta = beta;
+      this.dCutoff = dCutoff;
+      this.xFilter = new LowPassFilter1D();
+      this.dxFilter = new LowPassFilter1D();
+      this.tPrev = null;
+    }
+
+    _alpha(cutoff, dt) {
+      const tau = 1.0 / (2.0 * Math.PI * cutoff);
+      return 1.0 / (1.0 + tau / dt);
+    }
+
+    reset() {
+      this.tPrev = null;
+      this.xFilter.reset();
+      this.dxFilter.reset();
+    }
+
+    filter(x, tSec) {
+      if (!Number.isFinite(x)) return 0;
+      if (this.tPrev === null) {
+        this.tPrev = tSec;
+        return this.xFilter.filter(x, 1.0);
+      }
+      let dt = tSec - this.tPrev;
+      // Auto-reset if occluded/stale for > 280ms to prevent "flying limb" snap lag
+      if (dt > 0.28) {
+        this.reset();
+        this.tPrev = tSec;
+        return this.xFilter.filter(x, 1.0);
+      }
+      if (dt <= 0.0005) dt = 0.008;
+
+      const prevX = this.xFilter.prev !== null ? this.xFilter.prev : x;
+      const dx = (x - prevX) / dt;
+      const edx = this.dxFilter.filter(dx, this._alpha(this.dCutoff, dt));
+      const cutoff = this.minCutoff + this.beta * Math.abs(edx);
+      const out = this.xFilter.filter(x, this._alpha(cutoff, dt));
+      this.tPrev = tSec;
+      return out;
+    }
+  }
+
+  class LandmarkFilterBank {
+    constructor(minCutoff = 1.35, beta = 0.04) {
+      this.minCutoff = minCutoff;
+      this.beta = beta;
+      this.bank = {};
+    }
+
+    resetAll() {
+      this.bank = {};
+    }
+
+    filterLandmarks(rawDict, tSec, aspectRatio = 1.7778) {
+      if (!rawDict) {
+        this.resetAll();
+        return null;
+      }
+      const filtered = {};
+      for (const key in rawDict) {
+        const id = Number(key);
+        const pt = rawDict[key];
+        if (!pt || (pt.vis !== undefined && pt.vis < 0.12)) {
+          if (this.bank[id]) {
+            this.bank[id].fx.reset();
+            this.bank[id].fy.reset();
+            this.bank[id].fz.reset();
+          }
+          continue;
+        }
+        if (!this.bank[id]) {
+          this.bank[id] = {
+            fx: new OneEuroFilter1D(this.minCutoff, this.beta),
+            fy: new OneEuroFilter1D(this.minCutoff, this.beta),
+            fz: new OneEuroFilter1D(1.0, 0.02)
+          };
+        }
+        const nx = this.bank[id].fx.filter(pt.x, tSec);
+        const ny = this.bank[id].fy.filter(pt.y, tSec);
+        const nz = pt.z !== undefined ? this.bank[id].fz.filter(pt.z, tSec) : 0;
+        filtered[id] = {
+          id,
+          x: nx,
+          y: ny,
+          nx,
+          ny,
+          // Aspect-ratio-corrected isotropic metric coordinates for true 2D Euclidean angles
+          mx: nx * aspectRatio,
+          my: ny,
+          z: nz,
+          vis: pt.vis !== undefined ? pt.vis : 1.0
+        };
+      }
+      return filtered;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 3. ISOTROPIC METRIC KINEMATICS GEOMETRY
+   *    Uses aspect-ratio-corrected (mx, my) so 16:9 / 4:3 / 9:16 cameras
+   *    produce identical true anatomical joint angles (zero projection squish).
+   * ------------------------------------------------------------------------ */
+  const KinematicsMath = {
+    angle2D(a, b, c) {
+      if (!a || !b || !c) return 180.0;
+      const ax = a.mx !== undefined ? a.mx : a.x;
+      const ay = a.my !== undefined ? a.my : a.y;
+      const bx = b.mx !== undefined ? b.mx : b.x;
+      const by = b.my !== undefined ? b.my : b.y;
+      const cx = c.mx !== undefined ? c.mx : c.x;
+      const cy = c.my !== undefined ? c.my : c.y;
+
+      const bax = ax - bx, bay = ay - by;
+      const bcx = cx - bx, bcy = cy - by;
+      const normBA = Math.hypot(bax, bay);
+      const normBC = Math.hypot(bcx, bcy);
+      if (normBA < 1e-6 || normBC < 1e-6) return 180.0;
+
+      const cosVal = Math.max(-1.0, Math.min(1.0, (bax * bcx + bay * bcy) / (normBA * normBC)));
+      return (Math.acos(cosVal) * 180.0) / Math.PI;
+    },
+
+    verticalInclination(top, bottom) {
+      if (!top || !bottom) return 0.0;
+      const tx = top.mx !== undefined ? top.mx : top.x;
+      const ty = top.my !== undefined ? top.my : top.y;
+      const bx = bottom.mx !== undefined ? bottom.mx : bottom.x;
+      const by = bottom.my !== undefined ? bottom.my : bottom.y;
+
+      const dx = Math.abs(bx - tx);
+      const dy = Math.abs(by - ty);
+      if (dy < 1e-6) return 90.0;
+      return (Math.atan2(dx, dy) * 180.0) / Math.PI;
+    },
+
+    distance2D(p1, p2) {
+      if (!p1 || !p2) return 0.0;
+      const x1 = p1.mx !== undefined ? p1.mx : p1.x;
+      const y1 = p1.my !== undefined ? p1.my : p1.y;
+      const x2 = p2.mx !== undefined ? p2.mx : p2.x;
+      const y2 = p2.my !== undefined ? p2.my : p2.y;
+      return Math.hypot(x2 - x1, y2 - y1);
+    },
+
+    midpoint(p1, p2) {
+      if (p1 && p2) {
+        return {
+          x: (p1.x + p2.x) * 0.5,
+          y: (p1.y + p2.y) * 0.5,
+          nx: ((p1.nx ?? p1.x) + (p2.nx ?? p2.x)) * 0.5,
+          ny: ((p1.ny ?? p1.y) + (p2.ny ?? p2.y)) * 0.5,
+          mx: ((p1.mx ?? p1.x) + (p2.mx ?? p2.x)) * 0.5,
+          my: ((p1.my ?? p1.y) + (p2.my ?? p2.y)) * 0.5,
+          vis: Math.min(p1.vis ?? 1, p2.vis ?? 1)
+        };
+      }
+      return p1 || p2 || null;
+    }
+  };
+
+  /* ------------------------------------------------------------------------
+   * 4. PLUGGABLE EXERCISE BIOMECHANICS EVALUATORS (NSCA / IPF / ACSM Standards)
+   * ------------------------------------------------------------------------ */
+  class SquatBiomechanicsEvaluator {
+    constructor() {
+      this.meta = {
+        id: 'squat',
+        stepIndex: 1,
+        totalSteps: 2,
+        name: 'Squat Kỹ Thuật',
+        nameKey: 'bodyweight_squat',
+        criteria: 'Góc gối ≤ 95° · Lưng nghiêng ≤ 45° · Khóa khớp ≥ 145°',
+        criteriaKey: 'squat_criteria',
+        primaryJointLabel: 'Góc khớp gối (Trái / Phải)',
+        secondaryJointLabel: 'Độ nghiêng thân người (so với phương đứng)',
+        badgePrimary: 'GÓC GỐI:',
+        badgeSecondary: 'GÓC THÂN:',
+        defaultTarget: 15,
+        validDepthMin: 15,
+        validDepthMax: 98.5,
+        lockoutAngle: 145,
+        caloriesPerRep: 0.35
+      };
+      this.reset();
+    }
+
+    reset() {
+      this.state = 'READY';
+      this.repsCount = 0;
+      this.invalidRepsCount = 0;
+      this.minDepthAngle = 180.0;
+      this.maxTorsoAngle = 0.0;
+      this.downFrames = 0;
+      this.postureErrorFrames = 0;
+      this.valgusFrames = 0;
+      this.standingHoldFrames = 0;
+      this.hasStandingBaseline = false;
+      this.repStartTime = 0;
+      this.bottomTime = 0;
+      this.lastRepTime = 0;
+      this.isFormCorrect = true;
+      this.formScore = 100.0;
+      this.repQualityScores = [];
+      this.repDetails = [];
+      this.feedback = 'Đứng thẳng toàn thân trước camera để bắt đầu Squat.';
+      this.feedbackCode = 'READY';
+      this.currentErrors = [];
+    }
+
+    evaluate(lm, nowSec, isCalibrating = false) {
+      const lHip = lm[23], lKnee = lm[25], lAnkle = lm[27], lSh = lm[11];
+      const rHip = lm[24], rKnee = lm[26], rAnkle = lm[28], rSh = lm[12];
+
+      const lVis = (lHip && lKnee && lAnkle) ? (lHip.vis + lKnee.vis + lAnkle.vis) / 3 : 0;
+      const rVis = (rHip && rKnee && rAnkle) ? (rHip.vis + rKnee.vis + rAnkle.vis) / 3 : 0;
+
+      // Compute torso inclination even if ankles are partially cropped
+      let torsoAngle = 0.0;
+      if (lSh && lHip && rSh && rHip) {
+        torsoAngle = (KinematicsMath.verticalInclination(lSh, lHip) + KinematicsMath.verticalInclination(rSh, rHip)) * 0.5;
+      } else if (lSh && lHip) {
+        torsoAngle = KinematicsMath.verticalInclination(lSh, lHip);
+      } else if (rSh && rHip) {
+        torsoAngle = KinematicsMath.verticalInclination(rSh, rHip);
+      }
+
+      if (lVis < 0.22 && rVis < 0.22) {
+        if (this.state !== 'READY') {
+          this.state = 'READY';
+          this.minDepthAngle = 180.0;
+        }
+        this.feedback = isCalibrating
+          ? 'Đang hiệu chuẩn: Lùi lại 1.8m để thấy toàn thân...'
+          : 'Vui lòng lùi lại để camera thấy rõ hông, đầu gối và cổ chân.';
+        this.feedbackCode = isCalibrating ? 'CALIBRATING' : 'VISIBILITY_WARN';
+        return this._packet(0, torsoAngle, 100, false, null);
+      }
+
+      // Continuous Bilateral Joint Angle Fusion + Symmetry Score
+      let kneeAngle = 180.0;
+      let symmetryScore = 96.0;
+      if (lVis >= 0.45 && rVis >= 0.45) {
+        const lKA = KinematicsMath.angle2D(lHip, lKnee, lAnkle);
+        const rKA = KinematicsMath.angle2D(rHip, rKnee, rAnkle);
+        kneeAngle = Math.min(lKA, rKA);
+        if (kneeAngle < 12.0 && Math.max(lKA, rKA) >= 16.0) {
+          kneeAngle = Math.max(lKA, rKA);
+        }
+        symmetryScore = Math.max(0, Math.min(100, 100 - Math.abs(lKA - rKA) * 1.8));
+      } else if (lVis >= rVis) {
+        kneeAngle = KinematicsMath.angle2D(lHip, lKnee, lAnkle);
+      } else {
+        kneeAngle = KinematicsMath.angle2D(rHip, rKnee, rAnkle);
+      }
+
+      if (isCalibrating) {
+        this.state = 'READY';
+        this.minDepthAngle = 180.0;
+        this.feedback = 'Đang hiệu chuẩn khung xương... Giữ tư thế đứng thẳng.';
+        this.feedbackCode = 'CALIBRATING';
+        return this._packet(kneeAngle, torsoAngle, symmetryScore, false, null);
+      }
+
+      // Scale-Invariant Anthropometric Proportions
+      const midSh = KinematicsMath.midpoint(lSh, rSh);
+      const midHip = KinematicsMath.midpoint(lHip, rHip);
+      const midKnee = KinematicsMath.midpoint(lKnee, rKnee);
+      const midAnkle = KinematicsMath.midpoint(lAnkle, rAnkle);
+
+      const torsoLen = (midSh && midHip) ? Math.max(0.08, KinematicsMath.distance2D(midSh, midHip)) : 0.25;
+      const thighVerticalDy = (midKnee && midHip) ? (midKnee.ny - midHip.ny) : 0.18;
+      const thighToTorsoRatio = thighVerticalDy / Math.max(0.08, midSh && midHip ? Math.abs(midHip.ny - midSh.ny) : 0.22);
+      const ankleBelowKnee = (midAnkle && midKnee) ? (midAnkle.ny - midKnee.ny) > 0.05 : true;
+
+      // Frontal Knee Valgus Detection (Knee collapse inward relative to ankle span)
+      let hasKneeValgus = false;
+      if (lSh && rSh && lKnee && rKnee && lAnkle && rAnkle && lVis >= 0.45 && rVis >= 0.45) {
+        const shSpan = Math.abs(lSh.mx - rSh.mx);
+        const isFrontal = shSpan > torsoLen * 0.52;
+        if (isFrontal && kneeAngle < 125.0) {
+          const kneeSpan = Math.abs(lKnee.mx - rKnee.mx);
+          const ankleSpan = Math.abs(lAnkle.mx - rAnkle.mx);
+          if (ankleSpan > 0.06 && kneeSpan < ankleSpan * 0.72) {
+            hasKneeValgus = true;
+          }
+        }
+      }
+
+      let repJustCompleted = false;
+      let lastRepDetail = null;
+
+      // Sitting / Chair Anti-Cheat Gating before standing baseline
+      if (this.state === 'READY' && !this.hasStandingBaseline) {
+        if ((thighToTorsoRatio < 0.45 && kneeAngle < 138.0) || !ankleBelowKnee) {
+          this.standingHoldFrames = 0;
+          this.feedback = 'Đứng thẳng người hoàn toàn trước camera để bắt đầu Squat.';
+          this.feedbackCode = 'READY';
+          this.isFormCorrect = true;
+          return this._packet(kneeAngle, torsoAngle, symmetryScore, false, null);
+        }
+      }
+
+      // 5-State Hysteresis FSM
+      if (this.state === 'READY') {
+        if (kneeAngle >= 152.0 && thighToTorsoRatio >= 0.48 && torsoAngle <= 35.0 && ankleBelowKnee) {
+          this.standingHoldFrames++;
+          if (this.standingHoldFrames >= 2) {
+            this.hasStandingBaseline = true;
+          }
+          this.feedback = 'Tư thế sẵn sàng. Hạ hông xuống vuông góc để Squat.';
+          this.feedbackCode = 'READY';
+          this.isFormCorrect = true;
+        } else if (kneeAngle < 138.0) {
+          if (!this.hasStandingBaseline) {
+            this.feedback = 'Hãy đứng thẳng người trước để khóa chuẩn tư thế Squat.';
+            this.feedbackCode = 'READY';
+            this.isFormCorrect = true;
+          } else if ((nowSec - this.lastRepTime) >= 0.42) {
+            this.state = 'DOWN';
+            this.repStartTime = nowSec;
+            this.bottomTime = nowSec;
+            this.minDepthAngle = kneeAngle;
+            this.maxTorsoAngle = torsoAngle;
+            this.downFrames = 1;
+            this.postureErrorFrames = torsoAngle > 45.0 ? 1 : 0;
+            this.valgusFrames = hasKneeValgus ? 1 : 0;
+            this.currentErrors = [];
+            this.isFormCorrect = torsoAngle <= 45.0 && !hasKneeValgus;
+            this.feedback = 'Đang hạ trọng tâm... Giữ ngực mở, lưng thẳng.';
+            this.feedbackCode = 'DESCENDING';
+          }
+        }
+      } else if (this.state === 'DOWN') {
+        this.downFrames++;
+        if (kneeAngle < this.minDepthAngle) {
+          this.minDepthAngle = kneeAngle;
+          this.bottomTime = nowSec;
+        }
+        if (torsoAngle > this.maxTorsoAngle) this.maxTorsoAngle = torsoAngle;
+
+        if (torsoAngle > 45.0) {
+          this.postureErrorFrames++;
+          this.isFormCorrect = false;
+          this.feedback = 'Lưng nghiêng quá mức! Mở ngực và siết cơ bụng.';
+          this.feedbackCode = 'FORM_WARN';
+        } else if (hasKneeValgus) {
+          this.valgusFrames++;
+          this.isFormCorrect = false;
+          this.feedback = 'Mở rộng đầu gối theo hướng mũi chân (tránh chụm gối)!';
+          this.feedbackCode = 'FORM_WARN';
+        }
+
+        if (this.minDepthAngle <= 98.5 && this.minDepthAngle >= 15.0) {
+          this.state = 'BOTTOM';
+          if (torsoAngle <= 45.0 && !hasKneeValgus) {
+            this.isFormCorrect = true;
+            this.feedback = 'Độ sâu đạt chuẩn NSCA! Đạp gót chân đẩy người lên.';
+            this.feedbackCode = 'GOOD_DEPTH';
+          }
+        } else if (kneeAngle > this.minDepthAngle + 12.0 && kneeAngle > 105.0) {
+          this.state = 'UP';
+          this.feedback = 'Đang đẩy người lên...';
+          this.feedbackCode = 'ASCENDING';
+        }
+      } else if (this.state === 'BOTTOM') {
+        this.downFrames++;
+        if (kneeAngle < this.minDepthAngle) {
+          this.minDepthAngle = kneeAngle;
+          this.bottomTime = nowSec;
+        }
+        if (torsoAngle > this.maxTorsoAngle) this.maxTorsoAngle = torsoAngle;
+        if (torsoAngle > 45.0) this.postureErrorFrames++;
+        if (hasKneeValgus) this.valgusFrames++;
+
+        if (kneeAngle > Math.max(102.0, this.minDepthAngle + 10.0)) {
+          this.state = 'UP';
+          this.feedback = 'Đang đẩy người lên... Duỗi thẳng hông và gối.';
+          this.feedbackCode = 'ASCENDING';
+        }
+      } else if (this.state === 'UP') {
+        if (kneeAngle < this.minDepthAngle) this.minDepthAngle = kneeAngle;
+
+        if (kneeAngle >= 145.0) {
+          const duration = nowSec - this.repStartTime;
+          // Ignore micro knee-flexes >= 126 deg that weren't actual squat attempts
+          if (duration >= 0.42 && this.minDepthAngle < 126.0) {
+            this.lastRepTime = nowSec;
+            const postureRatio = this.downFrames > 0 ? (this.postureErrorFrames / this.downFrames) : 0;
+            const valgusRatio = this.downFrames > 0 ? (this.valgusFrames / this.downFrames) : 0;
+            const unnaturalDepth = this.minDepthAngle < 12.0;
+            const shallowDepth = this.minDepthAngle > 98.5;
+            const postureFailed = postureRatio > 0.40;
+            const valgusFailed = valgusRatio > 0.45;
+
+            // Continuous Biomechanical Rep Quality Score (0 - 100)
+            const depthScore = shallowDepth
+              ? Math.max(30, 100 - (this.minDepthAngle - 95.0) * 2.2)
+              : Math.min(100, 92 + Math.max(0, (95.0 - this.minDepthAngle) * 0.4));
+            const spineScore = Math.max(25, 100 - Math.max(0, this.maxTorsoAngle - 28.0) * 2.0);
+            const repQuality = Math.round(0.50 * depthScore + 0.35 * spineScore + 0.15 * symmetryScore);
+
+            if (unnaturalDepth) {
+              this.invalidRepsCount++;
+              this.isFormCorrect = false;
+              this.feedback = 'Khớp chân bị khuất khỏi khung hình (<12°), vui lòng lùi lại một chút.';
+              this.feedbackCode = 'FORM_WARN';
+              lastRepDetail = { result: 'FAIL', reason: 'Occlusion (<12°)', minAngle: this.minDepthAngle, quality: 40 };
+            } else if (shallowDepth) {
+              this.invalidRepsCount++;
+              this.isFormCorrect = false;
+              this.feedback = `Chưa đủ độ sâu (${this.minDepthAngle.toFixed(0)}° > 95°). Hạ hông thấp hơn!`;
+              this.feedbackCode = 'FORM_WARN';
+              lastRepDetail = { result: 'FAIL', reason: 'Shallow depth', minAngle: this.minDepthAngle, quality: repQuality };
+            } else if (postureFailed) {
+              this.invalidRepsCount++;
+              this.isFormCorrect = false;
+              this.feedback = `Lưng gập quá mức (${this.maxTorsoAngle.toFixed(0)}°). Giữ lưng thẳng!`;
+              this.feedbackCode = 'FORM_WARN';
+              lastRepDetail = { result: 'FAIL', reason: 'Torso lean', minAngle: this.minDepthAngle, quality: repQuality };
+            } else if (valgusFailed) {
+              this.invalidRepsCount++;
+              this.isFormCorrect = false;
+              this.feedback = 'Đầu gối chụm vào trong! Hãy đẩy gối hướng theo mũi chân.';
+              this.feedbackCode = 'FORM_WARN';
+              lastRepDetail = { result: 'FAIL', reason: 'Knee valgus', minAngle: this.minDepthAngle, quality: repQuality };
+            } else {
+              this.repsCount++;
+              this.isFormCorrect = true;
+              this.repQualityScores.push(repQuality);
+              this.feedback = `Rep ${this.repsCount} chuẩn NSCA! (Độ sâu ${this.minDepthAngle.toFixed(0)}° · Điểm ${repQuality}%)`;
+              this.feedbackCode = 'REP_VALID';
+              lastRepDetail = {
+                result: 'PASS',
+                repNum: this.repsCount,
+                minAngle: Math.round(this.minDepthAngle * 10) / 10,
+                maxTorso: Math.round(this.maxTorsoAngle * 10) / 10,
+                durationSec: Math.round(duration * 100) / 100,
+                quality: repQuality
+              };
+            }
+            this.repDetails.push(lastRepDetail);
+            repJustCompleted = true;
+            this._updateOverallFormScore();
+          }
+
+          this.state = 'READY';
+          this.minDepthAngle = 180.0;
+          this.maxTorsoAngle = 0.0;
+          this.downFrames = 0;
+          this.postureErrorFrames = 0;
+          this.valgusFrames = 0;
+        }
+      }
+
+      return this._packet(kneeAngle, torsoAngle, symmetryScore, repJustCompleted, lastRepDetail);
+    }
+
+    _updateOverallFormScore() {
+      const total = this.repsCount + this.invalidRepsCount;
+      if (total === 0) {
+        this.formScore = 100.0;
+        return;
+      }
+      const accuracyRatio = (this.repsCount / total) * 100.0;
+      if (this.repQualityScores.length > 0) {
+        const avgQ = this.repQualityScores.reduce((a, b) => a + b, 0) / this.repQualityScores.length;
+        this.formScore = Math.round((0.65 * accuracyRatio + 0.35 * avgQ) * 10) / 10;
+      } else {
+        this.formScore = Math.round(accuracyRatio * 10) / 10;
+      }
+    }
+
+    _packet(primaryAngle, torsoAngle, symmetryScore, repJustCompleted, lastRepDetail) {
+      const pAngle = Math.round(primaryAngle * 10) / 10;
+      const isValidDepth = pAngle >= this.meta.validDepthMin && pAngle <= this.meta.validDepthMax;
+      return {
+        exercise: 'squat',
+        exercise_meta: this.meta,
+        has_person: true,
+        state: this.state,
+        reps_count: this.repsCount,
+        invalid_reps_count: this.invalidRepsCount,
+        form_score: this.formScore,
+        is_form_correct: this.isFormCorrect,
+        is_valid_depth: isValidDepth,
+        primary_angle: Math.round(pAngle),
+        torso_angle: Math.round(torsoAngle * 10) / 10,
+        symmetry_score: Math.round(symmetryScore),
+        calories: Math.round(this.repsCount * this.meta.caloriesPerRep * 100) / 100,
+        feedback: this.feedback,
+        feedback_code: this.feedbackCode,
+        rep_just_completed: repJustCompleted,
+        last_rep_detail: lastRepDetail
+      };
+    }
+  }
+
+  class PushupBiomechanicsEvaluator {
+    constructor() {
+      this.meta = {
+        id: 'pushup',
+        stepIndex: 2,
+        totalSteps: 2,
+        name: 'Hít Đất Chuẩn',
+        nameKey: 'studio_exercise_name',
+        criteria: 'Góc khuỷu ≤ 95° · Trục Plank ≥ 145° · Hai tay cố định sàn',
+        criteriaKey: 'studio_exercise_criteria',
+        primaryJointLabel: 'Góc khuỷu tay (Trái / Phải)',
+        secondaryJointLabel: 'Trục thẳng cơ thể Vai–Hông–Chân',
+        badgePrimary: 'GÓC KHUỶU:',
+        badgeSecondary: 'TRỤC PLANK:',
+        defaultTarget: 12,
+        validDepthMin: 38,
+        validDepthMax: 98.5,
+        lockoutAngle: 142,
+        caloriesPerRep: 0.42
+      };
+      this.reset();
+    }
+
+    reset() {
+      this.state = 'READY';
+      this.repsCount = 0;
+      this.invalidRepsCount = 0;
+      this.minDepthAngle = 180.0;
+      this.minBodyAngle = 180.0;
+      this.downFrames = 0;
+      this.postureErrorFrames = 0;
+      this.plankHoldFrames = 0;
+      this.hasPlankBaseline = false;
+      this.wristAnchorLeft = null;
+      this.wristAnchorRight = null;
+      this.repStartTime = 0;
+      this.lastRepTime = 0;
+      this.isFormCorrect = true;
+      this.formScore = 100.0;
+      this.repQualityScores = [];
+      this.repDetails = [];
+      this.feedback = 'Vào tư thế Plank chống đẩy (hai tay cố định trên sàn) để bắt đầu.';
+      this.feedbackCode = 'READY';
+    }
+
+    evaluate(lm, nowSec, isCalibrating = false) {
+      const lSh = lm[11], lEl = lm[13], lWr = lm[15];
+      const rSh = lm[12], rEl = lm[14], rWr = lm[16];
+      const lHip = lm[23], rHip = lm[24];
+      const lKnee = lm[25], rKnee = lm[26];
+      const lAnkle = lm[27], rAnkle = lm[28];
+      const nose = lm[0];
+
+      const lVis = (lSh && lEl && lWr) ? (lSh.vis + lEl.vis + lWr.vis) / 3 : 0;
+      const rVis = (rSh && rEl && rWr) ? (rSh.vis + rEl.vis + rWr.vis) / 3 : 0;
+
+      // Compute plank body alignment angle (Shoulder - Hip - Ankle/Knee)
+      let bodyAngle = 175.0;
+      let hasFullPlankChain = false;
+      if (lSh && lHip && (lAnkle || lKnee) && lHip.vis >= 0.35 && ((lAnkle && lAnkle.vis >= 0.35) || (lKnee && lKnee.vis >= 0.35))) {
+        bodyAngle = KinematicsMath.angle2D(lSh, lHip, (lAnkle && lAnkle.vis >= 0.35) ? lAnkle : lKnee);
+        hasFullPlankChain = true;
+      } else if (rSh && rHip && (rAnkle || rKnee) && rHip.vis >= 0.35 && ((rAnkle && rAnkle.vis >= 0.35) || (rKnee && rKnee.vis >= 0.35))) {
+        bodyAngle = KinematicsMath.angle2D(rSh, rHip, (rAnkle && rAnkle.vis >= 0.35) ? rAnkle : rKnee);
+        hasFullPlankChain = true;
+      }
+
+      // 1. Visibility Guard: Cancel any active rep immediately if arms leave frame
+      if (lVis < 0.22 && rVis < 0.22) {
+        this._abortActiveRep();
+        this.feedback = 'Vui lòng giữ cánh tay và bàn tay nằm trong khung hình camera.';
+        this.feedbackCode = 'VISIBILITY_WARN';
+        return this._packet(0, bodyAngle, 100, false, null);
+      }
+
+      // Live elbow angle readout
+      let liveElbow = 180.0;
+      let symmetryScore = 100.0;
+      if (lVis >= 0.28 && rVis >= 0.28) {
+        const lA = KinematicsMath.angle2D(lSh, lEl, lWr);
+        const rA = KinematicsMath.angle2D(rSh, rEl, rWr);
+        liveElbow = Math.min(lA, rA);
+        symmetryScore = Math.max(0, Math.min(100, 100 - Math.abs(lA - rA) * 1.8));
+      } else if (lVis >= rVis) {
+        liveElbow = KinematicsMath.angle2D(lSh, lEl, lWr);
+      } else {
+        liveElbow = KinematicsMath.angle2D(rSh, rEl, rWr);
+      }
+
+      if (isCalibrating) {
+        this._abortActiveRep();
+        this.feedback = 'Đang hiệu chuẩn khung xương... Vào tư thế Plank thẳng người.';
+        this.feedbackCode = 'CALIBRATING';
+        return this._packet(liveElbow, bodyAngle, symmetryScore, false, null);
+      }
+
+      // 2. Scale-Invariant Viewpoint & Anti-Cheat Sitting/Standing Rejection
+      const midSh = KinematicsMath.midpoint(lSh, rSh);
+      const midHip = KinematicsMath.midpoint(lHip, rHip);
+      const hasHips = Boolean((lHip && lHip.vis >= 0.25) || (rHip && rHip.vis >= 0.25));
+
+      const shSpan = (lSh && rSh) ? KinematicsMath.distance2D(lSh, rSh) : 0.2;
+      const torsoLen = (midSh && midHip && hasHips) ? Math.max(0.08, KinematicsMath.distance2D(midSh, midHip)) : 0.3;
+      const isFrontView = (shSpan > torsoLen * 0.52) && (lVis >= 0.22 && rVis >= 0.22);
+
+      let isSittingOrUpright = false;
+      if (hasHips && midSh && midHip) {
+        const torsoInclination = KinematicsMath.verticalInclination(midSh, midHip);
+        // Side/Diagonal view: upright sitting/standing has inclination 0..34 deg; prone push-up is >= 36 deg
+        if (!isFrontView && torsoInclination < 36.0) {
+          isSittingOrUpright = true;
+        }
+        // Front view: sitting/standing has tall vertical torso WITH hands above hip level, or hands raised above shoulders
+        if (isFrontView) {
+          const lWrRaised = lWr && lWr.vis > 0.2 && lWr.ny < midSh.ny - 0.03;
+          const rWrRaised = rWr && rWr.vis > 0.2 && rWr.ny < midSh.ny - 0.03;
+          const wristsAboveHips = (lWr && lWr.ny < midHip.ny - 0.02) || (rWr && rWr.ny < midHip.ny - 0.02);
+          const uprightTallTorso = (midHip.ny - midSh.ny) > 0.24 && torsoInclination < 28.0 && wristsAboveHips;
+          if (lWrRaised || rWrRaised || uprightTallTorso) {
+            isSittingOrUpright = true;
+          }
+        }
+      } else if (midSh) {
+        // Close-up webcam (hips out of frame): require both arms visible & hands planted below shoulders on plank lock
+        if (lVis < 0.30 || rVis < 0.30) {
+          isSittingOrUpright = true;
+        }
+        if (!this.hasPlankBaseline) {
+          if ((lWr && lWr.ny < midSh.ny + 0.06) || (rWr && rWr.ny < midSh.ny + 0.06)) {
+            isSittingOrUpright = true;
+          }
+          if (nose && nose.vis > 0.25 && (midSh.ny - nose.ny) > 0.09) {
+            isSittingOrUpright = true;
+          }
+        } else {
+          if ((lWr && lWr.ny < midSh.ny - 0.04) || (rWr && rWr.ny < midSh.ny - 0.04)) {
+            isSittingOrUpright = true;
+          }
+        }
+      }
+
+      if (isSittingOrUpright) {
+        this._abortActiveRep();
+        this.hasPlankBaseline = false;
+        this.plankHoldFrames = 0;
+        this.feedback = 'Vào tư thế chống đẩy (nằm sấp song song mặt sàn) để bắt đầu.';
+        this.feedbackCode = 'READY';
+        this.isFormCorrect = true;
+        return this._packet(liveElbow, bodyAngle, symmetryScore, false, null);
+      }
+
+      // In front view, require BOTH arms continuously visible
+      if (isFrontView && (lVis < 0.30 || rVis < 0.30)) {
+        this._abortActiveRep();
+        this.feedback = 'Vui lòng giữ cả hai tay trong khung hình camera.';
+        this.feedbackCode = 'VISIBILITY_WARN';
+        return this._packet(liveElbow, bodyAngle, symmetryScore, false, null);
+      }
+
+      if (!isFrontView && lVis < 0.32 && rVis < 0.32) {
+        this._abortActiveRep();
+        this.feedback = 'Vui lòng đặt rõ cánh tay trong tầm nhìn camera.';
+        this.feedbackCode = 'VISIBILITY_WARN';
+        return this._packet(liveElbow, bodyAngle, symmetryScore, false, null);
+      }
+
+      // 3. Wrist Floor-Anchor Anti-Cheat: Hands must remain planted on the floor during a rep!
+      if (this.state !== 'READY') {
+        let wristMovedExcessively = false;
+        if (this.wristAnchorLeft && lWr && lVis >= 0.30) {
+          const driftL = Math.hypot(lWr.nx - this.wristAnchorLeft.nx, lWr.ny - this.wristAnchorLeft.ny);
+          if (driftL > 0.16) wristMovedExcessively = true;
+        }
+        if (this.wristAnchorRight && rWr && rVis >= 0.30) {
+          const driftR = Math.hypot(rWr.nx - this.wristAnchorRight.nx, rWr.ny - this.wristAnchorRight.ny);
+          if (driftR > 0.16) wristMovedExcessively = true;
+        }
+        if (wristMovedExcessively) {
+          this._abortActiveRep();
+          this.hasPlankBaseline = false;
+          this.plankHoldFrames = 0;
+          this.feedback = 'Hai bàn tay cần cố định trên mặt sàn khi thực hiện Hít đất.';
+          this.feedbackCode = 'FORM_WARN';
+          return this._packet(liveElbow, bodyAngle, symmetryScore, false, null);
+        }
+      }
+
+      const elbowAngle = liveElbow;
+
+      // 4. Plank Baseline Lock (must hold straight-arm plank for >= 3 frames)
+      if (!this.hasPlankBaseline) {
+        if (elbowAngle >= 140.0) {
+          this.plankHoldFrames++;
+          if (this.plankHoldFrames >= 3) {
+            this.hasPlankBaseline = true;
+            this._captureWristAnchors(lWr, rWr, lVis, rVis);
+            this.feedback = 'Tư thế Plank đã khóa! Hạ ngực xuống để bắt đầu.';
+          } else {
+            this.feedback = 'Giữ thẳng tay tư thế Plank để khóa chuẩn...';
+          }
+        } else {
+          this.plankHoldFrames = 0;
+          this.feedback = 'Duỗi thẳng tay vào tư thế Plank để bắt đầu Hít đất.';
+        }
+        this.feedbackCode = 'READY';
+        return this._packet(elbowAngle, bodyAngle, symmetryScore, false, null);
+      }
+
+      // 5. 5-State Hysteresis FSM for Push-up
+      let repJustCompleted = false;
+      let lastRepDetail = null;
+
+      if (this.state === 'READY') {
+        if (elbowAngle >= 142.0) {
+          this._captureWristAnchors(lWr, rWr, lVis, rVis);
+          this.feedback = 'Tư thế Plank sẵn sàng. Hạ người kiểm soát.';
+          this.feedbackCode = 'READY';
+          this.isFormCorrect = true;
+        } else if (elbowAngle < 126.0 && (nowSec - this.lastRepTime) >= 0.38) {
+          this.state = 'DOWN';
+          this.repStartTime = nowSec;
+          this.minDepthAngle = elbowAngle;
+          this.minBodyAngle = bodyAngle;
+          this.downFrames = 1;
+          this.postureErrorFrames = 0;
+          this._captureWristAnchors(lWr, rWr, lVis, rVis);
+          this.feedback = 'Đang hạ ngực... Giữ trục lưng - hông thẳng.';
+          this.feedbackCode = 'DESCENDING';
+          this.isFormCorrect = true;
+        }
+      } else if (this.state === 'DOWN') {
+        this.downFrames++;
+        if (elbowAngle < this.minDepthAngle) this.minDepthAngle = elbowAngle;
+        if (hasFullPlankChain && bodyAngle < this.minBodyAngle) this.minBodyAngle = bodyAngle;
+
+        if (!isFrontView && hasFullPlankChain && bodyAngle < 145.0) {
+          this.postureErrorFrames++;
+          this.isFormCorrect = false;
+          this.feedback = 'Tránh võng lưng hoặc nhô mông! Siết chặt cơ bụng.';
+          this.feedbackCode = 'FORM_WARN';
+        }
+
+        if (this.minDepthAngle <= 98.5 && this.minDepthAngle >= 38.0) {
+          this.state = 'BOTTOM';
+          if (this.isFormCorrect) {
+            this.feedback = 'Độ sâu chuẩn ACSM! Đẩy mạnh người lên.';
+            this.feedbackCode = 'GOOD_DEPTH';
+          }
+        } else if (elbowAngle > this.minDepthAngle + 12.0 && elbowAngle > 98.0) {
+          this.state = 'UP';
+          this.feedback = 'Đang đẩy người lên...';
+          this.feedbackCode = 'ASCENDING';
+        }
+      } else if (this.state === 'BOTTOM') {
+        this.downFrames++;
+        if (elbowAngle < this.minDepthAngle) this.minDepthAngle = elbowAngle;
+        if (hasFullPlankChain && bodyAngle < this.minBodyAngle) this.minBodyAngle = bodyAngle;
+        if (!isFrontView && hasFullPlankChain && bodyAngle < 145.0) this.postureErrorFrames++;
+
+        if (elbowAngle > Math.max(100.0, this.minDepthAngle + 10.0)) {
+          this.state = 'UP';
+          this.feedback = 'Đang đẩy người lên... Khóa thẳng khuỷu tay.';
+          this.feedbackCode = 'ASCENDING';
+        }
+      } else if (this.state === 'UP') {
+        if (elbowAngle < this.minDepthAngle) this.minDepthAngle = elbowAngle;
+
+        if (elbowAngle >= 142.0) {
+          const duration = nowSec - this.repStartTime;
+          if (duration >= 0.48 && this.minDepthAngle < 116.0) {
+            this.lastRepTime = nowSec;
+            const postureFailed = !isFrontView && hasFullPlankChain && this.downFrames > 0 && (this.postureErrorFrames / this.downFrames) > 0.35;
+            const unnaturalAngle = this.minDepthAngle < 38.0;
+            const shallowDepth = this.minDepthAngle > 98.5;
+
+            const depthScore = shallowDepth
+              ? Math.max(30, 100 - (this.minDepthAngle - 95.0) * 2.4)
+              : Math.min(100, 92 + Math.max(0, (95.0 - this.minDepthAngle) * 0.4));
+            const plankScore = hasFullPlankChain
+              ? Math.max(30, Math.min(100, 100 - Math.max(0, 165.0 - this.minBodyAngle) * 1.8))
+              : 92;
+            const repQuality = Math.round(0.55 * depthScore + 0.30 * plankScore + 0.15 * symmetryScore);
+
+            if (unnaturalAngle) {
+              this.invalidRepsCount++;
+              this.isFormCorrect = false;
+              this.feedback = 'Góc gập tay không tự nhiên (<38°). Giữ cẳng tay vuông góc mặt sàn.';
+              this.feedbackCode = 'FORM_WARN';
+              lastRepDetail = { result: 'FAIL', reason: 'Unnatural angle', minAngle: this.minDepthAngle, quality: 40 };
+            } else if (shallowDepth) {
+              this.invalidRepsCount++;
+              this.isFormCorrect = false;
+              this.feedback = `Chưa đủ độ sâu (${this.minDepthAngle.toFixed(0)}° > 95°). Hạ ngực thấp hơn!`;
+              this.feedbackCode = 'FORM_WARN';
+              lastRepDetail = { result: 'FAIL', reason: 'Shallow depth', minAngle: this.minDepthAngle, quality: repQuality };
+            } else if (postureFailed) {
+              this.invalidRepsCount++;
+              this.isFormCorrect = false;
+              this.feedback = 'Võng lưng! Hãy siết cơ core giữ trục Vai - Hông - Chân thẳng hàng.';
+              this.feedbackCode = 'FORM_WARN';
+              lastRepDetail = { result: 'FAIL', reason: 'Hip sag', minAngle: this.minDepthAngle, quality: repQuality };
+            } else {
+              this.repsCount++;
+              this.isFormCorrect = true;
+              this.repQualityScores.push(repQuality);
+              this.feedback = `Rep ${this.repsCount} chuẩn ACSM! (Góc khuỷu ${this.minDepthAngle.toFixed(0)}° · Điểm ${repQuality}%)`;
+              this.feedbackCode = 'REP_VALID';
+              lastRepDetail = {
+                result: 'PASS',
+                repNum: this.repsCount,
+                minAngle: Math.round(this.minDepthAngle * 10) / 10,
+                minBodyAngle: Math.round(this.minBodyAngle * 10) / 10,
+                durationSec: Math.round(duration * 100) / 100,
+                quality: repQuality
+              };
+            }
+            this.repDetails.push(lastRepDetail);
+            repJustCompleted = true;
+            this._updateOverallFormScore();
+          }
+
+          this.state = 'READY';
+          this.minDepthAngle = 180.0;
+          this.minBodyAngle = 180.0;
+          this.downFrames = 0;
+          this.postureErrorFrames = 0;
+          this._captureWristAnchors(lWr, rWr, lVis, rVis);
+        }
+      }
+
+      return this._packet(elbowAngle, bodyAngle, symmetryScore, repJustCompleted, lastRepDetail);
+    }
+
+    _captureWristAnchors(lWr, rWr, lVis, rVis) {
+      this.wristAnchorLeft = (lWr && lVis >= 0.30) ? { nx: lWr.nx, ny: lWr.ny } : null;
+      this.wristAnchorRight = (rWr && rVis >= 0.30) ? { nx: rWr.nx, ny: rWr.ny } : null;
+    }
+
+    _abortActiveRep() {
+      this.state = 'READY';
+      this.minDepthAngle = 180.0;
+      this.downFrames = 0;
+      this.postureErrorFrames = 0;
+    }
+
+    _updateOverallFormScore() {
+      const total = this.repsCount + this.invalidRepsCount;
+      if (total === 0) {
+        this.formScore = 100.0;
+        return;
+      }
+      const accuracyRatio = (this.repsCount / total) * 100.0;
+      if (this.repQualityScores.length > 0) {
+        const avgQ = this.repQualityScores.reduce((a, b) => a + b, 0) / this.repQualityScores.length;
+        this.formScore = Math.round((0.65 * accuracyRatio + 0.35 * avgQ) * 10) / 10;
+      } else {
+        this.formScore = Math.round(accuracyRatio * 10) / 10;
+      }
+    }
+
+    _packet(primaryAngle, torsoAngle, symmetryScore, repJustCompleted, lastRepDetail) {
+      const pAngle = Math.round(primaryAngle * 10) / 10;
+      const isValidDepth = pAngle >= this.meta.validDepthMin && pAngle <= this.meta.validDepthMax;
+      return {
+        exercise: 'pushup',
+        exercise_meta: this.meta,
+        has_person: true,
+        state: this.state,
+        reps_count: this.repsCount,
+        invalid_reps_count: this.invalidRepsCount,
+        form_score: this.formScore,
+        is_form_correct: this.isFormCorrect,
+        is_valid_depth: isValidDepth,
+        primary_angle: Math.round(pAngle),
+        torso_angle: Math.round(torsoAngle * 10) / 10,
+        symmetry_score: Math.round(symmetryScore),
+        calories: Math.round(this.repsCount * this.meta.caloriesPerRep * 100) / 100,
+        feedback: this.feedback,
+        feedback_code: this.feedbackCode,
+        rep_just_completed: repJustCompleted,
+        last_rep_detail: lastRepDetail
+      };
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 5. OBJECT-FIT-SYNCED CANVAS SKELETON RENDERER
+   *    Automatically aligns skeleton keypoints to <video> regardless of how
+   *    any UI styles, crops (object-fit: cover/contain), or mirrors the stage!
+   * ------------------------------------------------------------------------ */
+  class SkeletonCanvasRenderer {
+    constructor() {
+      this.prevSmoothed = {};
+    }
+
+    clear(canvas) {
+      this.prevSmoothed = {};
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    render(canvas, video, landmarks, isFormCorrect = true) {
+      if (!canvas || !video) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Auto-sync CSS object-fit & mirror transform from <video> so any UI CSS matches 1:1
+      if (global.getComputedStyle) {
+        const vStyle = global.getComputedStyle(video);
+        const cStyle = global.getComputedStyle(canvas);
+        if (vStyle.objectFit && cStyle.objectFit !== vStyle.objectFit) {
+          canvas.style.objectFit = vStyle.objectFit;
+        }
+        if (vStyle.transform && vStyle.transform !== 'none' && cStyle.transform === 'none') {
+          canvas.style.transform = vStyle.transform;
+        }
+      }
+
+      const targetW = video.videoWidth || canvas.clientWidth || 1280;
+      const targetH = video.videoHeight || canvas.clientHeight || 720;
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!landmarks || Object.keys(landmarks).length === 0) {
+        this.prevSmoothed = {};
+        return;
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Sub-frame micro-smoothing for butter-smooth 60 FPS visual rendering
+      const pts = {};
+      for (const id in landmarks) {
+        const raw = landmarks[id];
+        const rx = raw.nx !== undefined ? raw.nx : raw.x;
+        const ry = raw.ny !== undefined ? raw.ny : raw.y;
+        if (this.prevSmoothed[id]) {
+          const prev = this.prevSmoothed[id];
+          const dist = Math.hypot(rx - prev.x, ry - prev.y);
+          const alpha = dist > 0.018 ? 0.92 : 0.78;
+          pts[id] = {
+            x: alpha * rx + (1 - alpha) * prev.x,
+            y: alpha * ry + (1 - alpha) * prev.y
+          };
+        } else {
+          pts[id] = { x: rx, y: ry };
+        }
+      }
+      this.prevSmoothed = pts;
+
+      const lineColor = isFormCorrect ? '#b7f52b' : '#ff5b6e';
+      const glowColor = isFormCorrect ? 'rgba(183, 245, 43, 0.72)' : 'rgba(255, 91, 110, 0.75)';
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(3, Math.round(w / 280));
+      ctx.strokeStyle = lineColor;
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 12;
+
+      for (const [startId, endId] of POSE_CONNECTIONS) {
+        if (pts[startId] && pts[endId]) {
+          ctx.beginPath();
+          ctx.moveTo(pts[startId].x * w, pts[startId].y * h);
+          ctx.lineTo(pts[endId].x * w, pts[endId].y * h);
+          ctx.stroke();
+        }
+      }
+
+      const outerR = Math.max(5, Math.round(w / 200));
+      const innerR = Math.max(2.5, Math.round(w / 400));
+      ctx.shadowBlur = 8;
+
+      for (const id in pts) {
+        const idNum = Number(id);
+        if (!ATHLETIC_JOINTS.has(idNum)) continue;
+        const px = pts[id].x * w;
+        const py = pts[id].y * h;
+
+        ctx.beginPath();
+        ctx.arc(px, py, outerR, 0, 2 * Math.PI);
+        ctx.fillStyle = lineColor;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(px, py, innerR, 0, 2 * Math.PI);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 6. STANDALONE STREAKFIT ENGINE CONTROLLER (Pub/Sub + Dual-Engine Transport)
+   * ------------------------------------------------------------------------ */
+  class StreakFitEngine {
+    constructor(options = {}) {
+      this.options = Object.assign({
+        mediapipeBasePath: '/static/mediapipe/',
+        wsPath: '/ws/live',
+        initialExercise: 'squat',
+        calibrationSeconds: 3,
+        getTargetReps: null,
+        calcEloGain: null
+      }, options);
+
+      this.listeners = {
+        telemetry: new Set(),
+        rep: new Set(),
+        stateChange: new Set(),
+        calibration: new Set(),
+        serverSync: new Set(),
+        error: new Set()
+      };
+
+      // Pluggable Exercise Evaluators
+      this.evaluators = {
+        squat: new SquatBiomechanicsEvaluator(),
+        pushup: new PushupBiomechanicsEvaluator()
+      };
+      this.currentExercise = this.options.initialExercise || 'squat';
+
+      // Signal processing & rendering
+      this.filterBank = new LandmarkFilterBank(1.35, 0.04);
+      this.renderer = new SkeletonCanvasRenderer();
+
+      // Media & Transport state
+      this.videoEl = options.videoElement || null;
+      this.canvasEl = options.canvasElement || null;
+      this.webcamStream = null;
+      this.selectedDeviceId = '';
+      this.isStreaming = false;
+      this.isCalibrating = false;
+      this.calibrationRemaining = 0;
+      this.calibrationTimer = null;
+      this.workoutSeconds = 0;
+      this.workoutTimer = null;
+
+      // GPU MediaPipe + WebSocket Watchdog state
+      this.poseInstance = null;
+      this.animFrameId = null;
+      this.isPoseProcessing = false;
+      this.poseStartTs = 0;
+      this.isClientGpuActive = false;
+      this.lastGpuResultTs = 0;
+      this.lastInferenceLatencyMs = 8.5;
+      this.fpsCounter = 0;
+      this.lastFpsWindowTs = performance.now();
+      this.smoothFps = 60;
+
+      this.ws = null;
+      this.isSendingWsFrame = false;
+      this.wsFrameTimer = null;
+      this.captureCanvas = null;
+      this.captureCtx = null;
+
+      this.lastTelemetry = null;
+    }
+
+    /* --- Event Emitter API --- */
+    on(event, fn) {
+      if (this.listeners[event] && typeof fn === 'function') {
+        this.listeners[event].add(fn);
+      }
+      return () => this.off(event, fn);
+    }
+
+    off(event, fn) {
+      if (this.listeners[event]) {
+        this.listeners[event].delete(fn);
+      }
+    }
+
+    _emit(event, payload) {
+      if (!this.listeners[event]) return;
+      for (const fn of this.listeners[event]) {
+        try {
+          fn(payload);
+        } catch (err) {
+          console.error(`[StreakFitEngine] Listener error on "${event}":`, err);
+        }
+      }
+    }
+
+    /* --- Extensibility API: Register Custom Exercises Without Touching Core --- */
+    registerExercise(id, evaluatorInstance) {
+      if (id && evaluatorInstance && typeof evaluatorInstance.evaluate === 'function') {
+        this.evaluators[id] = evaluatorInstance;
+      }
+    }
+
+    attachMedia({ videoElement, canvasElement } = {}) {
+      if (videoElement !== undefined) this.videoEl = videoElement;
+      if (canvasElement !== undefined) this.canvasEl = canvasElement;
+      if (this.webcamStream && this.videoEl && this.videoEl.srcObject !== this.webcamStream) {
+        this.videoEl.srcObject = this.webcamStream;
+        this.videoEl.play().catch(() => {});
+      }
+    }
+
+    setCameraDevice(deviceId) {
+      this.selectedDeviceId = deviceId || '';
+    }
+
+    getActiveEvaluator() {
+      return this.evaluators[this.currentExercise] || this.evaluators.squat;
+    }
+
+    getTargetReps() {
+      if (typeof this.options.getTargetReps === 'function') {
+        const custom = Number(this.options.getTargetReps(this.currentExercise));
+        if (custom > 0) return custom;
+      }
+      return this.getActiveEvaluator().meta.defaultTarget || 12;
+    }
+
+    getEloPreview(reps, invalidReps) {
+      if (typeof this.options.calcEloGain === 'function') {
+        return Number(this.options.calcEloGain(reps, invalidReps, this.currentExercise)) || 0;
+      }
+      if (!reps || reps <= 0) return 0;
+      const total = reps + (invalidReps || 0);
+      const ratio = total > 0 ? reps / total : 1;
+      const target = this.getTargetReps();
+      return Math.round(8 + reps * 1.6 * ratio + (reps >= target ? 10 : 0));
+    }
+
+    setExercise(type) {
+      if (!this.evaluators[type]) type = 'squat';
+      this.currentExercise = type;
+      this.resetMetrics();
+
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        try {
+          this.ws.send(JSON.stringify({ action: 'change_exercise', exercise: type }));
+        } catch (e) {}
+      }
+
+      const idleSnap = this.buildSnapshot({
+        exercise: type,
+        exercise_meta: this.getActiveEvaluator().meta,
+        has_person: this.isStreaming,
+        state: 'READY',
+        reps_count: 0,
+        invalid_reps_count: 0,
+        form_score: 100,
+        is_form_correct: true,
+        is_valid_depth: false,
+        primary_angle: 0,
+        torso_angle: 0,
+        symmetry_score: 100,
+        calories: 0,
+        feedback: this.getActiveEvaluator().feedback,
+        feedback_code: 'READY',
+        rep_just_completed: false
+      }, this.smoothFps, this.isClientGpuHealthy() ? 'gpu' : 'stream');
+
+      this._emit('stateChange', {
+        type: 'exerciseChanged',
+        exercise: type,
+        meta: this.getActiveEvaluator().meta,
+        isStreaming: this.isStreaming,
+        telemetry: idleSnap
+      });
+      this._emit('telemetry', idleSnap);
+      return idleSnap;
+    }
+
+    resetMetrics() {
+      this.filterBank.resetAll();
+      const ev = this.getActiveEvaluator();
+      if (ev) ev.reset();
+    }
+
+    getSessionSummary() {
+      const ev = this.getActiveEvaluator();
+      const reps = ev ? ev.repsCount : 0;
+      const invalidReps = ev ? ev.invalidRepsCount : 0;
+      const formScore = ev ? Math.round(ev.formScore) : 100;
+      return {
+        exercise: this.currentExercise,
+        exerciseName: ev ? ev.meta.name : this.currentExercise,
+        reps,
+        invalidReps,
+        targetReps: this.getTargetReps(),
+        formScore,
+        calories: ev ? Math.round(reps * ev.meta.caloriesPerRep * 10) / 10 : 0,
+        durationSec: this.workoutSeconds,
+        eloGain: this.getEloPreview(reps, invalidReps),
+        repDetails: ev ? ev.repDetails.slice() : []
+      };
+    }
+
+    isClientGpuHealthy() {
+      return this.isClientGpuActive && (performance.now() - this.lastGpuResultTs < 1500);
+    }
+
+    /* --- Calibration Countdown --- */
+    startCalibration(seconds = this.options.calibrationSeconds, onDone = null) {
+      if (this.calibrationTimer) {
+        clearInterval(this.calibrationTimer);
+        this.calibrationTimer = null;
+      }
+      if (!seconds || seconds <= 0) {
+        this.isCalibrating = false;
+        this.calibrationRemaining = 0;
+        this._emit('calibration', { active: false, remaining: 0, phase: 'done' });
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+
+      this.isCalibrating = true;
+      this.calibrationRemaining = seconds;
+      this._playTone(440, 0.14);
+      this._emit('calibration', { active: true, remaining: this.calibrationRemaining, phase: 'tick' });
+
+      this.calibrationTimer = setInterval(() => {
+        this.calibrationRemaining--;
+        if (this.calibrationRemaining > 0) {
+          this._playTone(440, 0.14);
+          this._emit('calibration', { active: true, remaining: this.calibrationRemaining, phase: 'tick' });
+        } else if (this.calibrationRemaining === 0) {
+          this._playTone(880, 0.28);
+          this._emit('calibration', { active: true, remaining: 0, phase: 'go' });
+        } else {
+          clearInterval(this.calibrationTimer);
+          this.calibrationTimer = null;
+          this.isCalibrating = false;
+          this._emit('calibration', { active: false, remaining: 0, phase: 'done' });
+          if (typeof onDone === 'function') onDone();
+        }
+      }, 1000);
+    }
+
+    _playTone(freq = 440, duration = 0.12) {
+      try {
+        const AudioCtx = global.AudioContext || global.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.10, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, Math.ceil(duration * 1000) + 100);
+      } catch (e) {}
+    }
+
+    /* --- Start / Stop / Toggle Camera & Dual-Engine AI Loop --- */
+    async toggle() {
+      if (this.isStreaming || this.webcamStream) {
+        this.stop();
+        return false;
+      }
+      return await this.start();
+    }
+
+    async start(customVideoEl, customCanvasEl) {
+      if (customVideoEl) this.videoEl = customVideoEl;
+      if (customCanvasEl) this.canvasEl = customCanvasEl;
+
+      if (!this.videoEl) {
+        const err = new Error('No <video> element bound to StreakFitEngine.');
+        this._emit('error', err);
+        return false;
+      }
+
+      if (this.webcamStream) {
+        this.stop();
+      }
+
+      try {
+        const videoConstraints = {
+          width: { ideal: 1280, max: 1920 },
+          height: { ideal: 720, max: 1080 },
+          frameRate: { ideal: 30 }
+        };
+        if (this.selectedDeviceId) {
+          videoConstraints.deviceId = { ideal: this.selectedDeviceId };
+        } else {
+          videoConstraints.facingMode = 'user';
+        }
+
+        try {
+          this.webcamStream = await navigator.mediaDevices.getUserMedia({
+            video: videoConstraints,
+            audio: false
+          });
+        } catch (fallbackErr) {
+          this.webcamStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        }
+
+        this.videoEl.srcObject = this.webcamStream;
+        try {
+          await this.videoEl.play();
+        } catch (e) {}
+
+        this.isStreaming = true;
+        this.resetMetrics();
+
+        // Sync initial canvas dimensions
+        if (this.canvasEl && this.videoEl.videoWidth) {
+          this.canvasEl.width = this.videoEl.videoWidth;
+          this.canvasEl.height = this.videoEl.videoHeight;
+        }
+        this.videoEl.onloadedmetadata = () => {
+          if (this.canvasEl && this.videoEl && this.videoEl.videoWidth) {
+            this.canvasEl.width = this.videoEl.videoWidth;
+            this.canvasEl.height = this.videoEl.videoHeight;
+          }
+        };
+
+        // Start workout elapsed timer
+        this.workoutSeconds = 0;
+        if (this.workoutTimer) clearInterval(this.workoutTimer);
+        this.workoutTimer = setInterval(() => {
+          this.workoutSeconds++;
+          this._emit('stateChange', {
+            type: 'timerTick',
+            workoutSeconds: this.workoutSeconds,
+            formattedTime: this.formatSeconds(this.workoutSeconds),
+            isStreaming: true
+          });
+        }, 1000);
+
+        this._emit('stateChange', {
+          type: 'cameraStarted',
+          exercise: this.currentExercise,
+          meta: this.getActiveEvaluator().meta,
+          isStreaming: true,
+          workoutSeconds: 0,
+          formattedTime: '00:00'
+        });
+
+        // Start 3s Calibration
+        this.startCalibration(this.options.calibrationSeconds);
+
+        // Start Dual-Engine Pose Tracker (WebSocket stream + Local MediaPipe GPU)
+        this._startDualTracker();
+        return true;
+
+      } catch (err) {
+        this._emit('error', err);
+        return false;
+      }
+    }
+
+    stop() {
+      if (this.webcamStream) {
+        this.webcamStream.getTracks().forEach(t => t.stop());
+        this.webcamStream = null;
+      }
+      this.isStreaming = false;
+      this.isPoseProcessing = false;
+      this.isClientGpuActive = false;
+
+      if (this.calibrationTimer) {
+        clearInterval(this.calibrationTimer);
+        this.calibrationTimer = null;
+      }
+      this.isCalibrating = false;
+      this._emit('calibration', { active: false, remaining: 0, phase: 'stopped' });
+
+      if (this.animFrameId) {
+        cancelAnimationFrame(this.animFrameId);
+        this.animFrameId = null;
+      }
+      if (this.workoutTimer) {
+        clearInterval(this.workoutTimer);
+        this.workoutTimer = null;
+      }
+      if (this.wsFrameTimer) {
+        clearTimeout(this.wsFrameTimer);
+        this.wsFrameTimer = null;
+      }
+      if (this.ws) {
+        try { this.ws.close(); } catch (e) {}
+        this.ws = null;
+      }
+
+      this.renderer.clear(this.canvasEl);
+      this.filterBank.resetAll();
+
+      this._emit('stateChange', {
+        type: 'cameraStopped',
+        exercise: this.currentExercise,
+        meta: this.getActiveEvaluator().meta,
+        isStreaming: false,
+        workoutSeconds: this.workoutSeconds,
+        formattedTime: '00:00'
+      });
+    }
+
+    formatSeconds(sec) {
+      const mins = Math.floor((sec || 0) / 60);
+      const secs = (sec || 0) % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    /* --- Dual-Engine Transport (Local WebGL GPU + WebSocket Binary Fallback) --- */
+    _startDualTracker() {
+      this.isClientGpuActive = false;
+      this.lastGpuResultTs = 0;
+      this.isPoseProcessing = false;
+
+      // 1. Open WebSocket immediately for zero-wait initial tracking + server rep sync
+      this._initWebSocket();
+
+      // 2. Start Local MediaPipe BlazePose GPU Engine if loaded
+      if (typeof global.Pose === 'undefined') {
+        return;
+      }
+
+      try {
+        if (!this.poseInstance) {
+          this.poseInstance = new global.Pose({
+            locateFile: (file) => `${this.options.mediapipeBasePath}${file}`
+          });
+          this.poseInstance.setOptions({
+            modelComplexity: 1,
+            smoothLandmarks: true,
+            enableSegmentation: false,
+            smoothSegmentation: false,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+          });
+        }
+
+        this.poseInstance.onResults((res) => this._onGpuPoseResults(res));
+
+        const loop = async () => {
+          if (!this.isStreaming) return;
+
+          // Watchdog: recover automatically if WASM/WebGL stalls > 600ms
+          if (this.isPoseProcessing && (performance.now() - this.poseStartTs > 600)) {
+            this.isPoseProcessing = false;
+            if (!this.isClientGpuHealthy() && !this.isSendingWsFrame) {
+              this._sendNextWsFrame();
+            }
+          }
+
+          if (this.videoEl && this.videoEl.readyState >= 2 && this.videoEl.videoWidth > 0 && !this.isPoseProcessing) {
+            this.isPoseProcessing = true;
+            this.poseStartTs = performance.now();
+            try {
+              await this.poseInstance.send({ image: this.videoEl });
+              this.lastInferenceLatencyMs = performance.now() - this.poseStartTs;
+            } catch (gpuErr) {
+              this.isClientGpuActive = false;
+              if (!this.isSendingWsFrame) this._sendNextWsFrame();
+            } finally {
+              this.isPoseProcessing = false;
+            }
+          }
+
+          if (this.isStreaming) {
+            this.animFrameId = requestAnimationFrame(loop);
+          }
+        };
+
+        this.animFrameId = requestAnimationFrame(loop);
+      } catch (initErr) {
+        console.warn('[StreakFitEngine] Local WebGL Pose fallback to WebSocket stream:', initErr);
+      }
+    }
+
+    _onGpuPoseResults(results) {
+      const nowMs = performance.now();
+      const nowSec = nowMs / 1000.0;
+      this.isClientGpuActive = true;
+      this.lastGpuResultTs = nowMs;
+
+      this.fpsCounter++;
+      if (nowMs - this.lastFpsWindowTs >= 500) {
+        this.smoothFps = Math.min(60, Math.max(1, Math.round((this.fpsCounter * 1000) / (nowMs - this.lastFpsWindowTs))));
+        this.fpsCounter = 0;
+        this.lastFpsWindowTs = nowMs;
+      }
+
+      const ev = this.getActiveEvaluator();
+      if (!results.poseLandmarks || results.poseLandmarks.length === 0) {
+        this.filterBank.resetAll();
+        this.renderer.render(this.canvasEl, this.videoEl, null, true);
+        const snap = this.buildSnapshot({
+          exercise: this.currentExercise,
+          exercise_meta: ev.meta,
+          has_person: false,
+          state: 'READY',
+          reps_count: ev.repsCount,
+          invalid_reps_count: ev.invalidRepsCount,
+          form_score: ev.formScore,
+          is_form_correct: true,
+          is_valid_depth: false,
+          primary_angle: 0,
+          torso_angle: 0,
+          symmetry_score: 100,
+          calories: Math.round(ev.repsCount * ev.meta.caloriesPerRep * 100) / 100,
+          feedback: 'Vui lòng đứng vào tầm nhìn camera.',
+          feedback_code: 'NO_PERSON',
+          rep_just_completed: false
+        }, this.smoothFps, 'gpu');
+        this._emit('telemetry', snap);
+        return;
+      }
+
+      const rawDict = {};
+      let athleticVisible = 0;
+      for (let i = 0; i < results.poseLandmarks.length; i++) {
+        const lm = results.poseLandmarks[i];
+        const vis = lm.visibility !== undefined ? lm.visibility : 1.0;
+        if (vis >= 0.12) {
+          rawDict[i] = { x: lm.x, y: lm.y, z: lm.z || 0, vis };
+          if (ATHLETIC_JOINTS.has(i)) athleticVisible++;
+        }
+      }
+
+      if (athleticVisible < 2) {
+        this.renderer.render(this.canvasEl, this.videoEl, null, true);
+        const snap = this.buildSnapshot({
+          exercise: this.currentExercise,
+          exercise_meta: ev.meta,
+          has_person: false,
+          state: 'READY',
+          reps_count: ev.repsCount,
+          invalid_reps_count: ev.invalidRepsCount,
+          form_score: ev.formScore,
+          is_form_correct: true,
+          is_valid_depth: false,
+          primary_angle: 0,
+          torso_angle: 0,
+          symmetry_score: 100,
+          calories: 0,
+          feedback: 'Vui lòng đứng vào tầm nhìn camera.',
+          feedback_code: 'NO_PERSON',
+          rep_just_completed: false
+        }, this.smoothFps, 'gpu');
+        this._emit('telemetry', snap);
+        return;
+      }
+
+      const vw = (this.videoEl && this.videoEl.videoWidth) || 1280;
+      const vh = (this.videoEl && this.videoEl.videoHeight) || 720;
+      const aspect = vh > 0 ? vw / vh : 1.7778;
+
+      // 1. 1€ Signal Filtering + Metric Projection
+      const filteredLm = this.filterBank.filterLandmarks(rawDict, nowSec, aspect);
+
+      // 2. Biomechanical Evaluation
+      const evalPacket = ev.evaluate(filteredLm, nowSec, this.isCalibrating);
+
+      // 3. Synchronized Skeleton Rendering
+      this.renderer.render(this.canvasEl, this.videoEl, filteredLm, evalPacket.is_form_correct);
+
+      // 4. Standardized Telemetry Snapshot
+      const snap = this.buildSnapshot(evalPacket, this.smoothFps, 'gpu');
+      this._emit('telemetry', snap);
+
+      // 5. Rep Event & Server Sync
+      if (evalPacket.rep_just_completed) {
+        this._emit('rep', snap);
+        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+          try {
+            this.ws.send(JSON.stringify({
+              action: 'log_client_rep',
+              exercise: this.currentExercise,
+              is_valid: evalPacket.is_form_correct,
+              min_depth: evalPacket.primary_angle
+            }));
+          } catch (e) {}
+        }
+      }
+    }
+
+    _initWebSocket() {
+      if (!global.location || !global.WebSocket) return;
+      const protocol = global.location.protocol === 'https:' ? 'wss://' : 'ws://';
+      const wsUrl = `${protocol}${global.location.host}${this.options.wsPath}`;
+
+      try {
+        this.ws = new WebSocket(wsUrl);
+      } catch (e) {
+        return;
+      }
+
+      this.ws.onopen = () => {
+        try {
+          this.ws.send(JSON.stringify({ action: 'change_exercise', exercise: this.currentExercise }));
+        } catch (e) {}
+        this.isSendingWsFrame = false;
+        this._sendNextWsFrame();
+      };
+
+      this.ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'rep_synced') {
+            this._emit('serverSync', data);
+          } else if (data.type === 'result') {
+            this.isSendingWsFrame = false;
+            if (this.wsFrameTimer) clearTimeout(this.wsFrameTimer);
+
+            if (!this.isClientGpuHealthy()) {
+              const ev = this.getActiveEvaluator();
+              const prevValid = ev.repsCount;
+              const prevInvalid = ev.invalidRepsCount;
+              ev.repsCount = data.reps_count || 0;
+              ev.invalidRepsCount = data.invalid_reps !== undefined ? data.invalid_reps : (data.invalid_reps_count || 0);
+              if (data.form_score !== undefined) ev.formScore = data.form_score;
+
+              const repJustDone = (ev.repsCount > prevValid) || (ev.invalidRepsCount > prevInvalid);
+
+              this.renderer.render(this.canvasEl, this.videoEl, data.landmarks, data.is_form_correct);
+
+              const snap = this.buildSnapshot({
+                exercise: this.currentExercise,
+                exercise_meta: ev.meta,
+                has_person: data.has_person !== false,
+                state: data.state || 'READY',
+                reps_count: ev.repsCount,
+                invalid_reps_count: ev.invalidRepsCount,
+                form_score: ev.formScore,
+                is_form_correct: data.is_form_correct !== false,
+                is_valid_depth: (data.primary_angle >= ev.meta.validDepthMin && data.primary_angle <= ev.meta.validDepthMax),
+                primary_angle: Math.round(Number(data.primary_angle) || 0),
+                torso_angle: Math.round((Number(data.torso_angle) || 0) * 10) / 10,
+                symmetry_score: data.symmetry_score || 96,
+                calories: data.calories || 0,
+                feedback: this.isCalibrating ? 'Đang hiệu chuẩn khung xương...' : (data.feedback || 'Đang theo dõi...'),
+                feedback_code: data.has_person === false ? 'NO_PERSON' : (data.is_form_correct === false ? 'FORM_WARN' : 'READY'),
+                rep_just_completed: repJustDone
+              }, data.fps || 30, 'stream');
+
+              this._emit('telemetry', snap);
+              if (repJustDone) this._emit('rep', snap);
+              if (data.daily_completed !== undefined) this._emit('serverSync', data);
+
+              if (this.isStreaming) {
+                requestAnimationFrame(() => this._sendNextWsFrame());
+              }
+            }
+          }
+        } catch (err) {
+          this.isSendingWsFrame = false;
+          if (this.isStreaming && !this.isClientGpuHealthy()) {
+            requestAnimationFrame(() => this._sendNextWsFrame());
+          }
+        }
+      };
+
+      this.ws.onclose = () => {
+        this.isSendingWsFrame = false;
+        if (this.wsFrameTimer) clearTimeout(this.wsFrameTimer);
+      };
+    }
+
+    _sendNextWsFrame() {
+      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+      if (!this.isStreaming || this.isClientGpuHealthy()) return;
+
+      if (!this.videoEl || this.videoEl.readyState < 2 || !this.videoEl.videoWidth) {
+        this.wsFrameTimer = setTimeout(() => this._sendNextWsFrame(), 35);
+        return;
+      }
+      if (this.isSendingWsFrame) return;
+      this.isSendingWsFrame = true;
+
+      if (!this.captureCanvas) {
+        this.captureCanvas = document.createElement('canvas');
+        this.captureCtx = this.captureCanvas.getContext('2d');
+      }
+      const tw = 320, th = 240;
+      if (this.captureCanvas.width !== tw || this.captureCanvas.height !== th) {
+        this.captureCanvas.width = tw;
+        this.captureCanvas.height = th;
+      }
+      this.captureCtx.drawImage(this.videoEl, 0, 0, tw, th);
+
+      this.captureCanvas.toBlob((blob) => {
+        if (!this.isStreaming || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
+          this.isSendingWsFrame = false;
+          return;
+        }
+        if (blob) {
+          try { this.ws.send(blob); } catch (e) { this.isSendingWsFrame = false; }
+        } else {
+          this.isSendingWsFrame = false;
+        }
+      }, 'image/jpeg', 0.58);
+
+      if (this.wsFrameTimer) clearTimeout(this.wsFrameTimer);
+      this.wsFrameTimer = setTimeout(() => {
+        this.isSendingWsFrame = false;
+        if (this.isStreaming && !this.isClientGpuHealthy()) this._sendNextWsFrame();
+      }, 85);
+    }
+
+    buildSnapshot(raw, fpsVal, engineTag) {
+      const targetReps = this.getTargetReps();
+      const reps = Number(raw.reps_count) || 0;
+      const invalidReps = Number(raw.invalid_reps_count) || 0;
+      const progressPct = Math.min(100, Math.round((reps / Math.max(1, targetReps)) * 100));
+      const repsRemaining = Math.max(0, targetReps - reps);
+      const latencyMs = engineTag === 'gpu' ? Math.round(this.lastInferenceLatencyMs * 10) / 10 : 15.0;
+
+      const snap = {
+        schema_version: '2.0',
+        engine: engineTag,
+        fps: Math.round(fpsVal || 60),
+        latency_ms: latencyMs,
+        fps_badge: `${latencyMs}ms | ${Math.round(fpsVal || 60)} FPS (${engineTag.toUpperCase()})`,
+        workout_seconds: this.workoutSeconds,
+        formatted_time: this.formatSeconds(this.workoutSeconds),
+        is_streaming: this.isStreaming,
+        is_calibrating: this.isCalibrating,
+        calibration_remaining: this.calibrationRemaining,
+        exercise: raw.exercise || this.currentExercise,
+        exercise_meta: raw.exercise_meta || this.getActiveEvaluator().meta,
+        has_person: raw.has_person !== false,
+        state: raw.state || 'READY',
+        reps_count: reps,
+        invalid_reps_count: invalidReps,
+        target_reps: targetReps,
+        progress_pct: progressPct,
+        reps_remaining: repsRemaining,
+        form_score: Number(raw.form_score ?? 100),
+        is_form_correct: raw.is_form_correct !== false,
+        is_valid_depth: Boolean(raw.is_valid_depth),
+        primary_angle: Number(raw.primary_angle) || 0,
+        torso_angle: Number(raw.torso_angle) || 0,
+        symmetry_score: Number(raw.symmetry_score ?? 100),
+        calories: Number(raw.calories) || 0,
+        elo_preview: this.getEloPreview(reps, invalidReps),
+        feedback: raw.feedback || 'Sẵn sàng tập luyện.',
+        feedback_code: raw.feedback_code || 'READY',
+        rep_just_completed: Boolean(raw.rep_just_completed),
+        last_rep_detail: raw.last_rep_detail || null
+      };
+      this.lastTelemetry = snap;
+      return snap;
+    }
+  }
+
+  // Export SDK classes & singleton namespace cleanly on window
+  global.StreakFitCore = {
+    VERSION: '2.0.0',
+    POSE_CONNECTIONS,
+    ATHLETIC_JOINTS,
+    OneEuroFilter1D,
+    LandmarkFilterBank,
+    KinematicsMath,
+    SquatBiomechanicsEvaluator,
+    PushupBiomechanicsEvaluator,
+    SkeletonCanvasRenderer,
+    StreakFitEngine
+  };
+  global.StreakFitEngine = StreakFitEngine;
+})(window);
