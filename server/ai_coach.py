@@ -20,9 +20,9 @@ def _load_local_env():
 
 _load_local_env()
 
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL = "qwen/qwen3.8-27b"
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "qwen/qwen3.8-27b").strip() or "qwen/qwen3.8-27b"
 
 def calculate_bmi(height_cm: float, weight_kg: float) -> tuple:
     if height_cm <= 0 or weight_kg <= 0:
@@ -39,8 +39,36 @@ def calculate_bmi(height_cm: float, weight_kg: float) -> tuple:
         category = "Cần giảm mỡ (Obese)"
     return bmi, category
 
+def _build_fallback_plan(bmi: float, bmi_cat: str, age: int, days_per_week: int) -> dict:
+    reps_squat = 12 if bmi > 25 or age > 40 else 18
+    reps_pushup = 8 if bmi > 25 else 12
+    return {
+        "success": True,
+        "source": "rule_based_fallback",
+        "data": {
+            "bmi": bmi,
+            "bmi_category": bmi_cat,
+            "assessment": f"Chỉ số thể trạng BMI đạt {bmi} ({bmi_cat}). Hệ cơ xương khớp cần kích hoạt với tần suất {days_per_week} buổi/tuần, ưu tiên biên độ chuyển động hông an toàn và giữ cột sống trung tính.",
+            "recommendations": [
+                "Hạ đùi song song mặt sàn (khớp gối ~90°) để kích hoạt tối đa cơ tứ đầu và cơ mông.",
+                "Giữ thân người thẳng khi chống đẩy, siết chặt cơ core để bảo vệ vùng thắt lưng.",
+                "Duy trì uống đủ nước và nghỉ ngơi 60s giữa các hiệp cường độ cao."
+            ],
+            "daily_circuit": [
+                {"id": 1, "exercise": "squat", "title": f"{reps_squat}x Squat Thể Trạng AI (Kiểm Soát Độ Sâu 90°)", "target": reps_squat, "status": "in_progress", "completed": 0, "form_score": 0},
+                {"id": 2, "exercise": "pushup", "title": f"{reps_pushup}x Push-up Cân Bằng Khớp (Giữ Thẳng Cột Sống)", "target": reps_pushup, "status": "upcoming", "completed": 0, "form_score": 0},
+                {"id": 3, "exercise": "rest", "title": "60s Nghỉ Phục Hồi Khớp & Bù Điện Giải", "status": "upcoming", "duration_sec": 60},
+                {"id": 4, "exercise": "squat", "title": f"{max(8, reps_squat-4)}x Squats Bùng Lực Cuối Hiệp", "target": max(8, reps_squat-4), "status": "upcoming", "completed": 0, "form_score": 0}
+            ]
+        }
+    }
+
+
 def generate_ai_fitness_plan(age: int, height_cm: float, weight_kg: float, gender: str, days_per_week: int, fitness_goal: str, lang: str = "vi") -> dict:
     bmi, bmi_cat = calculate_bmi(height_cm, weight_kg)
+    api_key = os.environ.get("GROQ_API_KEY", GROQ_API_KEY).strip()
+    if not api_key or api_key == "your_groq_api_key_here":
+        return _build_fallback_plan(bmi, bmi_cat, age, days_per_week)
 
     prompt = f"""Bạn là Chuyên Gia Trưởng AI Sinh Cơ Học Thể Thao của nền tảng STREAK.FIT (Hệ thống thị giác máy tính MediaPipe đo góc khớp thời gian thực).
 Thông số học viên mới:
@@ -121,7 +149,7 @@ Cấu trúc JSON:
             GROQ_URL,
             data=json.dumps(payload).encode("utf-8"),
             headers={
-                "Authorization": f"Bearer {GROQ_API_KEY}",
+                "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
                 "User-Agent": "StreakFit/1.0"
             }
@@ -141,26 +169,4 @@ Cấu trúc JSON:
             }
     except Exception as e:
         print(f"Groq API error fallback: {e}")
-        # Intelligent Rule-based Fallback matching user parameters
-        reps_squat = 12 if bmi > 25 or age > 40 else 18
-        reps_pushup = 8 if bmi > 25 else 12
-        return {
-            "success": True,
-            "source": "rule_based_fallback",
-            "data": {
-                "bmi": bmi,
-                "bmi_category": bmi_cat,
-                "assessment": f"Chỉ số thể trạng BMI đạt {bmi} ({bmi_cat}). Hệ cơ xương khớp cần kích hoạt với tần suất {days_per_week} buổi/tuần, ưu tiên biên độ chuyển động hông an toàn và giữ cột sống trung tính.",
-                "recommendations": [
-                    "Hạ đùi song song mặt sàn (khớp gối ~90°) để kích hoạt tối đa cơ tứ đầu và cơ mông.",
-                    "Giữ thân người thẳng khi chống đẩy, siết chặt cơ core để bảo vệ vùng thắt lưng.",
-                    "Duy trì uống đủ nước và nghỉ ngơi 60s giữa các hiệp cường độ cao."
-                ],
-                "daily_circuit": [
-                    {"id": 1, "exercise": "squat", "title": f"{reps_squat}x Squat Thể Trạng AI (Kiểm Soát Độ Sâu 90°)", "target": reps_squat, "status": "in_progress", "completed": 0, "form_score": 0},
-                    {"id": 2, "exercise": "pushup", "title": f"{reps_pushup}x Push-up Cân Bằng Khớp (Giữ Thẳng Cột Sống)", "target": reps_pushup, "status": "upcoming", "completed": 0, "form_score": 0},
-                    {"id": 3, "exercise": "rest", "title": "60s Nghỉ Phục Hồi Khớp & Bù Điện Giải", "status": "upcoming", "duration_sec": 60},
-                    {"id": 4, "exercise": "squat", "title": f"{max(8, reps_squat-4)}x Squats Bùng Lực Cuối Hiệp", "target": max(8, reps_squat-4), "status": "upcoming", "completed": 0, "form_score": 0}
-                ]
-            }
-        }
+        return _build_fallback_plan(bmi, bmi_cat, age, days_per_week)

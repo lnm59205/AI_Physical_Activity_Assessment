@@ -22,6 +22,7 @@ class BaseExercise:
         self.current_errors = []
         self.all_errors_history = []
         self.feedback_message = "Ready position"
+        self.hud_message = "Ready position"
         self.feedback_code = "READY"
         self.form_score = 100.0
         self.is_form_correct = True
@@ -48,6 +49,7 @@ class BaseExercise:
         self.current_errors.clear()
         self.all_errors_history.clear()
         self.feedback_message = "Ready position"
+        self.hud_message = "Ready position"
         self.feedback_code = "READY"
         self.form_score = 100.0
         self.is_form_correct = True

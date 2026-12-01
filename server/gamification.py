@@ -656,6 +656,7 @@ def load_user_state(user_id: int = None, email: str = None):
         }
 
     user_dict = dict(user_row)
+    user_dict.pop("password_hash", None)
     # Ensure boolean alert_enabled
     user_dict["alert_enabled"] = bool(user_dict.get("alert_enabled", 1))
 
@@ -854,11 +855,12 @@ def log_workout_rep(exercise_type, is_valid=True, user_id=None):
 
     return state
 
-def end_workout_session(elo_gain=35, user_id=None, exercise="squat", reps=0, invalid_reps=0, form_score=0.0, calories=0.0, circuit_step_id=None, event_id=None):
+def end_workout_session(elo_gain=35, user_id=None, exercise="squat", reps=0, invalid_reps=0, form_score=0.0, calories=0.0, circuit_step_id=None, event_id=None, already_logged_reps=0):
     from server.database import log_workout_session_db, record_workout_for_active_events
     state = load_user_state(user_id=user_id)
     uid = state["user"]["id"]
-    
+    delta_reps = max(0, int(reps) - max(0, int(already_logged_reps or 0)))
+
     # 1. Update event progress and calculate bonus reward ELO
     completed_events = record_workout_for_active_events(uid, exercise, reps, form_score)
     event_bonus_elo = sum(e.get("reward_elo", 0) for e in completed_events)
@@ -868,7 +870,7 @@ def end_workout_session(elo_gain=35, user_id=None, exercise="squat", reps=0, inv
     
     tier_name, next_tier_name, elo_needed, _, _, _ = calculate_rank_tier(new_elo)
     new_streak = state["user"]["streak_days"] + (1 if state["user"]["streak_days"] == 0 and reps > 0 else 0)
-    new_daily = state["user"].get("daily_completed", 0) + reps
+    new_daily = state["user"].get("daily_completed", 0) + delta_reps
 
     profile_updates = {
         "elo": new_elo,
@@ -895,7 +897,7 @@ def end_workout_session(elo_gain=35, user_id=None, exercise="squat", reps=0, inv
                     break
         
         if matched_step:
-            matched_step["completed"] = min(matched_step.get("target", 15), matched_step.get("completed", 0) + reps)
+            matched_step["completed"] = min(matched_step.get("target", 15), matched_step.get("completed", 0) + delta_reps)
             matched_step["form_score"] = max(matched_step.get("form_score", 0), form_score)
             if matched_step["completed"] >= matched_step.get("target", 15) or reps >= matched_step.get("target", 15):
                 matched_step["status"] = "completed"
@@ -912,6 +914,10 @@ def end_workout_session(elo_gain=35, user_id=None, exercise="squat", reps=0, inv
             circuit["all_completed"] = True
             bounty = circuit.get("xp_bounty", 250)
             profile_updates["elo"] += (bounty // 5)  # Bonus 50 ELO for finishing daily circuit
+            t_name, nt_name, e_needed, _, _, _ = calculate_rank_tier(profile_updates["elo"])
+            profile_updates["tier"] = t_name
+            profile_updates["next_tier"] = nt_name
+            profile_updates["elo_needed"] = e_needed
             
         profile_updates["custom_circuit_json"] = json.dumps(circuit, ensure_ascii=False)
 

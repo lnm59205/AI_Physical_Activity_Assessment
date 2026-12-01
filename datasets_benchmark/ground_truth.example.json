@@ -1,0 +1,132 @@
+{
+  "dataset_name": "STREAK.FIT Quantitative Biomechanics Benchmark",
+  "version": "1.0",
+  "samples": [
+    {
+      "rel_path": "squat/squat_sample_1.mp4",
+      "exercise": "squat",
+      "view_angle": "90deg_side",
+      "expected_valid_reps": 2,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "squat/squat_diagonal_multi_reps.mp4",
+      "exercise": "squat",
+      "view_angle": "45deg_diagonal",
+      "expected_valid_reps": 4,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "squat/squat_side_profile_gym.mp4",
+      "exercise": "squat",
+      "view_angle": "90deg_side",
+      "expected_valid_reps": 3,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "squat/squat_side_10reps_endurance.mp4",
+      "exercise": "squat",
+      "view_angle": "90deg_side",
+      "expected_valid_reps": 9,
+      "expected_invalid_reps": 1,
+      "expected_error_types": ["Insufficient depth"],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "squat/squat_frontal_valgus.mp4",
+      "exercise": "squat",
+      "view_angle": "0deg_frontal",
+      "expected_valid_reps": 1,
+      "expected_invalid_reps": 2,
+      "expected_error_types": ["Knee valgus"],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "squat/squat_torso_lean_fail.mp4",
+      "exercise": "squat",
+      "view_angle": "90deg_side",
+      "expected_valid_reps": 0,
+      "expected_invalid_reps": 3,
+      "expected_error_types": ["Excessive torso lean"],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "squat/squat_anticheat_chair_sit.mp4",
+      "exercise": "squat",
+      "view_angle": "45deg_diagonal",
+      "expected_valid_reps": 0,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": true
+    },
+    {
+      "rel_path": "pushup/pushup_sample_1.mp4",
+      "exercise": "pushup",
+      "view_angle": "90deg_side",
+      "expected_valid_reps": 5,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "pushup/pushup_diagonal_gym_view.mp4",
+      "exercise": "pushup",
+      "view_angle": "45deg_diagonal",
+      "expected_valid_reps": 4,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "pushup/pushup_side_10reps_endurance.mp4",
+      "exercise": "pushup",
+      "view_angle": "90deg_side",
+      "expected_valid_reps": 10,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "pushup/pushup_sagging_hips_fail.mp4",
+      "exercise": "pushup",
+      "view_angle": "90deg_side",
+      "expected_valid_reps": 1,
+      "expected_invalid_reps": 2,
+      "expected_error_types": ["Sagging hips / Arched back"],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "pushup/pushup_shallow_depth_fail.mp4",
+      "exercise": "pushup",
+      "view_angle": "45deg_diagonal",
+      "expected_valid_reps": 0,
+      "expected_invalid_reps": 3,
+      "expected_error_types": ["Insufficient depth"],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "pushup/pushup_frontal_clean.mp4",
+      "exercise": "pushup",
+      "view_angle": "0deg_frontal",
+      "expected_valid_reps": 4,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": false
+    },
+    {
+      "rel_path": "pushup/pushup_anticheat_handwave.mp4",
+      "exercise": "pushup",
+      "view_angle": "0deg_frontal",
+      "expected_valid_reps": 0,
+      "expected_invalid_reps": 0,
+      "expected_error_types": [],
+      "is_anticheat_clip": true
+    }
+  ]
+}

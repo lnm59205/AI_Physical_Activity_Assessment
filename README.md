@@ -48,6 +48,15 @@ pip install -r requirements.txt
 ```bash
 python run_server.py
 ```
+
+### Đánh giá định lượng & Ablation Study
+```bash
+# Chạy trên bộ dữ liệu mô phỏng (không cần video .mp4)
+python evaluate_benchmark.py --synthetic --ablation --perf
+
+# Chạy trên tập video thực tế đã gán nhãn (copy ground_truth.example.json -> ground_truth.json)
+python evaluate_benchmark.py --ground-truth datasets_benchmark/ground_truth.json --ablation --perf
+```
 - Truy cập trên máy tính: **`http://localhost:8000`**
 
 ### Bước 3: Chạy bộ kiểm thử tự động Core AI & Anti-Cheat

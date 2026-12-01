@@ -6,6 +6,7 @@ from core_ai.geometry import (
     calculate_distance_2d,
     calculate_vertical_angle,
     extract_landmark_coords,
+    fuse_bilateral_angle,
 )
 
 
@@ -35,6 +36,9 @@ class PushupEvaluator(BaseExercise):
         self.down_frames = 0
         self.posture_error_frames = 0
         self.rep_start_time = 0.0
+        self.last_valid_pose_time = 0.0
+        self.fsm_timeout_sec = 5.0
+        self.lost_person_timeout_sec = 1.0
         self.is_front_view = False
         self.has_plank_baseline = False
         self.wrist_anchor_left = None
@@ -49,6 +53,7 @@ class PushupEvaluator(BaseExercise):
         self.down_frames = 0
         self.posture_error_frames = 0
         self.rep_start_time = 0.0
+        self.last_valid_pose_time = 0.0
         self.is_front_view = False
         self.has_plank_baseline = False
         self.wrist_anchor_left = None
@@ -61,6 +66,7 @@ class PushupEvaluator(BaseExercise):
             self.min_body_angle = 180.0
             self.down_frames = 0
             self.posture_error_frames = 0
+            self.rep_start_time = 0.0
             self.current_errors.clear()
 
     def _capture_wrist_anchors(self, l_wr_n, r_wr_n, l_vis, r_vis):
@@ -72,8 +78,19 @@ class PushupEvaluator(BaseExercise):
     def evaluate(self, landmarks, img_shape, current_time=0.0):
         self.rep_just_completed = False
         self.last_rep_detail = None
+        now = current_time if current_time > 0 else time.time()
 
         if not landmarks:
+            if (
+                self.state in ("DOWN", "BOTTOM", "UP")
+                and self.last_valid_pose_time > 0.0
+                and (now - self.last_valid_pose_time) >= self.lost_person_timeout_sec
+            ):
+                self._abort_active_rep()
+                self.is_form_correct = True
+                self.hud_message = "No person detected - Reset"
+            else:
+                self.hud_message = "No person detected"
             self.feedback_message = "No person detected"
             self.feedback_code = "NO_PERSON"
             return False
@@ -100,22 +117,20 @@ class PushupEvaluator(BaseExercise):
             self._abort_active_rep()
             self.current_primary_angle = 0.0
             self.feedback_message = "Vui lòng đặt tay vào tầm nhìn camera."
+            self.hud_message = "Keep both hands visible in camera"
             self.feedback_code = "VISIBILITY_WARN"
             return True
+
+        self.last_valid_pose_time = now
 
         # 2. Hợp nhất góc khuỷu song phương (Bilateral Elbow Fusion)
         l_ang = calculate_angle_2d((l_sh_px, l_sh_py), (l_el_px, l_el_py), (l_wr_px, l_wr_py))
         r_ang = calculate_angle_2d((r_sh_px, r_sh_py), (r_el_px, r_el_py), (r_wr_px, r_wr_py))
 
-        if left_vis >= 0.35 and right_vis >= 0.35:
-            elbow_angle = min(l_ang, r_ang)
-            self.symmetry_score = max(0.0, min(100.0, 100.0 - abs(l_ang - r_ang) * 1.8))
-        elif left_vis >= right_vis:
-            elbow_angle = l_ang
-            self.symmetry_score = 95.0
-        else:
-            elbow_angle = r_ang
-            self.symmetry_score = 95.0
+        elbow_angle, self.symmetry_score = fuse_bilateral_angle(
+            l_ang, r_ang, left_vis, right_vis,
+            vis_thresh=0.35, min_valid_angle=38.0, single_side_symmetry=95.0
+        )
 
         # Tính góc trục thẳng cơ thể (Shoulder - Hip - Ankle)
         has_full_plank_chain = False
@@ -181,6 +196,7 @@ class PushupEvaluator(BaseExercise):
             self._abort_active_rep()
             self.has_plank_baseline = False
             self.feedback_message = "Vào tư thế chống đẩy (nằm sấp song song sàn) để bắt đầu."
+            self.hud_message = "Assume plank position to begin"
             self.feedback_code = "READY"
             self.is_form_correct = True
             return True
@@ -189,6 +205,7 @@ class PushupEvaluator(BaseExercise):
         if self.is_front_view and (left_vis < 0.28 or right_vis < 0.28):
             self._abort_active_rep()
             self.feedback_message = "Vui lòng giữ cả hai tay trong tầm nhìn camera."
+            self.hud_message = "Keep both arms visible in camera"
             self.feedback_code = "VISIBILITY_WARN"
             return True
 
@@ -207,6 +224,7 @@ class PushupEvaluator(BaseExercise):
                 self._abort_active_rep()
                 self.has_plank_baseline = False
                 self.feedback_message = "Hai bàn tay cần cố định trên mặt sàn khi thực hiện Hít đất."
+                self.hud_message = "Keep hands anchored on floor"
                 self.feedback_code = "FORM_WARN"
                 return True
 
@@ -217,14 +235,27 @@ class PushupEvaluator(BaseExercise):
                 self._capture_wrist_anchors((l_wr_nx, l_wr_ny), (r_wr_nx, r_wr_ny), left_vis, right_vis)
                 self.state = "READY"
                 self.feedback_message = "Tư thế plank sẵn sàng! Bắt đầu hít đất."
+                self.hud_message = "Plank ready! Begin push-up"
                 self.feedback_code = "READY"
             else:
                 self.state = "READY"
                 self.feedback_message = "Vào tư thế plank (duỗi thẳng tay) để bắt đầu."
+                self.hud_message = "Extend arms in plank to begin"
                 self.feedback_code = "READY"
                 return True
 
-        now = current_time if current_time > 0 else time.time()
+        # Bộ đếm timeout FSM: tránh kẹt ở DOWN/BOTTOM/UP quá 5s
+        if (
+            self.state in ("DOWN", "BOTTOM", "UP")
+            and self.rep_start_time > 0.0
+            and (now - self.rep_start_time) >= self.fsm_timeout_sec
+        ):
+            self._abort_active_rep()
+            self.is_form_correct = True
+            self.feedback_message = "Tư thế plank sẵn sàng."
+            self.hud_message = "Rep timed out - Reset to READY"
+            self.feedback_code = "READY"
+            return True
 
         # 6. Máy trạng thái hữu hạn 5 pha (5-State Hysteresis FSM)
         if self.state in ["IDLE", "READY"]:
@@ -232,6 +263,7 @@ class PushupEvaluator(BaseExercise):
                 self.state = "READY"
                 self._capture_wrist_anchors((l_wr_nx, l_wr_ny), (r_wr_nx, r_wr_ny), left_vis, right_vis)
                 self.feedback_message = "Tư thế plank sẵn sàng."
+                self.hud_message = "Plank position ready"
                 self.feedback_code = "READY"
                 self.is_form_correct = True
             elif elbow_angle < 126.0 and (now - self.last_rep_time) > 0.30:
@@ -244,6 +276,7 @@ class PushupEvaluator(BaseExercise):
                 self._capture_wrist_anchors((l_wr_nx, l_wr_ny), (r_wr_nx, r_wr_ny), left_vis, right_vis)
                 self.current_errors.clear()
                 self.feedback_message = "Đang hạ người..."
+                self.hud_message = "Lowering chest..."
                 self.feedback_code = "DESCENDING"
                 self.is_form_correct = True
 
@@ -254,22 +287,27 @@ class PushupEvaluator(BaseExercise):
             if has_full_plank_chain and body_angle < self.min_body_angle:
                 self.min_body_angle = body_angle
 
-            if (not self.is_front_view) and has_full_plank_chain and body_angle < 145.0:
+            has_sagging = (not self.is_front_view) and has_full_plank_chain and body_angle < 145.0
+            if has_sagging:
                 self.posture_error_frames += 1
                 err = "Engage core, avoid sagging hips!"
                 if err not in self.current_errors:
                     self.current_errors.append(err)
                 self.is_form_correct = False
+                self.feedback_message = err
+                self.hud_message = err
                 self.feedback_code = "FORM_WARN"
 
-            if 38.0 <= self.min_elbow_angle <= 98.5:
+            if 38.0 <= self.min_elbow_angle <= 98.5 and not has_sagging:
                 self.feedback_message = "Độ sâu hít đất chuẩn! Đẩy lên."
+                self.hud_message = "Good depth! Push up."
                 self.feedback_code = "GOOD_DEPTH"
                 self.is_form_correct = True
 
             if elbow_angle > self.min_elbow_angle + 12.0 and elbow_angle > 95.0:
                 self.state = "UP"
                 self.feedback_message = "Đang đẩy người lên..."
+                self.hud_message = "Pushing up..."
                 self.feedback_code = "ASCENDING"
             elif 38.0 <= self.min_elbow_angle <= 98.5:
                 self.state = "BOTTOM"
@@ -286,9 +324,10 @@ class PushupEvaluator(BaseExercise):
             if elbow_angle > self.min_elbow_angle + 12.0 or elbow_angle > 100.0:
                 self.state = "UP"
                 self.feedback_message = "Đang đẩy người lên..."
+                self.hud_message = "Pushing up..."
                 self.feedback_code = "ASCENDING"
 
-        if self.state == "UP":
+        elif self.state == "UP":
             if elbow_angle < self.min_elbow_angle:
                 self.min_elbow_angle = elbow_angle
 
@@ -322,6 +361,7 @@ class PushupEvaluator(BaseExercise):
                         self.invalid_reps += 1
                         self.all_errors_history.append("Unnatural arm flexion")
                         self.feedback_message = "Góc tay không tự nhiên (<38°), hãy giữ cẳng tay vuông góc sàn."
+                        self.hud_message = f"Rep {rep_num} FAIL: Unnatural angle (<38 deg)"
                         self.feedback_code = "FORM_WARN"
                         self.is_form_correct = False
                         detail = {
@@ -338,12 +378,13 @@ class PushupEvaluator(BaseExercise):
                         self.invalid_reps += 1
                         self.all_errors_history.append("Insufficient depth")
                         self.feedback_message = f"Chưa đủ độ sâu ({self.min_elbow_angle:.1f}°). Cần hạ thấp hơn."
+                        self.hud_message = f"Rep {rep_num} FAIL: Shallow depth ({self.min_elbow_angle:.1f} deg)"
                         self.feedback_code = "FORM_WARN"
                         self.is_form_correct = False
                         detail = {
                             "rep_num": rep_num,
                             "result": "FAIL",
-                            "reason": f"Insufficient depth ({self.min_elbow_angle:.1f}° > 95°)",
+                            "reason": f"Insufficient depth ({self.min_elbow_angle:.1f}° > 98.5°)",
                             "min_elbow_angle": round(self.min_elbow_angle, 1),
                             "min_body_angle": round(self.min_body_angle, 1),
                             "quality": rep_quality,
@@ -354,6 +395,7 @@ class PushupEvaluator(BaseExercise):
                         self.invalid_reps += 1
                         self.all_errors_history.append("Sagging hips / Arched back")
                         self.feedback_message = "Lưng võng! Giữ thẳng người."
+                        self.hud_message = f"Rep {rep_num} FAIL: Sagging hips"
                         self.feedback_code = "FORM_WARN"
                         self.is_form_correct = False
                         detail = {
@@ -371,6 +413,7 @@ class PushupEvaluator(BaseExercise):
                         self.calories_burned += 0.42
                         self.rep_quality_scores.append(rep_quality)
                         self.feedback_message = f"Rep {self.reps_count} chuẩn biomechanics!"
+                        self.hud_message = f"Rep {self.reps_count} VALID! (Depth: {self.min_elbow_angle:.1f} deg)"
                         self.feedback_code = "REP_VALID"
                         self.is_form_correct = True
                         self.current_errors.clear()

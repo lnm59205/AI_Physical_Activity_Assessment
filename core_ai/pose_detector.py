@@ -72,6 +72,7 @@ class PoseDetector:
         Trả về dict { id: { 'x': px, 'y': py, 'norm_x': x, 'norm_y': y, 'z': z, 'vis': vis } }
         """
         if not self.results or not self.results.pose_landmarks:
+            self.reset_filters()
             return None
 
         h, w = img_shape[:2]

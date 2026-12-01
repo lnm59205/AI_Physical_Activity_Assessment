@@ -24,9 +24,9 @@ def draw_hud(img, exercise, fps):
     cv2.rectangle(overlay, (0, 0), (w, 85), (20, 24, 33), -1)
     cv2.addWeighted(overlay, 0.75, img, 0.25, 0, img)
 
-    # Tiêu đề bài tập
+    # Tiêu đề bài tập (BGR)
     cv2.putText(img, f"BAI TAP: {exercise.name.upper()}", (20, 32),
-                cv2.FONT_HERSHEY_DUPLEX, 0.8, (243, 116, 35), 2, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_DUPLEX, 0.8, (212, 182, 6), 2, cv2.LINE_AA)
     cv2.putText(img, f"Trang thai: {exercise.state}", (20, 65),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 1, cv2.LINE_AA)
 
@@ -34,29 +34,30 @@ def draw_hud(img, exercise, fps):
     cv2.putText(img, "REPS", (w - 320, 30),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.5, (160, 160, 160), 1, cv2.LINE_AA)
     cv2.putText(img, f"{exercise.reps_count}", (w - 320, 68),
-                cv2.FONT_HERSHEY_DUPLEX, 1.1, (34, 197, 94), 2, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_DUPLEX, 1.1, (129, 185, 16), 2, cv2.LINE_AA)
 
     # Lỗi (Failed)
     cv2.putText(img, "LOI", (w - 220, 30),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.5, (160, 160, 160), 1, cv2.LINE_AA)
     cv2.putText(img, f"{exercise.invalid_reps}", (w - 220, 68),
-                cv2.FONT_HERSHEY_DUPLEX, 1.1, (0, 0, 239), 2, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_DUPLEX, 1.1, (94, 63, 244), 2, cv2.LINE_AA)
 
     # Điểm Form (Form Score)
     cv2.putText(img, "DIEM", (w - 120, 30),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.5, (160, 160, 160), 1, cv2.LINE_AA)
-    score_color = (34, 197, 94) if exercise.form_score >= 80 else (243, 116, 35)
+    score_color = (129, 185, 16) if exercise.form_score >= 80 else (11, 158, 245)
     cv2.putText(img, f"{int(exercise.form_score)}%", (w - 120, 68),
                 cv2.FONT_HERSHEY_DUPLEX, 1.1, score_color, 2, cv2.LINE_AA)
 
     # 2. Banner Feedback phía dưới đáy màn hình
     overlay_bot = img.copy()
-    cv2.rectangle(overlay_bot, (0, h - 60), (w, h), (15, 23, 42), -1)
+    cv2.rectangle(overlay_bot, (0, h - 60), (w, h), (42, 23, 15), -1)
     cv2.addWeighted(overlay_bot, 0.8, img, 0.2, 0, img)
 
     status_icon = "[OK]" if exercise.is_form_correct else "[CANH BAO]"
-    msg_color = (34, 197, 94) if exercise.is_form_correct else (0, 140, 255)
-    cv2.putText(img, f"{status_icon} {exercise.feedback_message}", (25, h - 22),
+    msg_color = (129, 185, 16) if exercise.is_form_correct else (94, 63, 244)
+    hud_msg = getattr(exercise, "hud_message", None) or exercise.feedback_message
+    cv2.putText(img, f"{status_icon} {hud_msg}", (25, h - 22),
                 cv2.FONT_HERSHEY_DUPLEX, 0.7, msg_color, 1, cv2.LINE_AA)
 
     # Hiển thị FPS và Hướng dẫn phím bấm
@@ -108,9 +109,7 @@ def main():
         landmarks = detector.get_landmarks(img.shape, timestamp=now)
 
         # 2. Đánh giá bài tập bằng Máy Trạng Thái FSM
-        is_correct = True
-        if landmarks:
-            is_correct = current_exercise.evaluate(landmarks, img.shape)
+        is_correct = current_exercise.evaluate(landmarks, img.shape, current_time=now)
 
         # 3. Vẽ khung xương với màu trực quan (Xanh = Đúng, Đỏ = Lỗi)
         img = detector.draw_skeleton(img, landmarks, is_correct=is_correct)

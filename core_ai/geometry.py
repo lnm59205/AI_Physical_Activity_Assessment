@@ -95,3 +95,37 @@ def extract_landmark_coords(lm, img_shape):
 
     vis = float(lm.get('vis', 1.0))
     return px, py, nx, ny, vis
+
+
+def fuse_bilateral_angle(
+    l_angle,
+    r_angle,
+    l_vis,
+    r_vis,
+    vis_thresh=0.50,
+    min_valid_angle=12.0,
+    single_side_symmetry=96.0,
+):
+    """
+    Hợp nhất góc khớp song phương dựa trên độ tin cậy (visibility):
+    - Khi đứng nghiêng / chéo 45 độ (|l_vis - r_vis| > 0.15): ưu tiên bên rõ hơn, tránh chi xa bị nhiễu kéo tụt góc.
+    - Khi cả 2 bên rõ ngang nhau: loại bỏ góc lỗi vật lý (< min_valid_angle) nếu bên kia hợp lệ,
+      ngược lại tính trung bình có trọng số theo visibility.
+    Trả về: (fused_angle, symmetry_score)
+    """
+    if l_vis >= vis_thresh and r_vis >= vis_thresh:
+        if abs(l_vis - r_vis) > 0.15:
+            return (l_angle if l_vis >= r_vis else r_angle), single_side_symmetry
+        l_valid = l_angle >= min_valid_angle
+        r_valid = r_angle >= min_valid_angle
+        if not l_valid and r_valid:
+            return r_angle, single_side_symmetry
+        if not r_valid and l_valid:
+            return l_angle, single_side_symmetry
+        total_vis = l_vis + r_vis
+        fused = (l_angle * l_vis + r_angle * r_vis) / total_vis if total_vis > 0.0 else (l_angle + r_angle) / 2.0
+        symmetry = max(0.0, min(100.0, 100.0 - abs(l_angle - r_angle) * 1.8))
+        return fused, symmetry
+    if l_vis >= r_vis:
+        return l_angle, single_side_symmetry
+    return r_angle, single_side_symmetry

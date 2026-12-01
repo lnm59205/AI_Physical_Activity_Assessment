@@ -5,6 +5,7 @@ from core_ai.geometry import (
     calculate_distance_2d,
     calculate_vertical_angle,
     extract_landmark_coords,
+    fuse_bilateral_angle,
 )
 
 
@@ -34,6 +35,9 @@ class SquatEvaluator(BaseExercise):
         self.posture_error_frames = 0
         self.valgus_frames = 0
         self.rep_start_time = 0.0
+        self.last_valid_pose_time = 0.0
+        self.fsm_timeout_sec = 5.0
+        self.lost_person_timeout_sec = 1.0
         self.has_standing_baseline = False
 
     def reset(self):
@@ -46,15 +50,40 @@ class SquatEvaluator(BaseExercise):
         self.posture_error_frames = 0
         self.valgus_frames = 0
         self.rep_start_time = 0.0
+        self.last_valid_pose_time = 0.0
         self.has_standing_baseline = False
+
+    def _abort_active_rep(self, msg="Stand tall to start.", hud_msg="Rep timed out - Reset to READY"):
+        if self.state in ("DOWN", "BOTTOM", "UP"):
+            self.state = "READY"
+            self.min_knee_angle = 180.0
+            self.max_torso_angle = 0.0
+            self.down_frames = 0
+            self.posture_error_frames = 0
+            self.valgus_frames = 0
+            self.rep_start_time = 0.0
+            self.current_errors.clear()
+            self.is_form_correct = True
+            self.feedback_message = msg
+            self.hud_message = hud_msg
+            self.feedback_code = "READY"
 
     def evaluate(self, landmarks, img_shape, current_time=0.0):
         self.rep_just_completed = False
         self.last_rep_detail = None
+        now = current_time if current_time > 0 else time.time()
 
         if not landmarks:
-            self.feedback_message = "No person detected"
-            self.feedback_code = "NO_PERSON"
+            if (
+                self.state in ("DOWN", "BOTTOM", "UP")
+                and self.last_valid_pose_time > 0.0
+                and (now - self.last_valid_pose_time) >= self.lost_person_timeout_sec
+            ):
+                self._abort_active_rep("No person detected", "No person detected - Reset")
+            else:
+                self.feedback_message = "No person detected"
+                self.hud_message = "No person detected"
+                self.feedback_code = "NO_PERSON"
             return False
 
         l_sh_px, l_sh_py, _, _, l_sh_vis = extract_landmark_coords(landmarks[11], img_shape)
@@ -76,26 +105,38 @@ class SquatEvaluator(BaseExercise):
         r_ta = calculate_vertical_angle((r_sh_px, r_sh_py), (r_hip_px, r_hip_py))
 
         if left_vis < 0.35 and right_vis < 0.35:
-            self.feedback_message = "Vui lòng lùi lại để camera thấy rõ khớp chân và hông."
-            self.feedback_code = "VISIBILITY_WARN"
+            if (
+                self.state in ("DOWN", "BOTTOM", "UP")
+                and self.last_valid_pose_time > 0.0
+                and (now - self.last_valid_pose_time) >= self.lost_person_timeout_sec
+            ):
+                self._abort_active_rep(
+                    "Vui lòng lùi lại để camera thấy rõ khớp chân và hông.",
+                    "Step back for full body view",
+                )
+            else:
+                self.feedback_message = "Vui lòng lùi lại để camera thấy rõ khớp chân và hông."
+                self.hud_message = "Step back for full body view"
+                self.feedback_code = "VISIBILITY_WARN"
             self.current_primary_angle = 0.0
             return True
 
-        # Hợp nhất song phương liên tục (Continuous Bilateral Fusion - chống nhảy bậc khi đổi chân trụ)
-        if left_vis > 0.50 and right_vis > 0.50:
-            knee_angle = min(l_ka, r_ka)
-            if knee_angle < 12.0 and max(l_ka, r_ka) >= 16.0:
-                knee_angle = max(l_ka, r_ka)
-            torso_angle = (l_ta + r_ta) / 2.0
-            self.symmetry_score = max(0.0, min(100.0, 100.0 - abs(l_ka - r_ka) * 1.8))
+        self.last_valid_pose_time = now
+
+        # Hợp nhất song phương tin cậy theo visibility (chống nhiễu chi xa ở góc 45 độ)
+        knee_angle, self.symmetry_score = fuse_bilateral_angle(
+            l_ka, r_ka, left_vis, right_vis,
+            vis_thresh=0.50, min_valid_angle=12.0, single_side_symmetry=96.0
+        )
+        if left_vis >= 0.50 and right_vis >= 0.50:
+            if abs(left_vis - right_vis) > 0.15:
+                torso_angle = l_ta if left_vis >= right_vis else r_ta
+            else:
+                torso_angle = (l_ta + r_ta) / 2.0
         elif left_vis >= right_vis:
-            knee_angle = l_ka
             torso_angle = l_ta
-            self.symmetry_score = 96.0
         else:
-            knee_angle = r_ka
             torso_angle = r_ta
-            self.symmetry_score = 96.0
 
         self.current_knee_angle = knee_angle
         self.current_primary_angle = knee_angle
@@ -129,15 +170,23 @@ class SquatEvaluator(BaseExercise):
         )
         has_knee_valgus = is_frontal_stance and knee_angle < 120.0 and (knee_span < ankle_span * 0.72)
 
-        now = current_time if current_time > 0 else time.time()
-
         # Chặn ngồi ghế / khuất thân dưới trước khi khóa tư thế đứng thẳng
         if self.state in ["IDLE", "READY"] and not self.has_standing_baseline:
             if (thigh_to_torso_ratio < 0.42 and knee_angle < 138.0) or not ankle_below_knee:
                 self.feedback_message = "Vui lòng đứng thẳng người trước camera để bắt đầu Squat."
+                self.hud_message = "Stand tall before camera to begin"
                 self.feedback_code = "READY"
                 self.is_form_correct = True
                 return True
+
+        # Bộ đếm timeout FSM: tránh treo trạng thái khi bỏ ngang giữa rep
+        if (
+            self.state in ("DOWN", "BOTTOM", "UP")
+            and self.rep_start_time > 0.0
+            and (now - self.rep_start_time) >= self.fsm_timeout_sec
+        ):
+            self._abort_active_rep("Stand tall to start.", "Rep timed out - Reset to READY")
+            return True
 
         # ================= 5-STATE HYSTERESIS FSM =================
         if self.state in ["IDLE", "READY"]:
@@ -145,11 +194,13 @@ class SquatEvaluator(BaseExercise):
                 self.has_standing_baseline = True
                 self.state = "READY"
                 self.feedback_message = "Ready. Stand tall."
+                self.hud_message = "Ready. Stand tall."
                 self.feedback_code = "READY"
                 self.is_form_correct = True
             elif knee_angle < 138.0:
                 if not self.has_standing_baseline:
                     self.feedback_message = "Vui lòng đứng thẳng người trước camera để bắt đầu."
+                    self.hud_message = "Stand tall before camera to begin"
                     self.feedback_code = "READY"
                     self.is_form_correct = True
                 elif (now - self.last_rep_time) >= 0.35:
@@ -163,6 +214,7 @@ class SquatEvaluator(BaseExercise):
                     self.current_errors.clear()
                     self.is_form_correct = (torso_angle <= 45.0 and not has_knee_valgus)
                     self.feedback_message = "Squatting down..."
+                    self.hud_message = "Squatting down..."
                     self.feedback_code = "DESCENDING"
 
         elif self.state == "DOWN":
@@ -179,25 +231,30 @@ class SquatEvaluator(BaseExercise):
                     self.current_errors.append(err)
                 self.is_form_correct = False
                 self.feedback_message = err
+                self.hud_message = err
                 self.feedback_code = "FORM_WARN"
-            elif has_knee_valgus:
+            if has_knee_valgus:
                 self.valgus_frames += 1
                 err = "Push knees outward!"
                 if err not in self.current_errors:
                     self.current_errors.append(err)
                 self.is_form_correct = False
-                self.feedback_message = err
-                self.feedback_code = "FORM_WARN"
+                if torso_angle <= 45.0:
+                    self.feedback_message = err
+                    self.hud_message = err
+                    self.feedback_code = "FORM_WARN"
 
             if 15.0 <= self.min_knee_angle <= 98.5:
                 self.state = "BOTTOM"
                 if torso_angle <= 45.0 and not has_knee_valgus:
                     self.feedback_message = "Good depth! Drive upward."
+                    self.hud_message = "Good depth! Drive upward."
                     self.feedback_code = "GOOD_DEPTH"
                     self.is_form_correct = True
             elif knee_angle > self.min_knee_angle + 12.0 and knee_angle > 105.0:
                 self.state = "UP"
                 self.feedback_message = "Pushing back up..."
+                self.hud_message = "Pushing back up..."
                 self.feedback_code = "ASCENDING"
 
         elif self.state == "BOTTOM":
@@ -214,6 +271,7 @@ class SquatEvaluator(BaseExercise):
             if knee_angle > max(102.0, self.min_knee_angle + 10.0):
                 self.state = "UP"
                 self.feedback_message = "Pushing back up..."
+                self.hud_message = "Pushing back up..."
                 self.feedback_code = "ASCENDING"
 
         elif self.state == "UP":
@@ -242,6 +300,7 @@ class SquatEvaluator(BaseExercise):
                         self.invalid_reps += 1
                         self.all_errors_history.append("Leg occlusion")
                         self.feedback_message = f"Rep {rep_num} FAILED: Khop chan bi khuat (<12 deg)."
+                        self.hud_message = f"Rep {rep_num} FAIL: Leg occlusion (<12 deg)"
                         self.feedback_code = "FORM_WARN"
                         self.is_form_correct = False
                         detail = {
@@ -258,6 +317,7 @@ class SquatEvaluator(BaseExercise):
                         self.invalid_reps += 1
                         self.all_errors_history.append("Insufficient depth")
                         self.feedback_message = f"Rep {rep_num} FAILED: Chua du do sau ({self.min_knee_angle:.1f} deg). Can ha dui song song."
+                        self.hud_message = f"Rep {rep_num} FAIL: Shallow depth ({self.min_knee_angle:.1f} deg)"
                         self.feedback_code = "FORM_WARN"
                         self.is_form_correct = False
                         detail = {
@@ -274,6 +334,7 @@ class SquatEvaluator(BaseExercise):
                         self.invalid_reps += 1
                         self.all_errors_history.append("Excessive torso lean")
                         self.feedback_message = f"Rep {rep_num} FAILED: Lung gap qua muc ({self.max_torso_angle:.1f} deg). Giu nguc thang."
+                        self.hud_message = f"Rep {rep_num} FAIL: Torso lean ({self.max_torso_angle:.1f} deg)"
                         self.feedback_code = "FORM_WARN"
                         self.is_form_correct = False
                         detail = {
@@ -290,6 +351,7 @@ class SquatEvaluator(BaseExercise):
                         self.invalid_reps += 1
                         self.all_errors_history.append("Knee valgus")
                         self.feedback_message = f"Rep {rep_num} FAILED: Dau goi chum vao trong (Knee Valgus)."
+                        self.hud_message = f"Rep {rep_num} FAIL: Knee valgus"
                         self.feedback_code = "FORM_WARN"
                         self.is_form_correct = False
                         detail = {
@@ -307,6 +369,7 @@ class SquatEvaluator(BaseExercise):
                         self.calories_burned += 0.35
                         self.rep_quality_scores.append(rep_quality)
                         self.feedback_message = f"Rep {self.reps_count} CHUAN! (Do sau: {self.min_knee_angle:.1f} deg)"
+                        self.hud_message = f"Rep {self.reps_count} VALID! (Depth: {self.min_knee_angle:.1f} deg)"
                         self.feedback_code = "REP_VALID"
                         self.is_form_correct = True
                         detail = {

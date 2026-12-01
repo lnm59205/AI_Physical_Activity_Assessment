@@ -1,11 +1,14 @@
 import os
 import sqlite3
 import hashlib
+import hmac
 import time
-import random
+import secrets
 
 DB_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "database")
 DB_PATH = os.path.join(DB_DIR, "streak_fit.db")
+_LEGACY_STATIC_SALT = "streak_fit_biomechanics_salt_2026"
+
 
 def get_db():
     os.makedirs(DB_DIR, exist_ok=True)
@@ -13,9 +16,25 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
+
 def hash_password(password: str) -> str:
-    salt = "streak_fit_biomechanics_salt_2026"
-    return hashlib.sha256((password + salt).encode('utf-8')).hexdigest()
+    salt = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("ascii"), 100_000)
+    return f"pbkdf2_sha256${salt}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    if not stored_hash:
+        return False
+    if stored_hash.startswith("pbkdf2_sha256$"):
+        try:
+            _, salt, hex_dk = stored_hash.split("$", 2)
+            dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("ascii"), 100_000)
+            return hmac.compare_digest(dk.hex(), hex_dk)
+        except Exception:
+            return False
+    legacy = hashlib.sha256((password + _LEGACY_STATIC_SALT).encode("utf-8")).hexdigest()
+    return hmac.compare_digest(legacy, stored_hash)
 
 # ================= RANK TIERS SYSTEM =================
 RANK_TIERS = [
@@ -317,13 +336,13 @@ def init_db():
         ))
         conn.commit()
     else:
-        cursor.execute("""
-            UPDATE users SET name = 'Administrator', callsign = 'AD',
-            password_hash = ?, role = 'admin', is_verified = 1 WHERE id = ?
-        """, (hash_password("streakfit123"), admin_user["id"]))
+        cursor.execute(
+            "UPDATE users SET role = 'admin', is_verified = 1 WHERE id = ?",
+            (admin_user["id"],),
+        )
         conn.commit()
 
-    # Seed Demo Athlete account (demo / streakfit123) with rich active real-time stats
+    # Seed Demo Athlete account (demo@streak.fit / streakfit123) only on first run (or when RESET_DEMO_ON_START=1)
     cursor.execute("SELECT id FROM users WHERE email IN ('demo', 'demo@streak.fit')")
     demo_user = cursor.fetchone()
     if not demo_user:
@@ -346,16 +365,17 @@ def init_db():
         demo_id = cursor.lastrowid
     else:
         demo_id = demo_user["id"]
-        cursor.execute("""
-            UPDATE users SET name = 'Vận Động Viên Demo (Pro)', callsign = 'DM',
-            password_hash = ?, elo = 2450, tier = 'Diamond Tier', next_tier = 'Grandmaster Titan',
-            elo_needed = 50, streak_days = 18, personal_best_streak = 25, streak_freezes = 2,
-            daily_objective = 40, daily_completed = 28, role = 'athlete', is_verified = 1,
-            age = 25, height_cm = 175.0, weight_kg = 68.0, gender = 'male', fitness_goal = 'strength',
-            ai_assessment = 'Chỉ số BMI chuẩn 22.2. Khớp gối và cột sống linh hoạt tốt. Khuyến nghị duy trì cường độ bùng nổ 4-5 buổi/tuần.'
-            WHERE id = ?
-        """, (hash_password("streakfit123"), demo_id))
-        conn.commit()
+        if os.environ.get("RESET_DEMO_ON_START") == "1":
+            cursor.execute("""
+                UPDATE users SET name = 'Vận Động Viên Demo (Pro)', callsign = 'DM',
+                password_hash = ?, elo = 2450, tier = 'Diamond Tier', next_tier = 'Grandmaster Titan',
+                elo_needed = 50, streak_days = 18, personal_best_streak = 25, streak_freezes = 2,
+                daily_objective = 40, daily_completed = 28, role = 'athlete', is_verified = 1,
+                age = 25, height_cm = 175.0, weight_kg = 68.0, gender = 'male', fitness_goal = 'strength',
+                ai_assessment = 'Chỉ số BMI chuẩn 22.2. Khớp gối và cột sống linh hoạt tốt. Khuyến nghị duy trì cường độ bùng nổ 4-5 buổi/tuần.'
+                WHERE id = ?
+            """, (hash_password("streakfit123"), demo_id))
+            conn.commit()
 
     # Pre-populate sample workouts for Demo account if fewer than 5 records exist
     cursor.execute("SELECT COUNT(*) FROM workouts WHERE user_id = ?", (demo_id,))
@@ -474,7 +494,7 @@ def create_unverified_user(name: str, email: str, password: str, focus: str = "s
 
 def generate_otp(email: str, action: str = "register") -> str:
     """Generate 6-digit OTP code valid for 10 minutes."""
-    code = f"{random.randint(100000, 999999)}"
+    code = f"{secrets.randbelow(900000) + 100000}"
     now = time.time()
     expires = now + 600  # 10 minutes
 
@@ -527,16 +547,19 @@ def verify_login(email: str, password: str):
         return None, "Athlete credentials not found."
     if user["is_verified"] != 1:
         return None, "Email address has not been verified yet. Please enter your verification code."
-    
-    clean_email = email.strip().lower()
-    # Fast login for admin & demo
-    if clean_email in ("admin", "admin@streak.fit") and password in ("streakfit123",):
-        return user, None
-    if clean_email in ("demo", "demo@streak.fit") and password in ("streakfit123",):
-        return user, None
 
-    if user["password_hash"] != hash_password(password):
+    if not verify_password(password, user["password_hash"]):
         return None, "Invalid Biometric Passkey / Password."
+
+    # Transparently upgrade legacy SHA-256 password hash to PBKDF2-SHA256
+    if not user["password_hash"].startswith("pbkdf2_sha256$"):
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(password), user["id"]))
+        conn.commit()
+        conn.close()
+        user = get_user_by_id(user["id"])
+
     return user, None
 
 def update_user_profile(user_id: int, updates: dict):
@@ -546,7 +569,7 @@ def update_user_profile(user_id: int, updates: dict):
         "name", "callsign", "alert_enabled", "alert_time", "daily_objective",
         "daily_completed", "elo", "tier", "next_tier", "elo_needed", "streak_days",
         "streak_freezes", "primary_focus", "voice_enabled", "voice_lang",
-        "role", "age", "height_cm", "weight_kg", "gender", "days_per_week",
+        "age", "height_cm", "weight_kg", "gender", "days_per_week",
         "fitness_goal", "ai_assessment", "custom_circuit_json", "avatar"
     ]
     set_clauses = []
@@ -566,7 +589,7 @@ def change_user_password(user_id: int, old_pass: str, new_pass: str):
     user = get_user_by_id(user_id)
     if not user:
         return False, "User not found"
-    if user["password_hash"] != hash_password(old_pass):
+    if not verify_password(old_pass, user["password_hash"]):
         return False, "Current password does not match"
     conn = get_db()
     cursor = conn.cursor()

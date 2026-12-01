@@ -152,6 +152,145 @@ def test_standalone_biomechanics_engine():
     print("   [OK] BiomechanicsEngine v2.0 xuất chuẩn TelemetryFrame hoàn toàn độc lập UI!")
 
 
+def test_squat_diagonal_bilateral_fusion():
+    print("6. Kiểm tra Bilateral Fusion góc nghiêng 45° cho Squat...")
+    evaluator = SquatEvaluator()
+    img_shape = (720, 1280, 3)
+    # Chân trái rõ (vis=0.92, góc ~130°), chân phải bị che một phần & nhiễu (vis=0.55, góc ~60°)
+    lm = {
+        11: {'x': 600, 'y': 150, 'vis': 0.95},
+        12: {'x': 650, 'y': 150, 'vis': 0.95},
+        23: {'x': 600, 'y': 340, 'vis': 0.92},
+        25: {'x': 650, 'y': 470, 'vis': 0.92},
+        27: {'x': 600, 'y': 620, 'vis': 0.92},
+        24: {'x': 650, 'y': 340, 'vis': 0.55},
+        26: {'x': 770, 'y': 410, 'vis': 0.55},
+        28: {'x': 650, 'y': 470, 'vis': 0.55},
+    }
+    evaluator.evaluate(lm, img_shape, current_time=1.0)
+    assert evaluator.current_knee_angle > 120.0, f"Bị chân nhiễu kéo tụt góc: {evaluator.current_knee_angle}"
+    print(f"   [OK] Squat Bilateral Fusion ưu tiên chân rõ nét: {evaluator.current_knee_angle:.1f}°!")
+
+
+def test_squat_simultaneous_torso_and_valgus():
+    print("7. Kiểm tra thống kê đồng thời lỗi gập lưng + chụm gối trong Squat...")
+    evaluator = SquatEvaluator()
+    img_shape = (720, 1280, 3)
+    # Standing baseline (frontal stance: sh_span > 0.5*torso_len, ankle_span > 0.35*torso_len)
+    stand = {
+        11: {'x': 550, 'y': 160, 'vis': 0.95}, 12: {'x': 730, 'y': 160, 'vis': 0.95},
+        23: {'x': 570, 'y': 340, 'vis': 0.95}, 24: {'x': 710, 'y': 340, 'vis': 0.95},
+        25: {'x': 570, 'y': 500, 'vis': 0.95}, 26: {'x': 710, 'y': 500, 'vis': 0.95},
+        27: {'x': 570, 'y': 650, 'vis': 0.95}, 28: {'x': 710, 'y': 650, 'vis': 0.95},
+    }
+    evaluator.evaluate(stand, img_shape, current_time=1.0)
+    assert evaluator.has_standing_baseline
+    # Descending with BOTH excessive torso lean (>45°) AND knee valgus (knee_span < 0.72 * ankle_span, knee_angle < 120°)
+    bad_down = {
+        11: {'x': 740, 'y': 280, 'vis': 0.95}, 12: {'x': 920, 'y': 280, 'vis': 0.95},
+        23: {'x': 560, 'y': 450, 'vis': 0.95}, 24: {'x': 720, 'y': 450, 'vis': 0.95},
+        25: {'x': 630, 'y': 520, 'vis': 0.95}, 26: {'x': 650, 'y': 520, 'vis': 0.95},
+        27: {'x': 560, 'y': 640, 'vis': 0.95}, 28: {'x': 720, 'y': 640, 'vis': 0.95},
+    }
+    evaluator.evaluate(bad_down, img_shape, current_time=1.5)
+    evaluator.evaluate(bad_down, img_shape, current_time=1.6)
+    assert evaluator.posture_error_frames >= 2 and evaluator.valgus_frames >= 2, (
+        f"posture={evaluator.posture_error_frames}, valgus={evaluator.valgus_frames}"
+    )
+    print("   [OK] Đếm đủ cả lỗi lưng và lỗi chụm gối khi xảy ra đồng thời!")
+
+
+def test_pushup_down_sagging_not_overridden():
+    print("8. Kiểm tra Push-up không ghi đè is_form_correct khi võng lưng ở độ sâu chuẩn...")
+    evaluator = PushupEvaluator()
+    img_shape = (720, 1280, 3)
+    stand = {
+        0: {'x': 300, 'y': 400, 'vis': 0.95},
+        11: {'x': 400, 'y': 420, 'vis': 0.95}, 12: {'x': 400, 'y': 420, 'vis': 0.95},
+        13: {'x': 405, 'y': 520, 'vis': 0.95}, 14: {'x': 405, 'y': 520, 'vis': 0.95},
+        15: {'x': 400, 'y': 620, 'vis': 0.95}, 16: {'x': 400, 'y': 620, 'vis': 0.95},
+        23: {'x': 720, 'y': 455, 'vis': 0.95}, 24: {'x': 720, 'y': 455, 'vis': 0.95},
+        27: {'x': 1040, 'y': 610, 'vis': 0.95}, 28: {'x': 1040, 'y': 610, 'vis': 0.95},
+    }
+    evaluator.evaluate(stand, img_shape, current_time=1.0)
+    desc = {
+        0: {'x': 300, 'y': 460, 'vis': 0.95},
+        11: {'x': 400, 'y': 480, 'vis': 0.95}, 12: {'x': 400, 'y': 480, 'vis': 0.95},
+        13: {'x': 455, 'y': 545, 'vis': 0.95}, 14: {'x': 455, 'y': 545, 'vis': 0.95},
+        15: {'x': 400, 'y': 620, 'vis': 0.95}, 16: {'x': 400, 'y': 620, 'vis': 0.95},
+        23: {'x': 720, 'y': 515, 'vis': 0.95}, 24: {'x': 720, 'y': 515, 'vis': 0.95},
+        27: {'x': 1040, 'y': 610, 'vis': 0.95}, 28: {'x': 1040, 'y': 610, 'vis': 0.95},
+    }
+    evaluator.evaluate(desc, img_shape, current_time=1.3)
+    # Elbow ~75 deg (good depth) BUT hip drops low (sagging body_angle < 145 deg)
+    sag = {
+        0: {'x': 300, 'y': 520, 'vis': 0.95},
+        11: {'x': 400, 'y': 545, 'vis': 0.95}, 12: {'x': 400, 'y': 545, 'vis': 0.95},
+        13: {'x': 495, 'y': 550, 'vis': 0.95}, 14: {'x': 495, 'y': 550, 'vis': 0.95},
+        15: {'x': 400, 'y': 620, 'vis': 0.95}, 16: {'x': 400, 'y': 620, 'vis': 0.95},
+        23: {'x': 720, 'y': 670, 'vis': 0.95}, 24: {'x': 720, 'y': 670, 'vis': 0.95},
+        27: {'x': 1040, 'y': 540, 'vis': 0.95}, 28: {'x': 1040, 'y': 540, 'vis': 0.95},
+    }
+    evaluator.evaluate(sag, img_shape, current_time=1.6)
+    assert evaluator.is_form_correct is False, "Võng lưng không được phép bị ghi đè is_form_correct=True!"
+    print("   [OK] Push-up giữ nguyên cảnh báo võng lưng ngay cả khi đạt độ sâu!")
+
+
+def test_fsm_timeout_and_lost_person_reset():
+    print("9. Kiểm tra FSM Timeout (5s) và Lost-Person Timeout (1s) qua Engine...")
+    engine = BiomechanicsEngine(exercise_type="squat", enable_pose_detector=False)
+    img_shape = (720, 1280, 3)
+    stand = {
+        11: {'x': 600, 'y': 140, 'vis': 0.95}, 12: {'x': 680, 'y': 140, 'vis': 0.95},
+        23: {'x': 600, 'y': 320, 'vis': 0.95}, 24: {'x': 680, 'y': 320, 'vis': 0.95},
+        25: {'x': 600, 'y': 470, 'vis': 0.95}, 26: {'x': 680, 'y': 470, 'vis': 0.95},
+        27: {'x': 600, 'y': 620, 'vis': 0.95}, 28: {'x': 680, 'y': 620, 'vis': 0.95},
+    }
+    down = {
+        11: {'x': 640, 'y': 220, 'vis': 0.95}, 12: {'x': 720, 'y': 220, 'vis': 0.95},
+        23: {'x': 580, 'y': 400, 'vis': 0.95}, 24: {'x': 660, 'y': 400, 'vis': 0.95},
+        25: {'x': 660, 'y': 480, 'vis': 0.95}, 26: {'x': 740, 'y': 480, 'vis': 0.95},
+        27: {'x': 600, 'y': 620, 'vis': 0.95}, 28: {'x': 680, 'y': 620, 'vis': 0.95},
+    }
+    engine.evaluate_landmarks(stand, img_shape, timestamp=1.0)
+    engine.evaluate_landmarks(down, img_shape, timestamp=1.5)
+    assert engine.active_evaluator.state == "DOWN"
+    # Mất người 1.2s -> reset về READY
+    pkt = engine.evaluate_landmarks(None, img_shape, timestamp=2.7)
+    assert pkt["state"] == "READY" and pkt["reps_count"] == 0, f"Lost person did not reset: {pkt['state']}"
+
+    # Kiểm tra timeout 5s khi kẹt ở DOWN
+    engine.evaluate_landmarks(stand, img_shape, timestamp=3.0)
+    engine.evaluate_landmarks(down, img_shape, timestamp=3.5)
+    assert engine.active_evaluator.state == "DOWN"
+    pkt2 = engine.evaluate_landmarks(down, img_shape, timestamp=8.6)
+    assert pkt2["state"] == "READY" and pkt2["reps_count"] == 0, f"FSM timeout did not reset: {pkt2['state']}"
+    print("   [OK] FSM Timeout (5s) & Lost-Person Timeout (1s) hoạt động chính xác!")
+
+
+def test_pushup_diagonal_bilateral_fusion():
+    print("10. Kiểm tra Bilateral Fusion góc nghiêng 45° cho Push-up...")
+    evaluator = PushupEvaluator()
+    img_shape = (720, 1280, 3)
+    # Tay trái gần camera (vis=0.92, góc ~120°), tay phải xa bị nhiễu góc nhọn giả (vis=0.40, góc ~30°)
+    lm = {
+        0: {'x': 300, 'y': 400, 'vis': 0.95},
+        11: {'x': 400, 'y': 460, 'vis': 0.92},
+        13: {'x': 455, 'y': 545, 'vis': 0.92},
+        15: {'x': 400, 'y': 620, 'vis': 0.92},
+        12: {'x': 400, 'y': 460, 'vis': 0.40},
+        14: {'x': 410, 'y': 580, 'vis': 0.40},
+        16: {'x': 400, 'y': 480, 'vis': 0.40},
+        23: {'x': 720, 'y': 495, 'vis': 0.92},
+        24: {'x': 720, 'y': 495, 'vis': 0.40},
+        27: {'x': 1040, 'y': 610, 'vis': 0.92},
+        28: {'x': 1040, 'y': 610, 'vis': 0.40},
+    }
+    evaluator.evaluate(lm, img_shape, current_time=1.0)
+    assert evaluator.current_elbow_angle > 100.0, f"Bị tay xa nhiễu kéo tụt góc: {evaluator.current_elbow_angle}"
+    print(f"   [OK] Push-up Bilateral Fusion ưu tiên tay rõ nét: {evaluator.current_elbow_angle:.1f}°!")
+
+
 if __name__ == "__main__":
     print("=== BẮT ĐẦU KIỂM TRA TOÀN DIỆN CORE AI & BỘ KHUNG ĐỘC LẬP UI ===\n")
     test_geometry()
@@ -159,4 +298,9 @@ if __name__ == "__main__":
     test_squat_fsm_and_anticheat()
     test_pushup_fsm_and_handwave_anticheat()
     test_standalone_biomechanics_engine()
+    test_squat_diagonal_bilateral_fusion()
+    test_squat_simultaneous_torso_and_valgus()
+    test_pushup_down_sagging_not_overridden()
+    test_fsm_timeout_and_lost_person_reset()
+    test_pushup_diagonal_bilateral_fusion()
     print("\n=== TẤT CẢ MODULE CORE AI & ANTI-CHEAT ĐẠT CHUẨN 100%! ===")

@@ -81,6 +81,7 @@ class BiomechanicsEngine:
             self.active_evaluator.evaluate(landmarks, img_shape, current_time=now)
             telemetry = self.active_evaluator.to_telemetry_dict(has_person=True)
         else:
+            self.active_evaluator.evaluate(None, img_shape, current_time=now)
             telemetry = self.active_evaluator.to_telemetry_dict(has_person=False)
             telemetry["feedback"] = "Vui lòng đứng vào tầm nhìn camera."
             telemetry["feedback_code"] = "NO_PERSON"

@@ -1,5 +1,6 @@
 import sys
 import os
+import socket
 import webbrowser
 import uvicorn
 
@@ -16,7 +17,14 @@ def main():
     print("=" * 70)
     print("\n[+] Đang khởi động Server FastAPI & WebSocket...")
     print("[+] Giao diện Web (Máy tính): http://127.0.0.1:8000")
-    print("[+] Mở trên Điện thoại (Cùng Wi-Fi): http://192.168.0.115:8000")
+    lan_ip = "127.0.0.1"
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            lan_ip = s.getsockname()[0]
+    except Exception:
+        pass
+    print(f"[+] Mở trên Điện thoại (Cùng Wi-Fi): http://{lan_ip}:8000")
     print("[+] Tính năng hỗ trợ:")
     print("    1. Camera trực tiếp (Webcam real-time với MediaPipe Pose + One-Euro Filter)")
     print("    2. Tải lên video phân tích (.mp4, .avi, .mov) xuất video gắn HUD và báo cáo lỗi")

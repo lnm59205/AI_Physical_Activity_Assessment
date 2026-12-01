@@ -2,54 +2,76 @@ import os
 import cv2
 import time
 import subprocess
+import unicodedata
 import imageio_ffmpeg
 from core_ai.engine import BiomechanicsEngine
 
+# OpenCV uses BGR color order
+HUD_BGR = {
+    "bg_dark": (42, 23, 15),       # #0f172a
+    "cyan": (212, 182, 6),         # #06b6d4
+    "emerald": (129, 185, 16),     # #10b981
+    "amber": (11, 158, 245),       # #f59e0b
+    "rose": (94, 63, 244),         # #f43f5e
+    "slate_muted": (184, 163, 148),# #94a3b8
+    "slate_light": (225, 213, 203),# #cbd5e1
+}
+
+
+def _to_ascii_hud(text: str) -> str:
+    if not text:
+        return ""
+    cleaned = str(text).replace("đ", "d").replace("Đ", "D")
+    normalized = unicodedata.normalize("NFKD", cleaned)
+    return normalized.encode("ascii", "ignore").decode("ascii")
+
+
 def draw_hud_overlay(img, exercise, fps=30.0, current_sec=0.0):
-    """Draw professional, English-based HUD overlay on video frame (no Unicode encoding bugs)."""
+    """Draw professional, English-based HUD overlay on video frame (BGR colors, ASCII-safe)."""
     h, w = img.shape[:2]
 
     # 1. Header Bar (Dark semi-transparent glassmorphism)
     overlay = img.copy()
-    cv2.rectangle(overlay, (0, 0), (w, 80), (15, 23, 42), -1)
+    cv2.rectangle(overlay, (0, 0), (w, 80), HUD_BGR["bg_dark"], -1)
     cv2.addWeighted(overlay, 0.82, img, 0.18, 0, img)
 
     # Exercise Title
     cv2.putText(img, f"EXERCISE: {exercise.name.upper()}", (20, 32),
-                cv2.FONT_HERSHEY_DUPLEX, 0.75, (6, 182, 212), 2, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_DUPLEX, 0.75, HUD_BGR["cyan"], 2, cv2.LINE_AA)
     
     # FSM State
-    state_color = (16, 185, 129) if exercise.state in ["READY", "BOTTOM"] else (245, 158, 11)
+    state_color = HUD_BGR["emerald"] if exercise.state in ["READY", "BOTTOM"] else HUD_BGR["amber"]
     cv2.putText(img, f"STATE: {exercise.state}", (20, 64),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.6, state_color, 1, cv2.LINE_AA)
 
     # Valid Reps
     cv2.putText(img, "VALID REPS", (w - 380, 26),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.45, (148, 163, 184), 1, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_SIMPLEX, 0.45, HUD_BGR["slate_muted"], 1, cv2.LINE_AA)
     cv2.putText(img, f"{exercise.reps_count}", (w - 380, 64),
-                cv2.FONT_HERSHEY_DUPLEX, 1.1, (16, 185, 129), 2, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_DUPLEX, 1.1, HUD_BGR["emerald"], 2, cv2.LINE_AA)
 
     # Failed Reps
     cv2.putText(img, "FAILED", (w - 240, 26),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.45, (148, 163, 184), 1, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_SIMPLEX, 0.45, HUD_BGR["slate_muted"], 1, cv2.LINE_AA)
     cv2.putText(img, f"{exercise.invalid_reps}", (w - 240, 64),
-                cv2.FONT_HERSHEY_DUPLEX, 1.1, (244, 63, 94), 2, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_DUPLEX, 1.1, HUD_BGR["rose"], 2, cv2.LINE_AA)
 
     # Form Score %
     cv2.putText(img, "FORM SCORE", (w - 120, 26),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.45, (148, 163, 184), 1, cv2.LINE_AA)
-    score_color = (16, 185, 129) if exercise.form_score >= 80 else (245, 158, 11)
+                cv2.FONT_HERSHEY_SIMPLEX, 0.45, HUD_BGR["slate_muted"], 1, cv2.LINE_AA)
+    score_color = HUD_BGR["emerald"] if exercise.form_score >= 80 else HUD_BGR["amber"]
     cv2.putText(img, f"{int(exercise.form_score)}%", (w - 120, 64),
                 cv2.FONT_HERSHEY_DUPLEX, 1.0, score_color, 2, cv2.LINE_AA)
 
     # 2. Bottom Banner: AI Feedback & Time
     overlay_bot = img.copy()
-    cv2.rectangle(overlay_bot, (0, h - 52), (w, h), (15, 23, 42), -1)
+    cv2.rectangle(overlay_bot, (0, h - 52), (w, h), HUD_BGR["bg_dark"], -1)
     cv2.addWeighted(overlay_bot, 0.85, img, 0.15, 0, img)
 
     status_prefix = "[PERFECT]" if exercise.is_form_correct else "[ALERT]"
-    msg_color = (16, 185, 129) if exercise.is_form_correct else (244, 63, 94)
-    feedback_str = f"{status_prefix} {exercise.feedback_message}"
+    msg_color = HUD_BGR["emerald"] if exercise.is_form_correct else HUD_BGR["rose"]
+    raw_msg = getattr(exercise, "hud_message", "") or exercise.feedback_message
+    feedback_str = f"{status_prefix} {_to_ascii_hud(raw_msg)}"
     
     # Truncate feedback if too long to prevent overlapping with time
     if len(feedback_str) > 55:
@@ -63,7 +85,7 @@ def draw_hud_overlay(img, exercise, fps=30.0, current_sec=0.0):
     secs = int(current_sec % 60)
     time_str = f"TIME {mins:02d}:{secs:02d}"
     cv2.putText(img, time_str, (w - 140, h - 18),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.55, (203, 213, 225), 1, cv2.LINE_AA)
+                cv2.FONT_HERSHEY_SIMPLEX, 0.55, HUD_BGR["slate_light"], 1, cv2.LINE_AA)
 
 
 def process_video_file(input_path: str, output_path: str, exercise_type: str = "squat", progress_dict: dict = None, task_id: str = None) -> dict:

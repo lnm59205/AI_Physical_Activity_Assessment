@@ -9,6 +9,7 @@ env/
 # Environment variables & sensitive local configs
 .env
 database/email_config.json
+database/.secret_key
 
 # Local SQLite runtime databases
 *.db

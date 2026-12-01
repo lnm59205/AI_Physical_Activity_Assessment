@@ -85,8 +85,8 @@
         return this.xFilter.filter(x, 1.0);
       }
       let dt = tSec - this.tPrev;
-      // Auto-reset if occluded/stale for > 280ms to prevent "flying limb" snap lag
-      if (dt > 0.28) {
+      // Auto-reset if occluded/stale for > 350ms to prevent "flying limb" snap lag
+      if (dt > 0.35) {
         this.reset();
         this.tPrev = tSec;
         return this.xFilter.filter(x, 1.0);
@@ -123,7 +123,7 @@
       for (const key in rawDict) {
         const id = Number(key);
         const pt = rawDict[key];
-        if (!pt || (pt.vis !== undefined && pt.vis < 0.12)) {
+        if (!pt || (pt.vis !== undefined && pt.vis < 0.15)) {
           if (this.bank[id]) {
             this.bank[id].fx.reset();
             this.bank[id].fy.reset();
@@ -135,7 +135,7 @@
           this.bank[id] = {
             fx: new OneEuroFilter1D(this.minCutoff, this.beta),
             fy: new OneEuroFilter1D(this.minCutoff, this.beta),
-            fz: new OneEuroFilter1D(1.0, 0.02)
+            fz: new OneEuroFilter1D(this.minCutoff, this.beta)
           };
         }
         const nx = this.bank[id].fx.filter(pt.x, tSec);
@@ -218,6 +218,23 @@
         };
       }
       return p1 || p2 || null;
+    },
+
+    fuseBilateralAngle(lAngle, rAngle, lVis, rVis, visThresh = 0.50, minValidAngle = 12.0, singleSideSymmetry = 96.0) {
+      if (lVis >= visThresh && rVis >= visThresh) {
+        if (Math.abs(lVis - rVis) > 0.15) {
+          return { angle: lVis >= rVis ? lAngle : rAngle, symmetry: singleSideSymmetry };
+        }
+        const lValid = lAngle >= minValidAngle;
+        const rValid = rAngle >= minValidAngle;
+        if (!lValid && rValid) return { angle: rAngle, symmetry: singleSideSymmetry };
+        if (!rValid && lValid) return { angle: lAngle, symmetry: singleSideSymmetry };
+        const totalVis = lVis + rVis;
+        const fused = totalVis > 0 ? (lAngle * lVis + rAngle * rVis) / totalVis : (lAngle + rAngle) * 0.5;
+        const symmetry = Math.max(0, Math.min(100, 100 - Math.abs(lAngle - rAngle) * 1.8));
+        return { angle: fused, symmetry };
+      }
+      return { angle: lVis >= rVis ? lAngle : rAngle, symmetry: singleSideSymmetry };
     }
   };
 
@@ -259,6 +276,7 @@
       this.standingHoldFrames = 0;
       this.hasStandingBaseline = false;
       this.repStartTime = 0;
+      this.lastValidPoseTime = 0;
       this.bottomTime = 0;
       this.lastRepTime = 0;
       this.isFormCorrect = true;
@@ -288,9 +306,10 @@
       }
 
       if (lVis < 0.22 && rVis < 0.22) {
-        if (this.state !== 'READY') {
+        if (this.state !== 'READY' && this.lastValidPoseTime > 0 && (nowSec - this.lastValidPoseTime) >= 1.0) {
           this.state = 'READY';
           this.minDepthAngle = 180.0;
+          this.repStartTime = 0;
         }
         this.feedback = isCalibrating
           ? 'Đang hiệu chuẩn: Lùi lại 1.8m để thấy toàn thân...'
@@ -298,23 +317,14 @@
         this.feedbackCode = isCalibrating ? 'CALIBRATING' : 'VISIBILITY_WARN';
         return this._packet(0, torsoAngle, 100, false, null);
       }
+      this.lastValidPoseTime = nowSec;
 
       // Continuous Bilateral Joint Angle Fusion + Symmetry Score
-      let kneeAngle = 180.0;
-      let symmetryScore = 96.0;
-      if (lVis >= 0.45 && rVis >= 0.45) {
-        const lKA = KinematicsMath.angle2D(lHip, lKnee, lAnkle);
-        const rKA = KinematicsMath.angle2D(rHip, rKnee, rAnkle);
-        kneeAngle = Math.min(lKA, rKA);
-        if (kneeAngle < 12.0 && Math.max(lKA, rKA) >= 16.0) {
-          kneeAngle = Math.max(lKA, rKA);
-        }
-        symmetryScore = Math.max(0, Math.min(100, 100 - Math.abs(lKA - rKA) * 1.8));
-      } else if (lVis >= rVis) {
-        kneeAngle = KinematicsMath.angle2D(lHip, lKnee, lAnkle);
-      } else {
-        kneeAngle = KinematicsMath.angle2D(rHip, rKnee, rAnkle);
-      }
+      const lKA = KinematicsMath.angle2D(lHip, lKnee, lAnkle);
+      const rKA = KinematicsMath.angle2D(rHip, rKnee, rAnkle);
+      const fusedKnee = KinematicsMath.fuseBilateralAngle(lKA, rKA, lVis, rVis, 0.50, 12.0, 96.0);
+      const kneeAngle = fusedKnee.angle;
+      const symmetryScore = fusedKnee.symmetry;
 
       if (isCalibrating) {
         this.state = 'READY';
@@ -363,6 +373,22 @@
         }
       }
 
+      // FSM Timeout Guard (5.0s) to prevent stuck state if user aborts mid-rep
+      if (this.state !== 'READY' && this.repStartTime > 0 && (nowSec - this.repStartTime) >= 5.0) {
+        this.state = 'READY';
+        this.minDepthAngle = 180.0;
+        this.maxTorsoAngle = 0.0;
+        this.downFrames = 0;
+        this.postureErrorFrames = 0;
+        this.valgusFrames = 0;
+        this.repStartTime = 0;
+        this.currentErrors = [];
+        this.isFormCorrect = true;
+        this.feedback = 'Tư thế sẵn sàng. Hạ hông xuống vuông góc để Squat.';
+        this.feedbackCode = 'READY';
+        return this._packet(kneeAngle, torsoAngle, symmetryScore, false, null);
+      }
+
       // 5-State Hysteresis FSM
       if (this.state === 'READY') {
         if (kneeAngle >= 152.0 && thighToTorsoRatio >= 0.48 && torsoAngle <= 35.0 && ankleBelowKnee) {
@@ -406,11 +432,14 @@
           this.isFormCorrect = false;
           this.feedback = 'Lưng nghiêng quá mức! Mở ngực và siết cơ bụng.';
           this.feedbackCode = 'FORM_WARN';
-        } else if (hasKneeValgus) {
+        }
+        if (hasKneeValgus) {
           this.valgusFrames++;
           this.isFormCorrect = false;
-          this.feedback = 'Mở rộng đầu gối theo hướng mũi chân (tránh chụm gối)!';
-          this.feedbackCode = 'FORM_WARN';
+          if (torsoAngle <= 45.0) {
+            this.feedback = 'Mở rộng đầu gối theo hướng mũi chân (tránh chụm gối)!';
+            this.feedbackCode = 'FORM_WARN';
+          }
         }
 
         if (this.minDepthAngle <= 98.5 && this.minDepthAngle >= 15.0) {
@@ -633,19 +662,12 @@
         return this._packet(0, bodyAngle, 100, false, null);
       }
 
-      // Live elbow angle readout
-      let liveElbow = 180.0;
-      let symmetryScore = 100.0;
-      if (lVis >= 0.28 && rVis >= 0.28) {
-        const lA = KinematicsMath.angle2D(lSh, lEl, lWr);
-        const rA = KinematicsMath.angle2D(rSh, rEl, rWr);
-        liveElbow = Math.min(lA, rA);
-        symmetryScore = Math.max(0, Math.min(100, 100 - Math.abs(lA - rA) * 1.8));
-      } else if (lVis >= rVis) {
-        liveElbow = KinematicsMath.angle2D(lSh, lEl, lWr);
-      } else {
-        liveElbow = KinematicsMath.angle2D(rSh, rEl, rWr);
-      }
+      // Live elbow angle readout (Bilateral Fusion synced with Python)
+      const lA = KinematicsMath.angle2D(lSh, lEl, lWr);
+      const rA = KinematicsMath.angle2D(rSh, rEl, rWr);
+      const fusedElbow = KinematicsMath.fuseBilateralAngle(lA, rA, lVis, rVis, 0.35, 38.0, 95.0);
+      const liveElbow = fusedElbow.angle;
+      const symmetryScore = fusedElbow.symmetry;
 
       if (isCalibrating) {
         this._abortActiveRep();
@@ -729,11 +751,11 @@
         let wristMovedExcessively = false;
         if (this.wristAnchorLeft && lWr && lVis >= 0.30) {
           const driftL = Math.hypot(lWr.nx - this.wristAnchorLeft.nx, lWr.ny - this.wristAnchorLeft.ny);
-          if (driftL > 0.16) wristMovedExcessively = true;
+          if (driftL > 0.18) wristMovedExcessively = true;
         }
         if (this.wristAnchorRight && rWr && rVis >= 0.30) {
           const driftR = Math.hypot(rWr.nx - this.wristAnchorRight.nx, rWr.ny - this.wristAnchorRight.ny);
-          if (driftR > 0.16) wristMovedExcessively = true;
+          if (driftR > 0.18) wristMovedExcessively = true;
         }
         if (wristMovedExcessively) {
           this._abortActiveRep();
@@ -766,6 +788,16 @@
         return this._packet(elbowAngle, bodyAngle, symmetryScore, false, null);
       }
 
+      // FSM Timeout Guard (5.0s)
+      if (this.state !== 'READY' && this.repStartTime > 0 && (nowSec - this.repStartTime) >= 5.0) {
+        this._abortActiveRep();
+        this.repStartTime = 0;
+        this.isFormCorrect = true;
+        this.feedback = 'Tư thế Plank sẵn sàng. Hạ người kiểm soát.';
+        this.feedbackCode = 'READY';
+        return this._packet(elbowAngle, bodyAngle, symmetryScore, false, null);
+      }
+
       // 5. 5-State Hysteresis FSM for Push-up
       let repJustCompleted = false;
       let lastRepDetail = null;
@@ -793,7 +825,8 @@
         if (elbowAngle < this.minDepthAngle) this.minDepthAngle = elbowAngle;
         if (hasFullPlankChain && bodyAngle < this.minBodyAngle) this.minBodyAngle = bodyAngle;
 
-        if (!isFrontView && hasFullPlankChain && bodyAngle < 145.0) {
+        const hasSagging = !isFrontView && hasFullPlankChain && bodyAngle < 145.0;
+        if (hasSagging) {
           this.postureErrorFrames++;
           this.isFormCorrect = false;
           this.feedback = 'Tránh võng lưng hoặc nhô mông! Siết chặt cơ bụng.';
@@ -802,7 +835,7 @@
 
         if (this.minDepthAngle <= 98.5 && this.minDepthAngle >= 38.0) {
           this.state = 'BOTTOM';
-          if (this.isFormCorrect) {
+          if (!hasSagging && this.isFormCorrect) {
             this.feedback = 'Độ sâu chuẩn ACSM! Đẩy mạnh người lên.';
             this.feedbackCode = 'GOOD_DEPTH';
           }
@@ -1650,7 +1683,10 @@
     _initWebSocket() {
       if (!global.location || !global.WebSocket) return;
       const protocol = global.location.protocol === 'https:' ? 'wss://' : 'ws://';
-      const wsUrl = `${protocol}${global.location.host}${this.options.wsPath}`;
+      const token = (global.localStorage && global.localStorage.getItem('streakfit_token')) || '';
+      const qs = new URLSearchParams({ complexity: '1' });
+      if (token) qs.set('token', token);
+      const wsUrl = `${protocol}${global.location.host}${this.options.wsPath}?${qs.toString()}`;
 
       try {
         this.ws = new WebSocket(wsUrl);

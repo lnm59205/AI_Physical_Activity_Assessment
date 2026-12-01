@@ -196,8 +196,15 @@ Hệ thống được kiểm thử tự động đầu-cuối thông qua pipelin
 Bên cạnh dữ liệu video chuẩn, bộ kiểm thử đơn vị và tích hợp (`test_pipeline.py`) xác nhận:
 
 1. **Kịch bản ngồi ghế nhún người (Squat Anti-Cheat):** Khi người dùng ngồi trên ghế (`R_thigh/torso < 0.42`, gối gập sẵn `90°`), khóa `has_standing_baseline` giữ nguyên trạng thái `False` $\rightarrow$ **0 rep giả được cộng**.
-2. **Kịch bản ngồi bàn làm việc giơ tay gập duỗi & lắc ra ngoài màn hình (Push-up Anti-Cheat):** Cả 3 lớp bảo vệ (góc nghiêng thân $\varphi_{\text{torso}} < 36^\circ$, vị trí cổ tay cao hơn vai/hông, và bộ neo cổ tay `Wrist Floor-Anchor` phát hiện độ trôi $> 16\%$) lập tức hủy chu kỳ đang dở và khóa lại baseline $\rightarrow$ **0 rep giả được cộng**.
+2. **Kịch bản ngồi bàn làm việc giơ tay gập duỗi & lắc ra ngoài màn hình (Push-up Anti-Cheat):** Cả 3 lớp bảo vệ (góc nghiêng thân $\varphi_{\text{torso}} < 36^\circ$, vị trí cổ tay cao hơn vai/hông, và bộ neo cổ tay `Wrist Floor-Anchor` phát hiện độ trôi $> 18\%$) lập tức hủy chu kỳ đang dở và khóa lại baseline $\rightarrow$ **0 rep giả được cộng**.
 3. **Kịch bản thay nóng giao diện hoàn toàn mới (`UI Hot-Swap`):** Thay thế toàn bộ cây DOM bằng một giao diện tối giản mới không dùng lại bất kỳ ID cũ nào và đổi bán kính vòng SVG sang kích thước tùy ý $\rightarrow$ `StreakFitUIAdapter` tự động ánh xạ 100% chỉ số góc, số lần lặp và chu vi vòng tròn mà không phát sinh bất kỳ ngoại lệ nào.
+
+### 4.3. Khung đánh giá định lượng, Ablation Study & Đo hiệu năng (`evaluate_benchmark.py`)
+Để phục vụ tái lập kết quả thực nghiệm trên tập video gán nhãn thủ công (`datasets_benchmark/ground_truth.json`), hệ thống cung cấp script `evaluate_benchmark.py` tự động xuất các bảng số liệu (`docs/BENCHMARK_REPORT.md` và `docs/benchmark_results.json`):
+- **Độ chính xác đếm chu kỳ:** `MAE`, `Rep Accuracy (%)`.
+- **Phân loại đúng/sai kỹ thuật:** `Confusion Matrix (TP, FP, TN, FN)`, `Precision`, `Recall`, `F1-Score` và `Anti-Cheat False Positive Rate (%)`.
+- **Ablation Study (`1€ Filter` ON vs OFF):** Đo mức suy giảm rung giật góc khớp ($\sigma_{\Delta\theta}$, deg/frame) và sai số đếm rep khi tắt bộ lọc thích nghi.
+- **Hiệu năng & Độ trễ:** FPS trung bình, Latency p50/p95 giữa `Python CPU (complexity=0/1)` và chế độ `Browser Edge WebGL GPU`.
 
 ---
 

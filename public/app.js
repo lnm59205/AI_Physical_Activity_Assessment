@@ -16,6 +16,32 @@ if (typeof window.t !== 'function') {
   };
 }
 
+// ================= AUTH TOKEN FETCH INTERCEPTOR =================
+(function initAuthFetch() {
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function(input, init = {}) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    const isApi = url.startsWith('/api/');
+    const token = localStorage.getItem('streakfit_token');
+    let nextInit = init;
+    if (isApi && token) {
+      const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+      if (!headers.has('Authorization')) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+      nextInit = { ...init, headers };
+    }
+    const resp = await origFetch(input, nextInit);
+    if (resp.status === 401 && isApi && !url.startsWith('/api/auth/')) {
+      localStorage.removeItem('streakfit_token');
+      localStorage.removeItem('streakfit_user');
+      if (typeof currentUser !== 'undefined') currentUser = null;
+      if (typeof showAuthGateway === 'function') showAuthGateway('signin');
+    }
+    return resp;
+  };
+})();
+
 // ================= GLOBAL STATE =================
 let currentUser = null;
 let currentView = 'dashboard';
@@ -35,6 +61,7 @@ let voiceLanguage = 'en-US';
 let lastSpeechTime = 0;
 let lastSpokenMsg = '';
 let prevRepsCount = 0;
+let wsSyncedRepsCount = 0;
 let prevInvalidCount = 0;
 
 let userState = null;
@@ -512,6 +539,7 @@ async function submitLogin() {
     // Success
     currentUser = data.user;
     localStorage.setItem('streakfit_user', JSON.stringify(currentUser));
+    if (data.token) localStorage.setItem('streakfit_token', data.token);
     hideAuthGateway();
 
     const isAdmin = Boolean(currentUser.role === 'admin' || currentUser.is_admin);
@@ -615,6 +643,7 @@ async function submitVerifyOtp() {
 
     currentUser = data.user;
     localStorage.setItem('streakfit_user', JSON.stringify(currentUser));
+    if (data.token) localStorage.setItem('streakfit_token', data.token);
     hideAuthGateway();
 
     if (data.user_state) {
@@ -765,6 +794,7 @@ function logoutUser() {
     toggleStudioWebcam();
   }
   localStorage.removeItem('streakfit_user');
+  localStorage.removeItem('streakfit_token');
   currentUser = null;
   applyUserRoleUI('athlete');
   showNotificationToast("Đã đăng xuất khỏi STREAK.FIT.", "info");
@@ -3049,8 +3079,12 @@ async function confirmEndWorkoutAndSave() {
       form_score: formScore,
       duration_sec: workoutSeconds || 0,
       circuit_step: activeCircuitStep ? activeCircuitStep.step_index : null,
-      event_id: activeEvent ? activeEvent.id : null
+      event_id: activeEvent ? activeEvent.id : null,
+      already_logged_reps: wsSyncedRepsCount
     };
+  }
+  if (pendingWorkoutSession && pendingWorkoutSession.already_logged_reps === undefined) {
+    pendingWorkoutSession.already_logged_reps = wsSyncedRepsCount;
   }
   try {
     const res = await fetch('/api/end-workout', {
@@ -3590,10 +3624,12 @@ function ensureStreakFitCoreInitialized() {
     if (evt.type === 'cameraStarted') {
       lastSpokenRepCount = 0;
       lastSpokenInvalidCount = 0;
+      wsSyncedRepsCount = 0;
       refreshCameraDevicesList();
     } else if (evt.type === 'exerciseChanged') {
       currentExercise = evt.exercise || currentExercise;
       prevRepsCount = 0;
+      wsSyncedRepsCount = 0;
       prevInvalidCount = 0;
       lastSpokenRepCount = 0;
       lastSpokenInvalidCount = 0;
@@ -3603,7 +3639,10 @@ function ensureStreakFitCoreInitialized() {
   const adapter = new window.StreakFitUIAdapter(engine, {
     translate: (key, fallback) => t(key) || fallback,
     onRepAudio: (snap) => triggerAudioCoach(snap),
-    onServerSync: (data) => syncDailyGoalFromServerPayload(data),
+    onServerSync: (data) => {
+      if (data && data.type === 'rep_synced') wsSyncedRepsCount++;
+      syncDailyGoalFromServerPayload(data);
+    },
     onCameraError: (err) => {
       showNotificationToast(
         'Không thể truy cập Camera: ' + (err && err.message ? err.message : 'Vui lòng cấp quyền trình duyệt.'),
@@ -3716,6 +3755,7 @@ function switchStudioExercise(type) {
 
 function resetStudioMetricsUI() {
   prevRepsCount = 0;
+  wsSyncedRepsCount = 0;
   prevInvalidCount = 0;
   lastSpokenRepCount = 0;
   lastSpokenInvalidCount = 0;

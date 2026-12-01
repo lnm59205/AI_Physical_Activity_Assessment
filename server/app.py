@@ -7,11 +7,12 @@ import base64
 import asyncio
 import numpy as np
 import cv2
-from fastapi import FastAPI, UploadFile, File, Form, WebSocket, WebSocketDisconnect, Request
+from fastapi import FastAPI, UploadFile, File, Form, WebSocket, WebSocketDisconnect, Request, Depends
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from typing import Union, Any, Optional
 
 # Project directory
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +38,10 @@ from server.database import (
 from server.email_service import (
     send_real_email, load_email_config, save_email_config, test_smtp_connection
 )
+from server.auth_token import (
+    create_access_token, verify_access_token,
+    get_current_user, require_admin, sanitize_user
+)
 
 app = FastAPI(
     title="AI Physical Activity Assessment System",
@@ -44,10 +49,16 @@ app = FastAPI(
     version="2.0.0"
 )
 
+_allowed_origins = [
+    o.strip()
+    for o in os.environ.get("ALLOWED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000").split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_allowed_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -112,13 +123,11 @@ class AlertToggleRequest(BaseModel):
     user_id: int = None
 
 @app.post("/api/toggle-alert")
-async def toggle_alert(req: AlertToggleRequest):
-    state = load_user_state(user_id=req.user_id)
-    state["user"]["alert_enabled"] = req.enabled
-    save_user_state(state)
+async def toggle_alert(req: AlertToggleRequest, current_user: dict = Depends(get_current_user)):
+    uid = current_user["id"]
+    update_user_profile(uid, {"alert_enabled": 1 if req.enabled else 0})
     return {"success": True, "alert_enabled": req.enabled}
 
-from typing import Union, Any, Optional
 
 class EndWorkoutRequest(BaseModel):
     elo_gain: int = 35
@@ -130,22 +139,26 @@ class EndWorkoutRequest(BaseModel):
     calories: float = 0.0
     circuit_step_id: Any = None
     event_id: Any = None
+    already_logged_reps: int = 0
 
 @app.post("/api/end-workout")
-async def end_workout(req: EndWorkoutRequest = None):
-    gain = req.elo_gain if req else 35
-    uid = req.user_id if req else None
+async def end_workout(req: EndWorkoutRequest = None, current_user: dict = Depends(get_current_user)):
+    uid = current_user["id"]
     exercise = req.exercise if req else "squat"
-    reps = req.reps if req else 0
-    invalids = req.invalid_reps if req else 0
-    form = req.form_score if req else 0.0
-    cals = req.calories if req else 0.0
+    reps = max(0, req.reps) if req else 0
+    invalids = max(0, req.invalid_reps) if req else 0
+    form = max(0.0, min(100.0, req.form_score)) if req else 0.0
+    cals = max(0.0, req.calories) if req else 0.0
+    raw_gain = req.elo_gain if req else 35
+    # Cap client-reported ELO gain to server-validated bounds
+    gain = min(max(0, raw_gain), max(50, reps * 5 + 35))
     step_id = req.circuit_step_id if req else None
     ev_id = req.event_id if req else None
+    already_logged = req.already_logged_reps if req else 0
     state = end_workout_session(
         elo_gain=gain, user_id=uid, exercise=exercise,
         reps=reps, invalid_reps=invalids, form_score=form, calories=cals,
-        circuit_step_id=step_id, event_id=ev_id
+        circuit_step_id=step_id, event_id=ev_id, already_logged_reps=already_logged
     )
     circuit_done = bool(state.get("circuit", {}).get("all_completed", False))
     comp_events = state.get("completed_events", [])
@@ -166,15 +179,8 @@ class SelectPlanRequest(BaseModel):
     plan_id: str
 
 @app.post("/api/plans/select")
-async def select_plan_endpoint(req: SelectPlanRequest):
-    uid = req.user_id
-    if not uid and req.email:
-        u = get_user_by_email(req.email)
-        if u:
-            uid = u["id"]
-    if not uid:
-        state = load_user_state()
-        uid = state["user"]["id"]
+async def select_plan_endpoint(req: SelectPlanRequest, current_user: dict = Depends(get_current_user)):
+    uid = current_user["id"]
     new_state = select_training_plan(uid, req.plan_id)
     return {"success": True, "user_state": new_state}
 
@@ -184,15 +190,8 @@ class SelectPlanDayRequest(BaseModel):
     day: int
 
 @app.post("/api/plans/select-day")
-async def select_plan_day_endpoint(req: SelectPlanDayRequest):
-    uid = req.user_id
-    if not uid and req.email:
-        u = get_user_by_email(req.email)
-        if u:
-            uid = u["id"]
-    if not uid:
-        state = load_user_state()
-        uid = state["user"]["id"]
+async def select_plan_day_endpoint(req: SelectPlanDayRequest, current_user: dict = Depends(get_current_user)):
+    uid = current_user["id"]
     new_state = select_plan_day(uid, req.day)
     return {"success": True, "user_state": new_state}
 
@@ -202,15 +201,8 @@ class JoinEventRequest(BaseModel):
     event_id: int
 
 @app.post("/api/user/events/join")
-async def join_event_endpoint(req: JoinEventRequest):
-    uid = req.user_id
-    if not uid and req.email:
-        u = get_user_by_email(req.email)
-        if u:
-            uid = u["id"]
-    if not uid:
-        state = load_user_state()
-        uid = state["user"]["id"]
+async def join_event_endpoint(req: JoinEventRequest, current_user: dict = Depends(get_current_user)):
+    uid = current_user["id"]
     join_user_event(uid, req.event_id)
     new_state = load_user_state(user_id=uid)
     return {"success": True, "user_state": new_state}
@@ -233,13 +225,14 @@ async def register(req: RegisterRequest):
     # Real email dispatch via SMTP
     email_res = await asyncio.to_thread(send_real_email, req.email, code, "register")
 
+    allow_dev_otp = os.environ.get("ALLOW_DEV_OTP_FALLBACK") == "1"
     return {
         "success": True, 
         "message": f"6-digit verification code dispatched to {req.email}",
         "email": req.email,
         "real_email_sent": email_res.get("sent", False),
         "smtp_reason": email_res.get("reason"),
-        "simulated_otp": code if not email_res.get("sent") else None
+        "simulated_otp": code if (allow_dev_otp and not email_res.get("sent")) else None
     }
 
 class VerifyOtpRequest(BaseModel):
@@ -253,7 +246,8 @@ async def verify_email(req: VerifyOtpRequest):
         return JSONResponse(status_code=400, content={"success": False, "error": "Invalid or expired 6-digit verification code."})
     user = get_user_by_email(req.email)
     state = load_user_state(email=req.email)
-    return {"success": True, "user": dict(user), "user_state": state}
+    token = create_access_token(user["id"], user["email"], user.get("role", "athlete"))
+    return {"success": True, "token": token, "user": sanitize_user(user), "user_state": state}
 
 class LoginRequest(BaseModel):
     email: str
@@ -265,7 +259,8 @@ async def login(req: LoginRequest):
     if err:
         return JSONResponse(status_code=400, content={"success": False, "error": err})
     state = load_user_state(email=req.email)
-    return {"success": True, "user": dict(user), "user_state": state}
+    token = create_access_token(user["id"], user["email"], user.get("role", "athlete"))
+    return {"success": True, "token": token, "user": sanitize_user(user), "user_state": state}
 
 class ForgotRequest(BaseModel):
     email: str
@@ -278,13 +273,14 @@ async def forgot_password_request(req: ForgotRequest):
     code = generate_otp(req.email, "forgot_password")
     
     email_res = await asyncio.to_thread(send_real_email, req.email, code, "forgot_password")
+    allow_dev_otp = os.environ.get("ALLOW_DEV_OTP_FALLBACK") == "1" and user.get("role") != "admin"
 
     return {
         "success": True,
         "message": f"Password reset code dispatched to {req.email}",
         "real_email_sent": email_res.get("sent", False),
         "smtp_reason": email_res.get("reason"),
-        "simulated_otp": code if not email_res.get("sent") else None
+        "simulated_otp": code if (allow_dev_otp and not email_res.get("sent")) else None
     }
 
 class ForgotVerifyRequest(BaseModel):
@@ -305,27 +301,18 @@ class ResendOtpRequest(BaseModel):
 
 @app.post("/api/auth/resend-otp")
 async def resend_otp(req: ResendOtpRequest):
+    user = get_user_by_email(req.email)
     code = generate_otp(req.email, req.action)
     email_res = await asyncio.to_thread(send_real_email, req.email, code, req.action)
+    allow_dev_otp = os.environ.get("ALLOW_DEV_OTP_FALLBACK") == "1" and (not user or user.get("role") != "admin")
     return {
         "success": True, 
         "real_email_sent": email_res.get("sent", False),
         "smtp_reason": email_res.get("reason"),
-        "simulated_otp": code if not email_res.get("sent") else None
+        "simulated_otp": code if (allow_dev_otp and not email_res.get("sent")) else None
     }
 
 # ================= ADMIN-ONLY SMTP CONFIGURATION ENDPOINTS =================
-
-def check_admin_permission(user_id: int = None, email: str = None) -> bool:
-    if user_id:
-        u = get_user_by_id(user_id)
-        if u and u.get("is_admin"):
-            return True
-    if email:
-        u = get_user_by_email(email)
-        if u and u.get("is_admin"):
-            return True
-    return False
 
 class SmtpConfigRequest(BaseModel):
     user_id: int = None
@@ -338,10 +325,7 @@ class SmtpConfigRequest(BaseModel):
     from_name: str = "STREAK.FIT Biometrics"
 
 @app.get("/api/settings/smtp-config")
-async def get_smtp_config(user_id: int = None, email: str = None):
-    # Protect against non-admin inspection
-    if not check_admin_permission(user_id, email):
-        return JSONResponse(status_code=403, content={"success": False, "error": "Access denied. Only Administrators can access or manage SMTP mail gateway."})
+async def get_smtp_config(admin_user: dict = Depends(require_admin)):
     cfg = load_email_config()
     safe_cfg = dict(cfg)
     if safe_cfg.get("smtp_password"):
@@ -350,9 +334,7 @@ async def get_smtp_config(user_id: int = None, email: str = None):
     return safe_cfg
 
 @app.post("/api/settings/smtp-config")
-async def set_smtp_config(req: SmtpConfigRequest):
-    if not check_admin_permission(req.user_id, req.email):
-        return JSONResponse(status_code=403, content={"success": False, "error": "Access denied. Only Administrators can update SMTP mail gateway."})
+async def set_smtp_config(req: SmtpConfigRequest, admin_user: dict = Depends(require_admin)):
     cfg = load_email_config()
     cfg["smtp_enabled"] = req.smtp_enabled
     cfg["smtp_host"] = req.smtp_host
@@ -370,9 +352,7 @@ class TestSmtpRequest(BaseModel):
     recipient_email: str
 
 @app.post("/api/settings/test-smtp")
-async def test_smtp(req: TestSmtpRequest):
-    if not check_admin_permission(req.user_id, req.email):
-        return JSONResponse(status_code=403, content={"success": False, "error": "Access denied. Only Administrators can test SMTP mail gateway."})
+async def test_smtp(req: TestSmtpRequest, admin_user: dict = Depends(require_admin)):
     cfg = load_email_config()
     if not cfg.get("smtp_user") or not cfg.get("smtp_password"):
         return JSONResponse(status_code=400, content={"success": False, "error": "SMTP user and Google App Password must be entered first."})
@@ -397,16 +377,12 @@ async def get_active_events_endpoint():
     return {"success": True, "events": events}
 
 @app.get("/api/admin/system-stats")
-async def get_system_stats_endpoint(user_id: int = None, email: str = None):
-    if not check_admin_permission(user_id, email):
-        return JSONResponse(status_code=403, content={"success": False, "error": "Access denied. Administrator privileges required."})
+async def get_system_stats_endpoint(admin_user: dict = Depends(require_admin)):
     stats = get_system_stats()
     return {"success": True, "stats": stats}
 
 @app.get("/api/admin/events")
-async def get_admin_events_endpoint(user_id: int = None, email: str = None):
-    if not check_admin_permission(user_id, email):
-        return JSONResponse(status_code=403, content={"success": False, "error": "Access denied. Administrator privileges required."})
+async def get_admin_events_endpoint(admin_user: dict = Depends(require_admin)):
     events = get_all_events(only_active=False)
     return {"success": True, "events": events}
 
@@ -425,9 +401,7 @@ class CreateEventRequest(BaseModel):
     end_date: str = "2026-10-31"
 
 @app.post("/api/admin/events")
-async def create_event_endpoint(req: CreateEventRequest):
-    if not check_admin_permission(req.user_id, req.email):
-        return JSONResponse(status_code=403, content={"success": False, "error": "Access denied. Administrator privileges required."})
+async def create_event_endpoint(req: CreateEventRequest, admin_user: dict = Depends(require_admin)):
     new_id = create_event(
         title=req.title,
         description=req.description,
@@ -448,11 +422,7 @@ class AdminActionRequest(BaseModel):
     email: str = None
 
 @app.post("/api/admin/events/{event_id}/toggle")
-async def toggle_event_endpoint(event_id: int, req: AdminActionRequest = None, user_id: int = None, email: str = None):
-    uid = req.user_id if (req and req.user_id) else user_id
-    uemail = req.email if (req and req.email) else email
-    if not check_admin_permission(uid, uemail):
-        return JSONResponse(status_code=403, content={"success": False, "error": "Access denied. Administrator privileges required."})
+async def toggle_event_endpoint(event_id: int, req: AdminActionRequest = None, admin_user: dict = Depends(require_admin)):
     ok, new_status = toggle_event(event_id)
     if not ok:
         return JSONResponse(status_code=404, content={"success": False, "error": "Event not found."})
@@ -460,9 +430,7 @@ async def toggle_event_endpoint(event_id: int, req: AdminActionRequest = None, u
     return {"success": True, "is_active": new_status, "events": events}
 
 @app.delete("/api/admin/events/{event_id}")
-async def delete_event_endpoint(event_id: int, user_id: int = None, email: str = None):
-    if not check_admin_permission(user_id, email):
-        return JSONResponse(status_code=403, content={"success": False, "error": "Access denied. Administrator privileges required."})
+async def delete_event_endpoint(event_id: int, admin_user: dict = Depends(require_admin)):
     delete_event(event_id)
     events = get_all_events(only_active=False)
     return {"success": True, "events": events}
@@ -526,15 +494,8 @@ class AiAssessmentRequest(BaseModel):
     lang: str = "vi"
 
 @app.post("/api/ai/generate-assessment")
-async def generate_ai_assessment_endpoint(req: AiAssessmentRequest):
-    uid = req.user_id
-    if not uid and req.email:
-        u = get_user_by_email(req.email)
-        if u:
-            uid = u["id"]
-    if not uid:
-        state = load_user_state()
-        uid = state["user"]["id"]
+async def generate_ai_assessment_endpoint(req: AiAssessmentRequest, current_user: dict = Depends(get_current_user)):
+    uid = current_user["id"]
 
     from server.ai_coach import generate_ai_fitness_plan
     plan_result = await asyncio.to_thread(
@@ -623,7 +584,8 @@ class UpdateProfileRequest(BaseModel):
     avatar: str = None
 
 @app.post("/api/settings/update-profile")
-async def update_profile(req: UpdateProfileRequest):
+async def update_profile(req: UpdateProfileRequest, current_user: dict = Depends(get_current_user)):
+    uid = current_user["id"]
     updates = {}
     if req.name is not None: updates["name"] = req.name
     if req.callsign is not None: updates["callsign"] = req.callsign
@@ -634,18 +596,18 @@ async def update_profile(req: UpdateProfileRequest):
     if req.voice_lang is not None: updates["voice_lang"] = req.voice_lang
     if req.avatar is not None: updates["avatar"] = req.avatar
 
-    user = update_user_profile(req.user_id, updates)
-    state = load_user_state(user_id=req.user_id)
-    return {"success": True, "user": dict(user), "user_state": state}
+    user = update_user_profile(uid, updates)
+    state = load_user_state(user_id=uid)
+    return {"success": True, "user": sanitize_user(user), "user_state": state}
 
 class ChangePasswordRequest(BaseModel):
-    user_id: int
+    user_id: Optional[int] = None
     current_password: str
     new_password: str
 
 @app.post("/api/settings/change-password")
-async def change_password(req: ChangePasswordRequest):
-    ok, msg = change_user_password(req.user_id, req.current_password, req.new_password)
+async def change_password(req: ChangePasswordRequest, current_user: dict = Depends(get_current_user)):
+    ok, msg = change_user_password(current_user["id"], req.current_password, req.new_password)
     if not ok:
         return JSONResponse(status_code=400, content={"success": False, "error": msg})
     return {"success": True, "message": msg}
@@ -658,15 +620,15 @@ async def get_exercises():
                 "id": "squat",
                 "name": "Squat",
                 "target_muscles": "Quadriceps, Glutes, Hamstrings, Core",
-                "criteria": "Lower hips until knee angle <= 95 degrees, keep chest upright (torso lean <= 45 degrees)",
-                "calories_per_rep": 0.32
+                "criteria": "Lower hips until knee angle <= 98.5 degrees, keep chest upright (torso lean <= 45 degrees)",
+                "calories_per_rep": 0.35
             },
             {
                 "id": "pushup",
                 "name": "Push-up",
                 "target_muscles": "Pectorals, Triceps, Anterior Deltoids, Core",
-                "criteria": "Lower chest until elbow angle <= 95 degrees, maintain rigid body line (shoulder-hip-ankle >= 145 degrees)",
-                "calories_per_rep": 0.28
+                "criteria": "Lower chest until elbow angle <= 98.5 degrees, maintain rigid body line (shoulder-hip-ankle >= 145 degrees)",
+                "calories_per_rep": 0.42
             }
         ]
     }
@@ -809,8 +771,14 @@ class BenchmarkRequest(BaseModel):
 @app.post("/api/analyze-benchmark")
 async def analyze_benchmark(req: BenchmarkRequest):
     """Analyze a standard benchmark sample directly from local repository."""
-    input_path = os.path.join(BENCHMARK_DIR, req.rel_path.replace("/", os.sep))
-    if not os.path.exists(input_path):
+    real_base = os.path.realpath(BENCHMARK_DIR)
+    input_path = os.path.realpath(os.path.join(BENCHMARK_DIR, req.rel_path.replace("/", os.sep)))
+    try:
+        if os.path.commonpath([real_base, input_path]) != real_base or input_path == real_base:
+            return JSONResponse(status_code=400, content={"success": False, "error": "Invalid benchmark path."})
+    except ValueError:
+        return JSONResponse(status_code=400, content={"success": False, "error": "Invalid benchmark path."})
+    if not os.path.isfile(input_path):
         return JSONResponse(status_code=404, content={"success": False, "error": f"File not found: {req.rel_path}"})
 
     file_id = str(uuid.uuid4())[:8]
@@ -832,22 +800,38 @@ async def analyze_benchmark(req: BenchmarkRequest):
     except Exception as e:
         return JSONResponse(status_code=500, content={"success": False, "error": str(e)})
 
+_ALLOWED_VIDEO_EXTS = {".mp4", ".mov", ".avi", ".webm", ".mkv"}
+_MAX_UPLOAD_BYTES = 150 * 1024 * 1024  # 150 MB
+
 @app.post("/api/upload-video")
 async def upload_video(file: UploadFile = File(...), exercise: str = Form("squat")):
     """Upload custom video and run pose assessment."""
+    original_ext = os.path.splitext(file.filename or "")[1].lower() or ".mp4"
+    if original_ext not in _ALLOWED_VIDEO_EXTS:
+        return JSONResponse(status_code=400, content={"success": False, "error": f"Unsupported video format: {original_ext}"})
+
     file_id = str(uuid.uuid4())[:8]
-    original_ext = os.path.splitext(file.filename)[1] or ".mp4"
     saved_filename = f"{file_id}_raw{original_ext}"
     input_path = os.path.join(UPLOAD_DIR, saved_filename)
     
     output_filename = f"{file_id}_analyzed.mp4"
     output_path = os.path.join(PROCESSED_DIR, output_filename)
 
-    contents = await file.read()
-    with open(input_path, "wb") as f:
-        f.write(contents)
-
+    total_bytes = 0
     try:
+        with open(input_path, "wb") as f:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total_bytes += len(chunk)
+                if total_bytes > _MAX_UPLOAD_BYTES:
+                    f.close()
+                    if os.path.exists(input_path):
+                        os.remove(input_path)
+                    return JSONResponse(status_code=413, content={"success": False, "error": "Video exceeds 150 MB limit."})
+                f.write(chunk)
+
         result = await asyncio.to_thread(
             process_video_file,
             input_path=input_path,
@@ -865,19 +849,29 @@ async def upload_video(file: UploadFile = File(...), exercise: str = Form("squat
             status_code=500,
             content={"success": False, "error": str(e)}
         )
+    finally:
+        if os.path.exists(input_path):
+            try:
+                os.remove(input_path)
+            except Exception:
+                pass
 
 @app.websocket("/ws/live")
-async def live_analysis_websocket(websocket: WebSocket):
+async def live_analysis_websocket(websocket: WebSocket, token: Optional[str] = None, complexity: int = 1):
     """
     WebSocket streaming webcam analysis powered by UI-Agnostic BiomechanicsEngine v2.0.
     """
     await websocket.accept()
 
-    engine = BiomechanicsEngine(exercise_type="squat", complexity=0, use_filter=True)
+    payload = verify_access_token(token) if token else None
+    ws_user_id = int(payload["uid"]) if (payload and payload.get("uid")) else None
+    safe_complexity = 1 if complexity not in (0, 1) else complexity
+
+    engine = BiomechanicsEngine(exercise_type="squat", complexity=safe_complexity, use_filter=True)
     current_exercise_type = engine.current_exercise
 
     last_logged_reps = 0
-    cached_user_state = load_user_state()
+    cached_user_state = load_user_state(user_id=ws_user_id) if ws_user_id else None
 
     try:
         while True:
@@ -922,13 +916,14 @@ async def live_analysis_websocket(websocket: WebSocket):
                     # Real-time rep synchronization from client-side 60 FPS GPU engine
                     is_valid = data.get("is_valid", True)
                     ex = data.get("exercise", current_exercise_type)
-                    cached_user_state = log_workout_rep(ex, is_valid=is_valid)
-                    await websocket.send_json({
-                        "type": "rep_synced",
-                        "daily_completed": cached_user_state["user"]["daily_completed"],
-                        "daily_objective": cached_user_state["user"]["daily_objective"],
-                        "circuit_steps": cached_user_state["circuit"]["steps"]
-                    })
+                    if ws_user_id:
+                        cached_user_state = log_workout_rep(ex, is_valid=is_valid, user_id=ws_user_id)
+                        await websocket.send_json({
+                            "type": "rep_synced",
+                            "daily_completed": cached_user_state["user"]["daily_completed"],
+                            "daily_objective": cached_user_state["user"]["daily_objective"],
+                            "circuit_steps": cached_user_state["circuit"]["steps"]
+                        })
                     continue
 
                 img_b64 = data.get("image")
@@ -947,17 +942,16 @@ async def live_analysis_websocket(websocket: WebSocket):
             telemetry.pop("raw_landmarks", None)
 
             # Gamification rep synchronization (only update on state changes, never block frame stream)
-            if telemetry["reps_count"] > last_logged_reps:
-                cached_user_state = log_workout_rep(current_exercise_type, is_valid=True)
+            if ws_user_id and telemetry["reps_count"] > last_logged_reps:
+                cached_user_state = log_workout_rep(current_exercise_type, is_valid=True, user_id=ws_user_id)
                 last_logged_reps = telemetry["reps_count"]
-            current_user_state = cached_user_state
 
             response_data = {
                 "type": "result",
                 **telemetry,
-                "daily_completed": current_user_state["user"]["daily_completed"],
-                "daily_objective": current_user_state["user"]["daily_objective"],
-                "circuit_steps": current_user_state["circuit"]["steps"],
+                "daily_completed": cached_user_state["user"]["daily_completed"] if cached_user_state else 0,
+                "daily_objective": cached_user_state["user"]["daily_objective"] if cached_user_state else 30,
+                "circuit_steps": cached_user_state["circuit"]["steps"] if cached_user_state else [],
             }
 
             await websocket.send_json(response_data)
