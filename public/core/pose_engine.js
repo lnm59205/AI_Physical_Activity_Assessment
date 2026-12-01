@@ -1379,7 +1379,7 @@
         const videoConstraints = {
           width: { ideal: 1280, max: 1920 },
           height: { ideal: 720, max: 1080 },
-          frameRate: { ideal: 30 }
+          frameRate: { ideal: 60, min: 24 }
         };
         if (this.selectedDeviceId) {
           videoConstraints.deviceId = { ideal: this.selectedDeviceId };
