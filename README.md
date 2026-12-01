@@ -3,7 +3,7 @@
 
 - **Đề án tốt nghiệp ngành:** Công nghệ thông tin
 - **Sinh viên thực hiện:** Lê Ngọc Minh — Lớp CNTT 17-02 (MSSV: 1771020471)
-- **Giảng viên hướng dẫn:** Thầy Hiếu Lê
+- **Giảng viên hướng dẫn:** Thầy Lê Trung Hiếu
 
 ---
 
