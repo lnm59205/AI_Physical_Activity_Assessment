@@ -9,7 +9,7 @@ Tài liệu này tổng hợp toàn bộ cơ sở lý thuyết từ các công t
 | Thành phần mô hình | Công trình / Tiêu chuẩn quốc tế áp dụng | Vai trò trong STREAK.FIT |
 | :--- | :--- | :--- |
 | **Trích xuất 33 khớp cơ thể** | *Bazarevsky et al. (Google Research, CVPRW 2020)* — **BlazePose** | Trích xuất tọa độ chuẩn hóa `(x, y, z, visibility)` của 33 mốc giải phẫu thời gian thực trên GPU/CPU. |
-| **Lọc tín hiệu thích nghi vận tốc** | *Casiez, Roussel & Vogel (CHI 2012)* — **1€ Filter** | Khử rung giật sub-pixel khi giữ tĩnh nhưng mở rộng băng thông tức thì khi hạ/đẩy nhanh (`min_cutoff = 1.35 Hz`, `beta = 0.04`, `d_cutoff = 1.0 Hz`). |
+| **Lọc tín hiệu thích nghi vận tốc** | *Casiez, Roussel & Vogel (CHI 2012)* — **1€ Filter** | Khử >83% rung giật khi giữ tĩnh nhưng mở rộng băng thông kịp thời khi hạ/đẩy nhanh trên thang tọa độ chuẩn hóa `[0, 1]` (`min_cutoff = 1.35 Hz`, `beta = 6.0`, `d_cutoff = 1.0 Hz`). |
 | **Đánh giá tư thế bằng Vector hình học** | *Chen & Yang (Stanford University, 2020)* — **Pose Trainer** | Chuẩn hóa vector xương theo chiều dài thân người (`L_torso`) bất biến với khoảng cách đứng xa/gần camera. |
 | **Sinh cơ học bài tập Squat** | *Escamilla (2001, Medicine & Science in Sports & Exercise)*; **NSCA** (*Essentials of Strength Training, 4th Ed.*); **IPF Technical Rules** | Xác định góc trong khớp gối khi đùi song song sàn ($\le 95^\circ$, dung sai camera đơn mục $98.5^\circ$), độ nghiêng thân trên $\le 45^\circ$, phát hiện lỗi chụm gối (*Dynamic Knee Valgus*). |
 | **Sinh cơ học bài tập Push-up** | **ACSM** (*Guidelines for Exercise Testing and Prescription, 11th Ed.*) | Xác định biên độ hạ ngực góc khuỷu $\le 95^\circ$ (dung sai $98.5^\circ$), khóa thẳng tay $\ge 142^\circ$, giữ thẳng trục cứng Vai–Hông–Cổ chân $\ge 145^\circ$. |
@@ -45,8 +45,8 @@ Tần số cắt $f_c$ tự động biến thiên theo tốc độ chuyển đ�
 
 $$f_c = f_{c,\min} + \beta \cdot |\dot{\hat{x}}|, \qquad \alpha = \frac{1}{1 + \frac{1}{2\pi f_c \Delta t}}$$
 
-- Cấu hình tầng lọc nối tiếp sau MediaPipe (`smooth_landmarks=True`): `min_cutoff = 1.35 Hz`, `beta = 0.04`, `d_cutoff = 1.0 Hz`.
-- **Occlusion Guard:** Nếu `visibility < 0.15` (Python) / `< 0.12` (JS) hoặc khoảng trống thời gian $\Delta t > 0.28\text{s} - 0.35\text{s}$, bộ lọc tự động `reset()` để khóa ngay vào vị trí thật khi khớp xuất hiện lại.
+- Cấu hình tầng lọc nối tiếp sau MediaPipe (`smooth_landmarks=True`) hiệu chuẩn cho hệ tọa độ chuẩn hóa `[0, 1]` (`core_ai/biomechanics_config.json`): `min_cutoff = 1.35 Hz`, `beta = 6.0`, `d_cutoff = 1.0 Hz`.
+- **Occlusion Guard & Slew-Rate Guard:** Nếu `visibility < 0.15` hoặc khoảng trống thời gian $\Delta t > 0.35\text{s}$, bộ lọc tự động `reset()` để khóa ngay vào vị trí thật khi khớp xuất hiện lại; đồng thời chặn xung vận tốc góc phi vật lý (`> 450°/s` ở `0 < Δt ≤ 0.12s`) nhằm triệt tiêu xung hoán đổi khớp Trái/Phải 1–2 khung hình của MediaPipe.
 
 ---
 
@@ -54,7 +54,7 @@ $$f_c = f_{c,\min} + \beta \cdot |\dot{\hat{x}}|, \qquad \alpha = \frac{1}{1 + \
 
 ### 3.1. Bài tập Squat Kỹ Thuật (`SquatEvaluator` / `SquatBiomechanicsEvaluator`)
 - **Các mốc giải phẫu sử dụng:** Vai (`11, 12`), Hông (`23, 24`), Đầu gối (`25, 26`), Cổ chân (`27, 28`).
-- **Hợp nhất song phương liên tục:** Khi cả 2 chân rõ nét, lấy `min(θ_trái, θ_phải)` kèm bảo vệ khuất đơn chân (`nếu min < 12° và max ≥ 16° thì lấy max`), đồng thời chấm độ đối xứng `Symmetry = 100 - |θ_trái - θ_phải| × 1.8`.
+- **Hợp nhất song phương mượt Softmax (`fuse_bilateral_angle`):** Trọng số liên tục $w_L = \sigma(12 \cdot (v_L - v_R)), \; w_R = 1 - w_L$ kết hợp hạ trọng số bên xung nhiễu đột ngột (triệt tiêu nhảy bậc gián đoạn ở góc quay nghiêng/chéo `45°`), đồng thời chấm độ đối xứng `Symmetry = 100 - |θ_trái - θ_phải| × 1.8`.
 
 | Tham số / Pha chuyển động | Ngưỡng toán học chính xác | Cơ sở thực tiễn & Chống gian lận |
 | :--- | :--- | :--- |

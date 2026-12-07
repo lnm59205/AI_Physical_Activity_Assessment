@@ -291,6 +291,30 @@ def test_pushup_diagonal_bilateral_fusion():
     print(f"   [OK] Push-up Bilateral Fusion ưu tiên tay rõ nét: {evaluator.current_elbow_angle:.1f}°!")
 
 
+def test_squat_prone_floor_anticheat():
+    print("11. Kiểm tra Squat Anti-Cheat khi chuyển từ đứng sang nằm sấp Plank (phát hiện từ QEVD-0019)...")
+    evaluator = SquatEvaluator()
+    img_shape = (720, 1280, 3)
+    stand = {
+        11: {'x': 600, 'y': 140, 'vis': 0.95}, 12: {'x': 680, 'y': 140, 'vis': 0.95},
+        23: {'x': 600, 'y': 330, 'vis': 0.95}, 24: {'x': 680, 'y': 330, 'vis': 0.95},
+        25: {'x': 600, 'y': 480, 'vis': 0.95}, 26: {'x': 680, 'y': 480, 'vis': 0.95},
+        27: {'x': 600, 'y': 630, 'vis': 0.95}, 28: {'x': 680, 'y': 630, 'vis': 0.95},
+    }
+    prone = {
+        11: {'x': 350, 'y': 520, 'vis': 0.95}, 12: {'x': 360, 'y': 520, 'vis': 0.95},
+        23: {'x': 650, 'y': 535, 'vis': 0.95}, 24: {'x': 660, 'y': 535, 'vis': 0.95},
+        25: {'x': 850, 'y': 560, 'vis': 0.95}, 26: {'x': 860, 'y': 560, 'vis': 0.95},
+        27: {'x': 1020, 'y': 580, 'vis': 0.95}, 28: {'x': 1030, 'y': 580, 'vis': 0.95},
+    }
+    evaluator.evaluate(stand, img_shape, current_time=1.0)
+    assert evaluator.has_standing_baseline
+    evaluator.evaluate(prone, img_shape, current_time=1.8)
+    assert not evaluator.has_standing_baseline and evaluator.state == "READY"
+    assert evaluator.reps_count == 0 and evaluator.invalid_reps == 0
+    print("   [OK] Squat hủy chu kỳ và khóa lại baseline khi người tập nằm sấp Plank!")
+
+
 if __name__ == "__main__":
     print("=== BẮT ĐẦU KIỂM TRA TOÀN DIỆN CORE AI & BỘ KHUNG ĐỘC LẬP UI ===\n")
     test_geometry()
@@ -303,4 +327,5 @@ if __name__ == "__main__":
     test_pushup_down_sagging_not_overridden()
     test_fsm_timeout_and_lost_person_reset()
     test_pushup_diagonal_bilateral_fusion()
+    test_squat_prone_floor_anticheat()
     print("\n=== TẤT CẢ MODULE CORE AI & ANTI-CHEAT ĐẠT CHUẨN 100%! ===")

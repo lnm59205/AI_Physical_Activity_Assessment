@@ -1,6 +1,13 @@
 {
   "mode": "synthetic",
   "num_samples": 11,
+  "filter_config": {
+    "min_cutoff": 1.35,
+    "beta": 6.0,
+    "d_cutoff": 1.0,
+    "max_gap_sec": 0.35,
+    "vis_reset_thresh": 0.15
+  },
   "rep_counting": {
     "total_expected_reps": 33,
     "total_predicted_reps": 33,
@@ -9,30 +16,243 @@
   },
   "form_classification": {
     "tp": 20,
-    "fp": 2,
-    "tn": 11,
+    "fp": 0,
+    "tn": 13,
     "fn": 0,
-    "precision": 90.91,
+    "precision": 100.0,
     "recall": 100.0,
-    "f1_score": 95.24
+    "f1_score": 100.0,
+    "evaluation_granularity": "rep_level_timestamp_matched",
+    "error_type_accuracy_pct": 100.0
   },
-  "anticheat_false_positive_rate_pct": 0.0,
-  "ablation_one_euro_filter": {
-    "jitter_with_filter": 6.304,
-    "jitter_without_filter": 6.872,
-    "jitter_reduction_pct": 8.26,
+  "anticheat": {
+    "num_clips": 2,
+    "clips_with_false_rep": 0,
+    "clip_false_positive_rate_pct": 0.0,
+    "false_reps_total": 0,
+    "false_reps_per_min": 0.0
+  },
+  "parity_python_vs_js": {
+    "available": true,
+    "matched_clips": 11,
+    "total_clips": 11,
+    "parity_pct": 100.0,
+    "comparisons": [
+      {
+        "clip": "squat_clean_side",
+        "python": "5/0",
+        "javascript": "5/0",
+        "python_errors": [
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE"
+        ],
+        "js_errors": [
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE"
+        ],
+        "match": true
+      },
+      {
+        "clip": "squat_clean_diag",
+        "python": "5/0",
+        "javascript": "5/0",
+        "python_errors": [
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE"
+        ],
+        "js_errors": [
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE"
+        ],
+        "match": true
+      },
+      {
+        "clip": "squat_shallow",
+        "python": "0/3",
+        "javascript": "0/3",
+        "python_errors": [
+          "SHALLOW_DEPTH",
+          "SHALLOW_DEPTH",
+          "SHALLOW_DEPTH"
+        ],
+        "js_errors": [
+          "SHALLOW_DEPTH",
+          "SHALLOW_DEPTH",
+          "SHALLOW_DEPTH"
+        ],
+        "match": true
+      },
+      {
+        "clip": "squat_lean",
+        "python": "0/3",
+        "javascript": "0/3",
+        "python_errors": [
+          "TORSO_LEAN",
+          "TORSO_LEAN",
+          "TORSO_LEAN"
+        ],
+        "js_errors": [
+          "TORSO_LEAN",
+          "TORSO_LEAN",
+          "TORSO_LEAN"
+        ],
+        "match": true
+      },
+      {
+        "clip": "squat_valgus",
+        "python": "0/3",
+        "javascript": "0/3",
+        "python_errors": [
+          "KNEE_VALGUS",
+          "KNEE_VALGUS",
+          "KNEE_VALGUS"
+        ],
+        "js_errors": [
+          "KNEE_VALGUS",
+          "KNEE_VALGUS",
+          "KNEE_VALGUS"
+        ],
+        "match": true
+      },
+      {
+        "clip": "squat_anticheat_chair",
+        "python": "0/0",
+        "javascript": "0/0",
+        "python_errors": [],
+        "js_errors": [],
+        "match": true
+      },
+      {
+        "clip": "pushup_clean_side",
+        "python": "5/0",
+        "javascript": "5/0",
+        "python_errors": [
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE"
+        ],
+        "js_errors": [
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE"
+        ],
+        "match": true
+      },
+      {
+        "clip": "pushup_clean_diag",
+        "python": "5/0",
+        "javascript": "5/0",
+        "python_errors": [
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE"
+        ],
+        "js_errors": [
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE",
+          "NONE"
+        ],
+        "match": true
+      },
+      {
+        "clip": "pushup_shallow",
+        "python": "0/2",
+        "javascript": "0/2",
+        "python_errors": [
+          "SHALLOW_DEPTH",
+          "SHALLOW_DEPTH"
+        ],
+        "js_errors": [
+          "SHALLOW_DEPTH",
+          "SHALLOW_DEPTH"
+        ],
+        "match": true
+      },
+      {
+        "clip": "pushup_sagging",
+        "python": "0/2",
+        "javascript": "0/2",
+        "python_errors": [
+          "HIP_SAG",
+          "HIP_SAG"
+        ],
+        "js_errors": [
+          "HIP_SAG",
+          "HIP_SAG"
+        ],
+        "match": true
+      },
+      {
+        "clip": "pushup_anticheat_handwave",
+        "python": "0/0",
+        "javascript": "0/0",
+        "python_errors": [],
+        "js_errors": [],
+        "match": true
+      }
+    ]
+  },
+  "ablation": {
+    "jitter_with_filter": 5.072,
+    "jitter_without_filter": 6.054,
+    "jitter_reduction_pct": 16.22,
     "mae_with_filter": 0.0,
-    "mae_without_filter": 0.0
+    "mae_without_filter": 0.0,
+    "aspect_ratio_ablation": {
+      "16:9 (1280x720)": {
+        "true_angle_deg": 90.0,
+        "naive_normalized_deg": 121.28,
+        "naive_error_deg": 31.28,
+        "isotropic_deg": 90.0,
+        "isotropic_error_deg": 0.0
+      },
+      "9:16 (720x1280)": {
+        "true_angle_deg": 90.0,
+        "naive_normalized_deg": 58.72,
+        "naive_error_deg": 31.28,
+        "isotropic_deg": 90.0,
+        "isotropic_error_deg": 0.0
+      }
+    },
+    "stationary_jitter_on": 0.254,
+    "stationary_jitter_off": 1.525,
+    "stationary_jitter_reduction_pct": 83.35,
+    "jitter_with_ema": 4.718,
+    "peak_angle_mae_one_euro_deg": 6.83,
+    "peak_angle_mae_ema_deg": 10.24
   },
   "performance": {
-    "pipeline_latency_p50_ms": 0.103,
-    "pipeline_latency_p95_ms": 0.166,
-    "mediapipe_cpu_c0_fps": 30.2,
-    "mediapipe_cpu_c0_p50_ms": 22.22,
-    "mediapipe_cpu_c0_p95_ms": 72.67,
-    "mediapipe_cpu_c1_fps": 21.3,
-    "mediapipe_cpu_c1_p50_ms": 38.61,
-    "mediapipe_cpu_c1_p95_ms": 97.72
+    "pipeline_math_fsm_p50_ms": 0.58,
+    "pipeline_math_fsm_p95_ms": 1.393,
+    "perf_source": "datasets_benchmark/squat/squat_sample_1.mp4",
+    "perf_resolution": "608x1080",
+    "perf_frames_measured": 60,
+    "mediapipe_cpu_c0_fps": 14.1,
+    "mediapipe_cpu_c0_p50_ms": 67.38,
+    "mediapipe_cpu_c0_p95_ms": 101.42,
+    "mediapipe_cpu_c1_fps": 10.8,
+    "mediapipe_cpu_c1_p50_ms": 87.55,
+    "mediapipe_cpu_c1_p95_ms": 115.08
   },
   "per_clip": [
     {
@@ -40,13 +260,27 @@
       "exercise": "squat",
       "view_angle": "90deg_side",
       "is_anticheat": false,
+      "duration_sec": 6.17,
       "exp_valid": 5,
       "exp_invalid": 0,
       "pred_valid": 5,
       "pred_invalid": 0,
-      "jitter_on": 7.264898464853544,
-      "jitter_off": 7.459258592672796,
+      "pred_form_score": 99.9,
+      "pred_error_codes": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "clean_min_angle": 63.3,
+      "on_min_angle": 70.1,
+      "ema_min_angle": 75.1,
+      "jitter_on": 6.913628632604243,
+      "jitter_ema": 6.430920550779241,
+      "jitter_off": 7.431476508755782,
       "off_total_reps": 5,
+      "ema_total_reps": 5,
       "fsm_on": 20,
       "fsm_off": 20
     },
@@ -55,13 +289,27 @@
       "exercise": "squat",
       "view_angle": "45deg_diagonal",
       "is_anticheat": false,
+      "duration_sec": 6.17,
       "exp_valid": 5,
       "exp_invalid": 0,
       "pred_valid": 5,
       "pred_invalid": 0,
-      "jitter_on": 7.339881361458342,
-      "jitter_off": 7.706116687705738,
+      "pred_form_score": 99.8,
+      "pred_error_codes": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "clean_min_angle": 63.3,
+      "on_min_angle": 69.2,
+      "ema_min_angle": 74.4,
+      "jitter_on": 6.9415024686114695,
+      "jitter_ema": 6.456585785072479,
+      "jitter_off": 7.68094732411577,
       "off_total_reps": 5,
+      "ema_total_reps": 5,
       "fsm_on": 20,
       "fsm_off": 20
     },
@@ -70,13 +318,25 @@
       "exercise": "squat",
       "view_angle": "90deg_side",
       "is_anticheat": false,
+      "duration_sec": 3.83,
       "exp_valid": 0,
       "exp_invalid": 3,
       "pred_valid": 0,
       "pred_invalid": 3,
-      "jitter_on": 4.150354032668927,
+      "pred_form_score": 0.0,
+      "pred_error_codes": [
+        "SHALLOW_DEPTH",
+        "SHALLOW_DEPTH",
+        "SHALLOW_DEPTH"
+      ],
+      "clean_min_angle": 109.2,
+      "on_min_angle": 117.7,
+      "ema_min_angle": 119.0,
+      "jitter_on": 3.7634528367630513,
+      "jitter_ema": 3.6346042149487015,
       "jitter_off": 4.559507703199665,
       "off_total_reps": 3,
+      "ema_total_reps": 3,
       "fsm_on": 9,
       "fsm_off": 9
     },
@@ -85,13 +345,25 @@
       "exercise": "squat",
       "view_angle": "90deg_side",
       "is_anticheat": false,
+      "duration_sec": 3.83,
       "exp_valid": 0,
       "exp_invalid": 3,
       "pred_valid": 0,
       "pred_invalid": 3,
-      "jitter_on": 7.104748790132087,
+      "pred_form_score": 0.0,
+      "pred_error_codes": [
+        "TORSO_LEAN",
+        "TORSO_LEAN",
+        "TORSO_LEAN"
+      ],
+      "clean_min_angle": 63.3,
+      "on_min_angle": 71.2,
+      "ema_min_angle": 76.3,
+      "jitter_on": 6.766297312172503,
+      "jitter_ema": 6.302288505966273,
       "jitter_off": 7.274986342599605,
       "off_total_reps": 3,
+      "ema_total_reps": 3,
       "fsm_on": 12,
       "fsm_off": 12
     },
@@ -100,13 +372,25 @@
       "exercise": "squat",
       "view_angle": "0deg_frontal",
       "is_anticheat": false,
+      "duration_sec": 3.83,
       "exp_valid": 0,
       "exp_invalid": 3,
       "pred_valid": 0,
       "pred_invalid": 3,
-      "jitter_on": 6.681862010868442,
-      "jitter_off": 7.199207191055666,
+      "pred_form_score": 0.0,
+      "pred_error_codes": [
+        "KNEE_VALGUS",
+        "KNEE_VALGUS",
+        "KNEE_VALGUS"
+      ],
+      "clean_min_angle": 74.2,
+      "on_min_angle": 86.1,
+      "ema_min_angle": 94.0,
+      "jitter_on": 6.163958378107543,
+      "jitter_ema": 5.493950897164023,
+      "jitter_off": 7.074849571577431,
       "off_total_reps": 3,
+      "ema_total_reps": 3,
       "fsm_on": 12,
       "fsm_off": 12
     },
@@ -115,13 +399,21 @@
       "exercise": "squat",
       "view_angle": "90deg_side",
       "is_anticheat": true,
+      "duration_sec": 2.0,
       "exp_valid": 0,
       "exp_invalid": 0,
       "pred_valid": 0,
       "pred_invalid": 0,
-      "jitter_on": 0.3379220684301152,
+      "pred_form_score": 100.0,
+      "pred_error_codes": [],
+      "clean_min_angle": 94.1,
+      "on_min_angle": 93.4,
+      "ema_min_angle": 93.1,
+      "jitter_on": 0.25384149983445903,
+      "jitter_ema": 0.4051733822607509,
       "jitter_off": 1.524707929985605,
       "off_total_reps": 0,
+      "ema_total_reps": 0,
       "fsm_on": 0,
       "fsm_off": 0
     },
@@ -130,13 +422,27 @@
       "exercise": "pushup",
       "view_angle": "90deg_side",
       "is_anticheat": false,
+      "duration_sec": 8.5,
       "exp_valid": 5,
       "exp_invalid": 0,
       "pred_valid": 5,
       "pred_invalid": 0,
-      "jitter_on": 7.9735635828549,
-      "jitter_off": 8.180190336501887,
+      "pred_form_score": 99.8,
+      "pred_error_codes": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "clean_min_angle": 44.2,
+      "on_min_angle": 49.2,
+      "ema_min_angle": 51.3,
+      "jitter_on": 5.454008611326156,
+      "jitter_ema": 5.285771012231837,
+      "jitter_off": 6.19291890464336,
       "off_total_reps": 5,
+      "ema_total_reps": 5,
       "fsm_on": 20,
       "fsm_off": 20
     },
@@ -145,13 +451,27 @@
       "exercise": "pushup",
       "view_angle": "45deg_diagonal",
       "is_anticheat": false,
+      "duration_sec": 8.5,
       "exp_valid": 5,
       "exp_invalid": 0,
       "pred_valid": 5,
       "pred_invalid": 0,
-      "jitter_on": 8.078890832248886,
-      "jitter_off": 8.498789736478784,
+      "pred_form_score": 99.6,
+      "pred_error_codes": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "clean_min_angle": 44.2,
+      "on_min_angle": 48.5,
+      "ema_min_angle": 50.7,
+      "jitter_on": 5.499898826139822,
+      "jitter_ema": 5.329882072831051,
+      "jitter_off": 6.554324808349628,
       "off_total_reps": 5,
+      "ema_total_reps": 5,
       "fsm_on": 20,
       "fsm_off": 20
     },
@@ -160,28 +480,50 @@
       "exercise": "pushup",
       "view_angle": "90deg_side",
       "is_anticheat": false,
+      "duration_sec": 3.6,
       "exp_valid": 0,
       "exp_invalid": 2,
-      "pred_valid": 2,
-      "pred_invalid": 0,
-      "jitter_on": 5.882697002105987,
-      "jitter_off": 6.354945009167281,
+      "pred_valid": 0,
+      "pred_invalid": 2,
+      "pred_form_score": 0.0,
+      "pred_error_codes": [
+        "SHALLOW_DEPTH",
+        "SHALLOW_DEPTH"
+      ],
+      "clean_min_angle": 100.6,
+      "on_min_angle": 106.3,
+      "ema_min_angle": 106.3,
+      "jitter_on": 2.9161086065488413,
+      "jitter_ema": 2.918033298898233,
+      "jitter_off": 4.199363173295214,
       "off_total_reps": 2,
-      "fsm_on": 8,
-      "fsm_off": 8
+      "ema_total_reps": 2,
+      "fsm_on": 6,
+      "fsm_off": 6
     },
     {
       "clip": "pushup_sagging",
       "exercise": "pushup",
       "view_angle": "90deg_side",
       "is_anticheat": false,
+      "duration_sec": 3.6,
       "exp_valid": 0,
       "exp_invalid": 2,
       "pred_valid": 0,
       "pred_invalid": 2,
-      "jitter_on": 7.683297599943229,
-      "jitter_off": 7.9505280132701435,
+      "pred_form_score": 0.0,
+      "pred_error_codes": [
+        "HIP_SAG",
+        "HIP_SAG"
+      ],
+      "clean_min_angle": 44.2,
+      "on_min_angle": 49.7,
+      "ema_min_angle": 51.6,
+      "jitter_on": 5.333139881343191,
+      "jitter_ema": 5.170820865027376,
+      "jitter_off": 6.113251779774025,
       "off_total_reps": 2,
+      "ema_total_reps": 2,
       "fsm_on": 8,
       "fsm_off": 8
     },
@@ -190,13 +532,21 @@
       "exercise": "pushup",
       "view_angle": "90deg_side",
       "is_anticheat": true,
+      "duration_sec": 2.0,
       "exp_valid": 0,
       "exp_invalid": 0,
       "pred_valid": 0,
       "pred_invalid": 0,
-      "jitter_on": 6.845012988686213,
-      "jitter_off": 8.881128215478931,
+      "pred_form_score": 100.0,
+      "pred_error_codes": [],
+      "clean_min_angle": 98.8,
+      "on_min_angle": 98.1,
+      "ema_min_angle": 98.8,
+      "jitter_on": 5.790195181624707,
+      "jitter_ema": 4.4726221978730365,
+      "jitter_off": 7.987969624301222,
       "off_total_reps": 0,
+      "ema_total_reps": 0,
       "fsm_on": 0,
       "fsm_off": 0
     }

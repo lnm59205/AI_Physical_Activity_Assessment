@@ -1,6 +1,7 @@
 import time
 import cv2
 import mediapipe as mp
+from core_ai.geometry import BIOMECHANICS_CONFIG
 from core_ai.one_euro_filter import OneEuroFilter
 
 
@@ -24,7 +25,8 @@ class PoseDetector:
 
     def __init__(self, mode=False, complexity=1, smooth=True,
                  enable_segmentation=False, detection_con=0.5, track_con=0.5,
-                 use_filter=True, min_cutoff=1.35, beta=0.04):
+                 use_filter=True, min_cutoff=None, beta=None):
+        fcfg = BIOMECHANICS_CONFIG["filter"]
         self.mode = mode
         self.complexity = complexity
         self.smooth = smooth
@@ -32,8 +34,9 @@ class PoseDetector:
         self.detection_con = detection_con
         self.track_con = track_con
         self.use_filter = use_filter
-        self.min_cutoff = min_cutoff
-        self.beta = beta
+        self.min_cutoff = float(fcfg["min_cutoff"] if min_cutoff is None else min_cutoff)
+        self.beta = float(fcfg["beta"] if beta is None else beta)
+        self.vis_reset_thresh = float(fcfg["vis_reset_thresh"])
 
         self.mp_pose = mp.solutions.pose
         self.pose = self.mp_pose.Pose(
@@ -84,7 +87,7 @@ class PoseDetector:
             vis = float(lm.visibility)
 
             if self.use_filter:
-                if vis < 0.15:
+                if vis < self.vis_reset_thresh:
                     # Khớp khuất khỏi khung hình: reset bộ lọc để không kéo lệch khi khớp xuất hiện lại
                     self.filters[f"{idx}_x"].reset()
                     self.filters[f"{idx}_y"].reset()

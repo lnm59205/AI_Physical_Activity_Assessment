@@ -10,9 +10,9 @@
 ## 1. Điểm Nổi Bật Của Kiến Trúc Hệ Thống (v5.1)
 
 1. **Dual-Engine 60 FPS (Edge WebGL GPU + Python FastAPI Backend):**
-   - Trích xuất **33 điểm mốc giải phẫu** (*MediaPipe BlazePose*) trực tiếp trên GPU trình duyệt với độ trễ `~16ms`, bảo mật tuyệt đối luồng video cá nhân, kèm cơ chế tự động chuyển sang Binary WebSocket (`/ws/pose`) khi thiết bị không hỗ trợ WebGL.
-2. **Toán Học Không Gian Đẳng Hướng & Lọc Tín Hiệu Thích Nghi `1€ Filter`:**
-   - Triệt tiêu biến dạng góc chiếu trên mọi tỷ lệ khung hình (`16:9`, `4:3`, `9:16`) và khử rung giật tọa độ khớp kèm cơ chế tự ngắt bóng ma khi che khuất (*Occlusion Reset*).
+   - Trích xuất **33 điểm mốc giải phẫu** (*MediaPipe BlazePose*) trực tiếp trên GPU trình duyệt (có `engine.getPerformanceReport()` đo FPS và độ trễ p50/p95 thực tế), bảo mật tuyệt đối luồng video cá nhân, kèm cơ chế tự động chuyển sang Binary WebSocket (`/ws/live`) khi thiết bị không hỗ trợ WebGL.
+2. **Toán Học Không Gian Đẳng Hướng, Lọc `1€ Filter` & Hợp Nhất Song Phương Mượt:**
+   - Triệt tiêu biến dạng góc chiếu trên mọi tỷ lệ khung hình (`16:9`, `4:3`, `9:16`), lọc thích nghi `1€ Filter` hiệu chuẩn thang `[0, 1]` (`min_cutoff=1.35 Hz, beta=6.0`) kết hợp **Hợp nhất song phương Softmax** + **Chặn vận tốc góc phi vật lý (`450°/s`)** và **Shared Config** (`core_ai/biomechanics_config.json`) đồng nhất 100% Python ↔ JavaScript.
 3. **Máy Trạng Thái Sinh Cơ Học 5 Pha (NSCA / IPF / ACSM) & Chống Gian Lận Đa Tầng:**
    - **Squat:** Kiểm định độ sâu góc gối `≤ 95°` (dung sai `98.5°`), góc nghiêng thân `≤ 45°`, phát hiện chụm gối (*Knee Valgus*) và khóa tư thế đứng gốc chống ngồi ghế.
    - **Push-up:** Kiểm định độ sâu khuỷu tay `≤ 95°`, trục thẳng cơ thể `Vai–Hông–Chân ≥ 145°` và neo cố định bàn tay trên sàn (*Wrist Floor-Anchor*) chống ngồi vẫy tay trước webcam.
@@ -30,6 +30,9 @@
 - **`server/`**: Máy chủ FastAPI, WebSocket, Xuất video H.264 gắn HUD (`video_processor.py`), Huấn luyện viên Groq AI (`ai_coach.py`) & Gamification (`gamification.py`).
 - **`docs/`**: **Hồ sơ tài liệu học thuật & kỹ thuật phục vụ bảo vệ Đồ án:**
   - [`docs/BAO_CAO_DO_AN_KHOA_HOC.md`](docs/BAO_CAO_DO_AN_KHOA_HOC.md): Báo cáo thuyết minh Đồ án tốt nghiệp 5 chương chuẩn học thuật & IEEE.
+  - [`docs/DONG_GOP_VA_ON_BAO_VE.md`](docs/DONG_GOP_VA_ON_BAO_VE.md): Tổng hợp 4 đóng góp cốt lõi & bộ 10 câu hỏi phản biện Hội đồng.
+  - [`docs/BENCHMARK_REPORT.md`](docs/BENCHMARK_REPORT.md): Báo cáo đánh giá định lượng, Ablation Study & đồng nhất Python ↔ JS.
+  - [`docs/BENCHMARK_REPORT_QEVD_AND_REAL.md`](docs/BENCHMARK_REPORT_QEVD_AND_REAL.md): Báo cáo thực nghiệm trên bộ dữ liệu công khai Qualcomm `QEVD-FIT-COACH` (13 video thật) & tập đa góc quay.
   - [`docs/BIOMECHANICS_SPECIFICATION.md`](docs/BIOMECHANICS_SPECIFICATION.md): Đặc tả chi tiết toàn bộ công thức, ngưỡng góc khớp, điểm kỹ thuật và METs.
   - [`docs/CORE_FRAMEWORK_UI_GUIDE.md`](docs/CORE_FRAMEWORK_UI_GUIDE.md): Hướng dẫn tích hợp và thay đổi giao diện với Core SDK.
   - [`docs/SRS_StreakFit_System.md`](docs/SRS_StreakFit_System.md): Đặc tả yêu cầu phần mềm hệ thống (SRS).
@@ -49,17 +52,19 @@ pip install -r requirements.txt
 python run_server.py
 ```
 
-### Đánh giá định lượng & Ablation Study
+### Đánh giá định lượng, Đối chiếu Python ↔ JS & Ablation Study
 ```bash
-# Chạy trên bộ dữ liệu mô phỏng (không cần video .mp4)
-python evaluate_benchmark.py --synthetic --ablation --perf
+# Chạy trên bộ dữ liệu mô phỏng (kèm Ablation 1€ vs EMA, hiệu năng CPU & đối chiếu Python-JS)
+python evaluate_benchmark.py --synthetic --ablation --perf --parity
 
 # Chạy trên tập video thực tế đã gán nhãn (copy ground_truth.example.json -> ground_truth.json)
 python evaluate_benchmark.py --ground-truth datasets_benchmark/ground_truth.json --ablation --perf
 ```
 - Truy cập trên máy tính: **`http://localhost:8000`**
 
-### Bước 3: Chạy bộ kiểm thử tự động Core AI & Anti-Cheat
+### Bước 3: Chạy bộ kiểm thử tự động Core AI, Đối chiếu Python ↔ JS & Bảo mật
 ```bash
 python test_pipeline.py
+python test_parity_py_js.py
+python test_server_security.py
 ```
