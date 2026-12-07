@@ -3,16 +3,16 @@
 ## ĐỀ TÀI: NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG PHÂN TÍCH, ĐÁNH GIÁ HOẠT ĐỘNG THỂ CHẤT THỜI GIAN THỰC BẰNG THỊ GIÁC MÁY TÍNH VÀ SINH CƠ HỌC (STREAK.FIT)
 
 - **Sinh viên thực hiện:** Lê Ngọc Minh
-- **Giảng viên hướng dẫn:** Thầy Hiếu Lê
+- **Giảng viên hướng dẫn:** Thầy Lê Trung Hiếu
 - **Nền tảng công nghệ cốt lõi:** Google MediaPipe BlazePose (33 Keypoints), Bộ lọc thích nghi vận tốc `1€ Filter`, Máy trạng thái hữu hạn có trễ 5 pha (*5-State Hysteresis FSM*), WebGL GPU 60 FPS, FastAPI & Groq LLM Coach.
 
 ---
 
 ## TÓM TẮT (ABSTRACT)
 
-**Tiếng Việt:** Tập luyện thể chất tại nhà không có huấn luyện viên giám sát thường dẫn đến sai lệch kỹ thuật, giảm hiệu quả rèn luyện và gia tăng nguy cơ chấn thương cơ – xương – khớp (đặc biệt tại khớp gối và cột sống thắt lưng). Các hệ thống đếm số lần tập truyền thống dựa trên cảm biến đeo (*wearables*) gây bất tiện và không thể đánh giá tư thế toàn thân, trong khi các mô hình học sâu phân loại chuỗi thuần túy (*end-to-end sequence classifiers*) sử dụng camera đơn mục thường thiếu tính giải thích lâm sàng và dễ bị đánh lừa bởi các chuyển động giả (như ngồi ghế vẫy tay trước ống kính). Báo cáo này trình bày thiết kế và thực thi **STREAK.FIT** — một hệ thống đánh giá sinh cơ học không gắn mốc (*markerless biomechanical assessment*) hoạt động ở tốc độ **60 FPS** ngay trên trình duyệt (WebGL GPU) kết hợp xử lý video chuyên sâu phía máy chủ Python. Hệ thống khai thác mạng nơ-ron tích chập nhẹ **BlazePose** để trích xuất 33 điểm mốc giải phẫu, kết hợp khôi phục **không gian tọa độ thực đẳng hướng** (*Isotropic Metric Space*), lọc nhiễu thích nghi vận tốc **`1€ Filter`**, chuẩn hóa nhân trắc học bất biến khoảng cách và **Máy trạng thái hữu hạn 5 pha có trễ** dựa trên tiêu chuẩn **NSCA / IPF** (cho bài Squat) và **ACSM** (cho bài Push-up). Ngoài ra, kiến trúc phần mềm được đóng gói theo mô hình **Lõi AI độc lập giao diện** (*UI-Agnostic Core & Auto-Match Adapter*), cho phép thay thế toàn bộ giao diện người dùng mà không ảnh hưởng đến thuật toán theo dõi khung xương. Thực nghiệm trên bộ dữ liệu video đa góc quay thực tế và các kịch bản đối kháng gian lận cho thấy hệ thống đạt độ chính xác nhận diện chu kỳ vận động **100%**, điểm kỹ thuật trung bình **97.3% – 99.9%** ở các mẫu chuẩn, đồng thời triệt tiêu **100%** thao tác gian lận ngồi ghế hoặc vẫy tay ngoài vùng chuẩn.
+**Tiếng Việt:** Tập luyện thể chất tại nhà không có huấn luyện viên giám sát thường dẫn đến sai lệch kỹ thuật, giảm hiệu quả rèn luyện và gia tăng nguy cơ chấn thương cơ – xương – khớp (đặc biệt tại khớp gối và cột sống thắt lưng). Các hệ thống đếm số lần tập truyền thống dựa trên cảm biến đeo (*wearables*) gây bất tiện và không thể đánh giá tư thế toàn thân, trong khi các mô hình học sâu phân loại chuỗi thuần túy (*end-to-end sequence classifiers*) sử dụng camera đơn mục thường thiếu tính giải thích lâm sàng và dễ bị đánh lừa bởi các chuyển động giả (như ngồi ghế, bật nhảy hay vẫy tay trước ống kính). Báo cáo này trình bày thiết kế, thực thi và kiểm chứng định lượng **STREAK.FIT** — một hệ thống đánh giá sinh cơ học không gắn mốc (*markerless biomechanical assessment*) hoạt động theo kiến trúc **Dual-Engine** (WebGL GPU biên trên trình duyệt kết hợp máy chủ Python FastAPI) trong phạm vi hai bài tập trọng tâm **Squat** và **Push-up**. Hệ thống khai thác mạng **BlazePose** để trích xuất 33 điểm mốc giải phẫu, kết hợp khôi phục **không gian tọa độ thực đẳng hướng** (*Isotropic Metric Space*, triệt tiêu sai số chiếu `±31.28°` về `0°`), lọc nhiễu thích nghi vận tốc **`1€ Filter`** hiệu chuẩn thang `[0, 1]` (`beta = 6.0`), **Hợp nhất song phương mượt Softmax** kèm bộ chặn vận tốc góc phi vật lý (`450°/s`), và **Máy trạng thái hữu hạn 5 pha có trễ** dựa trên tiêu chuẩn **NSCA / IPF** và **ACSM**. Ngoài ra, kiến trúc phần mềm được đóng gói theo mô hình **Lõi AI độc lập giao diện** (*UI-Agnostic Core SDK*) với tệp đặc tả ngưỡng dùng chung (`biomechanics_config.json`). Thực nghiệm trên bộ dữ liệu mô phỏng có ghép rep theo thời gian, **13 video người thật trích từ bộ chuẩn công khai Qualcomm `QEVD-FIT-COACH`** (17 lượt chạy) và **7 video đa góc quay thực tế** cho thấy hệ thống đạt **F1 = 100%** trên tập mô phỏng, **đồng nhất 100% Python ↔ JavaScript** trên cả tập mô phỏng (`11/11`) lẫn dữ liệu người thật QEVD (`17/17`), **0.0% False Positive Rate** trên toàn bộ 8 lượt kiểm thử đối kháng Anti-Cheat người thật, đồng thời phân tích rõ giới hạn vật lý của góc chiếu 2D ở góc máy chính diện `0°`.
 
-**English:** *Unsupervised home physical training frequently suffers from improper biomechanics, reduced training efficacy, and elevated musculoskeletal injury risks. Wearable inertial sensors fail to capture full-body kinematic chains, whereas purely black-box sequence classification networks lack clinical explainability and remain vulnerable to adversarial non-exercise motions in front of monocular webcams. This work presents **STREAK.FIT**, a real-time 60 FPS markerless physical activity assessment framework combining Edge WebGL GPU inference and Python backend video analytics. Building upon MediaPipe BlazePose's 33 anatomical keypoints, we introduce an aspect-ratio-compensated Isotropic Metric Space transformation, a cascade-tuned velocity-adaptive 1€ Filter with occlusion reset, scale-invariant anthropometric gating, and a 5-State Hysteresis Finite State Machine grounded in NSCA, IPF, and ACSM clinical guidelines. Furthermore, a decoupled UI-Agnostic Core SDK and declarative UI Adapter architecture guarantee zero-regression hot-swapping across frontend layouts. Empirical evaluations demonstrate exact cycle detection across multi-angle real-world benchmarks, zero false positives under sitting/hand-waving anti-cheat tests, and ~16 ms end-to-end frame latency.*
+**English:** *Unsupervised home physical training frequently suffers from improper biomechanics, reduced training efficacy, and elevated musculoskeletal injury risks. Wearable inertial sensors fail to capture full-body kinematic chains, whereas purely black-box sequence classification networks lack clinical explainability and remain vulnerable to adversarial non-exercise motions in front of monocular webcams. This work presents **STREAK.FIT**, a real-time markerless physical activity assessment framework for **Squat** and **Push-up** combining Edge WebGL GPU inference and Python backend video analytics. Building upon MediaPipe BlazePose's 33 anatomical keypoints, we introduce an aspect-ratio-compensated Isotropic Metric Space transformation (reducing ±31.28° projection distortion to 0°), a normalized-scale velocity-adaptive 1€ Filter (`min_cutoff = 1.35 Hz, beta = 6.0`) with occlusion reset, Smooth Softmax Bilateral Fusion with a physical angular slew-rate guard (`450°/s`), multi-layer geometric anti-cheat gating, and a 5-State Hysteresis Finite State Machine grounded in NSCA, IPF, and ACSM clinical guidelines. Furthermore, a decoupled UI-Agnostic Core SDK backed by a shared specification guarantees 100% cross-engine parity between Python and browser JavaScript (`11/11` synthetic, `17/17` real-world QEVD runs). Empirical evaluations across synthetic rep-matched benchmarks, 13 real human clips from the public **Qualcomm QEVD-FIT-COACH** dataset, and 7 multi-angle gym videos demonstrate 100% rep-matched F1 on controlled trajectories, 0.0% false positive rate across 8 real-world anti-cheat runs, `0.118 ms` p50 core math+FSM latency, and transparent error analysis of monocular 2D foreshortening limits.*
 
 **Từ khóa (Keywords):** *Human Pose Estimation, MediaPipe BlazePose, Biomechanical Assessment, One-Euro Filter, Finite State Machine, Anti-Cheat Kinematics, UI-Agnostic Architecture.*
 
@@ -86,8 +86,8 @@ Trong đó tần số cắt $f_c(k)$ mở rộng tuyến tính theo tốc độ 
 
 $$f_c(k) = f_{c,\min} + \beta \cdot |\dot{\hat{x}}_k|$$
 
-- **Phát hiện kỹ thuật quan trọng khi ghép tầng (*Cascade Tuning*):** Do MediaPipe (`smooth_landmarks=True`) đã tích hợp sẵn một tầng lọc nội tại, nếu đặt hệ số $\beta$ ở tầng thứ hai quá lớn ($\beta > 0.3$), các xung nhiễu tự che khuất 1 frame (làm $|\dot{x}|$ tăng vọt giả tạo) sẽ mở toang băng thông và lọt thẳng vào FSM. Thực nghiệm tối ưu hóa trên tập video thực tế xác định bộ tham số chuẩn là **`min_cutoff = 1.35 Hz`**, **`beta = 0.04`**, **`d_cutoff = 1.0 Hz`**.
-- **Cơ chế chống kéo bóng ma (*Occlusion Reset*):** Nếu độ tin cậy `visibility < 0.15` (Python) / `< 0.12` (JS) hoặc khoảng ngắt quãng $\Delta t > 0.28\text{s}$, bộ lọc tự động xóa lịch sử (`reset()`) để khóa tức thì vào vị trí thật ngay khi chi thể xuất hiện trở lại.
+- **Hiệu chuẩn tham số theo thang tọa độ chuẩn hóa `[0, 1]`:** Do tọa độ đầu ra của MediaPipe nằm trong miền chuẩn hóa $[0, 1]$ (vận tốc dịch chuyển khớp khi tập vào khoảng $0.3\text{–}0.8\text{ đơn vị/giây}$), nếu đặt $\beta$ quá nhỏ ($\beta = 0.04$) bộ lọc sẽ bị phẳng đỉnh (*over-damping*) ở các pha gập/võng lưng nhanh. Kết quả tối ưu hóa định lượng xác định bộ tham số thống nhất giữa Python và JavaScript (`core_ai/biomechanics_config.json`) là **`min_cutoff = 1.35 Hz`**, **`beta = 6.0`**, **`d_cutoff = 1.0 Hz`** — giảm **83.35%** rung giật tĩnh đồng thời giảm **33%** sai số đỉnh góc so với lọc EMA tĩnh.
+- **Cơ chế chống kéo bóng ma (*Occlusion Reset*) & Chặn xung vận tốc góc (*Slew-Rate Guard*):** Nếu độ tin cậy `visibility < 0.15` hoặc khoảng ngắt quãng $\Delta t > 0.35\text{s}$, bộ lọc tự động xóa lịch sử (`reset()`); đồng thời chặn xung nhảy góc phi vật lý ($|\Delta\theta / \Delta t| > 450^\circ/\text{s}$ ở $\Delta t \le 0.12\text{s}$) để chống hiện tượng hoán đổi khớp Trái/Phải 1–2 frame của MediaPipe.
 
 ### 2.5. Máy trạng thái hữu hạn 5 pha có trễ (5-State Hysteresis FSM)
 Thay vì dùng một ngưỡng cắt đơn lẻ dễ gây hiện tượng nảy số đếm (*chattering*) quanh điểm biên, cả hai bài tập đều tuân theo kiến trúc **FSM 5 trạng thái có dải trễ Hysteresis** kế thừa từ lớp cơ sở `BaseExercise`:
@@ -109,7 +109,7 @@ stateDiagram-v2
 #### Bảng 2.1: Hệ thống ngưỡng sinh cơ học bài tập Squat (Chuẩn NSCA / IPF [5, 7])
 | Tiêu chí / Ràng buộc | Biểu thức điều kiện trong mô hình | Ý nghĩa giải phẫu & Chống gian lận |
 | :--- | :--- | :--- |
-| **Hợp nhất khớp gối song phương** | $\theta_{\text{knee}} = \min(\theta_L, \theta_R)$ (nếu $\min < 12^\circ \land \max \ge 16^\circ \Rightarrow \max$) | Giữ hàm góc liên tục, chống tách đôi Rep khi đổi chân rõ nét hơn ở góc quay nghiêng. |
+| **Hợp nhất khớp gối song phương mượt** | $w_L = \sigma(12(v_L - v_R)), \; \theta_{\text{knee}} = w_L\theta_L + (1-w_L)\theta_R$ kèm chặn xung liên tục | Trọng số mượt Softmax theo `visibility`, ưu tiên chi gần ở góc chéo `45°` và không nhảy bậc ở góc ngang `90°`. |
 | **Khóa tư thế đứng gốc (`Baseline`)** | $\theta_{\text{knee}} \ge 152^\circ \land \varphi_{\text{torso}} \le 35^\circ \land R_{\text{thigh/torso}} \ge 0.45$ | Bắt buộc người tập đứng thẳng thật sự trước khi đếm; **chặn triệt để hành vi ngồi ghế**. |
 | **Biên độ độ sâu hợp lệ (`BOTTOM`)** | $15.0^\circ \le \min(\theta_{\text{knee}}) \le 98.5^\circ$ *(Mục tiêu: $\le 95^\circ$)* | Đùi đạt phương ngang song song sàn theo chuẩn NSCA/IPF cộng $3.5^\circ$ dung sai góc máy đơn mục. |
 | **Khóa khớp hoàn tất (`Lockout`)** | $\theta_{\text{knee}} \ge 145.0^\circ \land \Delta t_{\text{rep}} \ge 0.35\text{s} \land \min(\theta_{\text{knee}}) < 128^\circ$ | Đảm bảo duỗi hết hông – gối và loại bỏ dao động nhún gối nhẹ. |
@@ -154,7 +154,7 @@ flowchart TD
 
     subgraph Server["Máy chủ FastAPI Python (Xử lý Video, Lưu trữ & AI Coach)"]
         VID_IN["Tải lên Video Tập luyện (.mp4/.mov)"] --> VP["Video Processor (video_processor.py)"]
-        WS_FALLBACK["WebSocket Nhị phân (/ws/pose) - Cơ chế dự phòng khi thiếu WebGL"] --> ENGINE_PY
+        WS_FALLBACK["WebSocket Nhị phân (/ws/live) - Cơ chế dự phòng khi thiếu WebGL"] --> ENGINE_PY
         VP --> ENGINE_PY["BiomechanicsEngine v2.0 (core_ai/engine.py) - PoseDetector + Evaluators"]
         ENGINE_PY --> H264["Xuất Video H.264 gắn HUD + Dòng thời gian Lỗi"]
         UI <-->|"REST API Đồng bộ Phiên tập & Xếp hạng"| API["FastAPI Router (server/app.py)"]
@@ -179,32 +179,46 @@ Một đóng góp kỹ thuật trọng tâm về mặt Công nghệ phần mềm
 
 ## CHƯƠNG 4: THỰC NGHIỆM, ĐÁNH GIÁ VÀ KIỂM CHỨNG
 
-### 4.1. Kịch bản kiểm chứng định lượng trên tập Video thực tế đa góc quay
-Hệ thống được kiểm thử tự động đầu-cuối thông qua pipeline `BiomechanicsEngine` trên **7 video thực tế** bao gồm nhiều góc đặt máy khó (góc ngang hoàn toàn, góc chéo phòng tập `45°`, hiệp tập sức bền kéo dài 10 lần liên tiếp có xuất hiện mỏi cơ và tự che khuất chi xa):
+### 4.1. Đánh giá định lượng có kiểm soát, Đối chiếu Python ↔ JS và Ablation Study (`evaluate_benchmark.py`)
+Hệ thống được kiểm chứng tái lập trên **11 kịch bản mô phỏng có nhiễu Gaussian (`σ = 2.0 px`)** qua cả lõi Python và lõi JavaScript (`test_parity_py_js.py`), chấm điểm theo **ghép từng rep theo mốc thời gian (`±1.5s`)** để tránh hiện tượng bù trừ sai số theo tổng clip (chi tiết tại `docs/BENCHMARK_REPORT.md`):
+- **Đếm chu kỳ & Phân loại kỹ thuật (Rep-Level Timestamp Matched):** `MAE = 0.0`, `Precision = 100.0%`, `Recall = 100.0%`, `F1-Score = 100.0%` (`TP=20, FP=0, TN=13, FN=0`), độ chính xác mã lỗi (`SHALLOW_DEPTH`, `TORSO_LEAN`, `KNEE_VALGUS`, `HIP_SAG`) đạt **`100.0%`**.
+- **Đồng nhất lõi Python ↔ JavaScript:** Đạt **`11/11 (100.0%)`** trên cả cấu hình `biomechanics_config.json`, số rep, mã lỗi và `Form Score`.
+- **Ablation Study — Lọc tín hiệu (`1€ Filter` vs `EMA tĩnh α=0.35` vs `Không lọc`):** `1€ Filter` (`min_cutoff=1.35 Hz, beta=6.0`) giảm **`83.35%`** nhiễu rung ở trạng thái tĩnh, đồng thời giữ sai số đỉnh góc chỉ **`6.83°`** so với **`10.24°`** của lọc EMA tĩnh (giảm **`33%`** độ phẳng đỉnh).
+- **Ablation Study — Không gian Đẳng hướng (`Isotropic Metric Space`):** Với góc vuông giải phẫu `90°` đặt nghiêng `45°`, tính góc trực tiếp trên tọa độ chuẩn hóa `[0, 1]` gây sai lệch **`±31.28°`** (`121.28°` trên `16:9`, `58.72°` trên `9:16`), trong khi không gian đẳng hướng trả về chính xác **`90.00°`** (sai số `0.0°`).
 
-| STT | Tập tin Video thực nghiệm | Bài tập & Góc máy | Chu kỳ thực tế | Rep Hợp lệ | Rep Lỗi kỹ thuật | Độ chính xác chu kỳ | Điểm Kỹ Thuật (`Form Score`) | Nhận xét chuyên môn |
-| :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :--- |
-| 1 | `pushup_diagonal_gym_view.mp4` | Push-up (Chéo 45°) | 4 | **4** | **0** | **100%** | **99.9%** | Bất biến hoàn toàn trước biến dạng phối cảnh góc chéo |
-| 2 | `pushup_side_10reps_endurance.mp4` | Push-up (Ngang – Bền) | 10 | **10** | **0** | **100%** | **99.7%** | Đếm chuẩn 10/10; lọc sạch cử động đứng dậy ở giây cuối |
-| 3 | `pushup_sample_1.mp4` | Push-up (Ngang chuẩn) | 5 | **5** | **0** | **100%** | **98.6%** | Nhận diện chính xác cả 5 pha hạ ngực sát sàn |
-| 4 | `squat_diagonal_multi_reps.mp4` | Squat (Chéo 45°) | 4 | **4** | **0** | **100%** | **98.8%** | Không gian đẳng hướng giữ góc gối chính xác trên video 16:9 |
-| 5 | `squat_side_profile_gym.mp4` | Squat (Ngang phòng gym) | 3 | **3** | **0** | **100%** | **98.0%** | Hợp nhất liên tục hai chân triệt tiêu hiện tượng tách đôi Rep |
-| 6 | `squat_sample_1.mp4` | Squat (Ngang tiêu chuẩn) | 2 | **2** | **0** | **100%** | **97.3%** | Điểm đối xứng và kiểm soát lưng ổn định |
-| 7 | `squat_side_10reps_endurance.mp4` | Squat (Ngang – Bền 10 reps) | 10 | **9** | **1** | **100%** | **88.9%** | Phát hiện chuẩn cả 10 chu kỳ; bắt đúng **1 rep hạ nông** do mỏi cơ |
+### 4.2. Thực nghiệm trên bộ dữ liệu người thật công khai `QEVD-FIT-COACH` (Qualcomm) & Tập đa góc quay
+Để đánh giá khách quan trên nhiều người tập thật, hệ thống được kiểm chứng trên **13 phân đoạn video người thật** (10 người tập khác nhau, tổng 17 lượt chạy) trích từ bộ benchmark công khai **Qualcomm Exercise Video Dataset (`QEVD-FIT-COACH`)** [11] thông qua script tái lập `datasets_benchmark/fetch_qevd_subset.py` (chi tiết tại `docs/BENCHMARK_REPORT_QEVD_AND_REAL.md`):
 
-### 4.2. Kiểm thử đối kháng chống gian lận (Adversarial Anti-Cheat) & Thay nóng UI
-Bên cạnh dữ liệu video chuẩn, bộ kiểm thử đơn vị và tích hợp (`test_pipeline.py`) xác nhận:
+| Nhóm kiểm thử trên `QEVD-FIT-COACH` | Số lượt chạy | Đồng nhất Python ↔ JS | Kết quả thực nghiệm chính |
+| :--- | :---: | :---: | :--- |
+| **Bài tập chuẩn (Squat & Push-up — 4 người tập)** | 4 | **4/4 (100%)** | Phát hiện ổn định 29 rep hợp lệ (`10/0`, `6/0`, `5/0`, `8/0`), `Form Score` đạt **`97.7% – 99.6%`**. |
+| **Bài tập có lỗi kỹ thuật theo nhãn HLV QEVD** | 5 | **5/5 (100%)** | `4/5` clip đạt **0 rep hợp lệ giả**; `1/5` clip *Knee Push-up* (`qevd_0154`) đạt 1 rep với điểm giảm còn `89.6%`. |
+| **Chống gian lận người thật (Jumping Jacks, Vẫy tay, Plank tĩnh, Đứng nghỉ)** | 8 | **8/8 (100%)** | **Clip FPR = `0.0%` (`0/8`)**, `0.0` rep giả/phút; lớp chặn nằm sấp mới giảm `qevd_0019 (squat)` từ `3` lỗi giả về **`0`**. |
+| **Ablation `1€ Filter` trên toàn bộ 13 video thật QEVD** | 17 | **17/17 (100%)** | Giảm rung giật góc trung bình **`-6.47%`** (`3.651 → 3.415 deg/frame`) và giảm **`-42.5%`** khi giữ Plank tĩnh (`1.86 → 1.07`). |
 
-1. **Kịch bản ngồi ghế nhún người (Squat Anti-Cheat):** Khi người dùng ngồi trên ghế (`R_thigh/torso < 0.42`, gối gập sẵn `90°`), khóa `has_standing_baseline` giữ nguyên trạng thái `False` $\rightarrow$ **0 rep giả được cộng**.
-2. **Kịch bản ngồi bàn làm việc giơ tay gập duỗi & lắc ra ngoài màn hình (Push-up Anti-Cheat):** Cả 3 lớp bảo vệ (góc nghiêng thân $\varphi_{\text{torso}} < 36^\circ$, vị trí cổ tay cao hơn vai/hông, và bộ neo cổ tay `Wrist Floor-Anchor` phát hiện độ trôi $> 18\%$) lập tức hủy chu kỳ đang dở và khóa lại baseline $\rightarrow$ **0 rep giả được cộng**.
-3. **Kịch bản thay nóng giao diện hoàn toàn mới (`UI Hot-Swap`):** Thay thế toàn bộ cây DOM bằng một giao diện tối giản mới không dùng lại bất kỳ ID cũ nào và đổi bán kính vòng SVG sang kích thước tùy ý $\rightarrow$ `StreakFitUIAdapter` tự động ánh xạ 100% chỉ số góc, số lần lặp và chu vi vòng tròn mà không phát sinh bất kỳ ngoại lệ nào.
+Bên cạnh QEVD, kiểm thử đối chứng trên **7 video đa góc quay thực tế tại máy** (`90°` ngang, `45°` chéo, dọc `9:16`, độ phân giải 1080p–4K) cho thấy **3/3 video Push-up khớp tuyệt đối** (`5/0`, `4/0`, `10/0`, điểm `98.0% – 99.7%`), `squat_sample_1.mp4` khớp `2/0` (`97.3%`), `squat_diagonal_multi_reps.mp4` bắt đủ cả 5 rep sâu (`5/0`, `98.2%`), và `squat_side_10reps_endurance.mp4` khắc phục mạnh lỗi tách rep từ `6/11` (17 rep ở bản cắt cứng cũ) xuống **`10/0`** (`INTER_LINEAR`) / **`9/3`** (`INTER_AREA`) nhờ Softmax Bilateral Fusion + Slew-Rate Guard.
 
-### 4.3. Khung đánh giá định lượng, Ablation Study & Đo hiệu năng (`evaluate_benchmark.py`)
-Để phục vụ tái lập kết quả thực nghiệm trên tập video gán nhãn thủ công (`datasets_benchmark/ground_truth.json`), hệ thống cung cấp script `evaluate_benchmark.py` tự động xuất các bảng số liệu (`docs/BENCHMARK_REPORT.md` và `docs/benchmark_results.json`):
-- **Độ chính xác đếm chu kỳ:** `MAE`, `Rep Accuracy (%)`.
-- **Phân loại đúng/sai kỹ thuật:** `Confusion Matrix (TP, FP, TN, FN)`, `Precision`, `Recall`, `F1-Score` và `Anti-Cheat False Positive Rate (%)`.
-- **Ablation Study (`1€ Filter` ON vs OFF):** Đo mức suy giảm rung giật góc khớp ($\sigma_{\Delta\theta}$, deg/frame) và sai số đếm rep khi tắt bộ lọc thích nghi.
-- **Hiệu năng & Độ trễ:** FPS trung bình, Latency p50/p95 giữa `Python CPU (complexity=0/1)` và chế độ `Browser Edge WebGL GPU`.
+### 4.3. Đo hiệu năng & Độ trễ thực tế trên khung hình người thật
+Thay vì đo trên khung hình trống không có người, hiệu năng CPU Python được đo trực tiếp trên **60 khung hình có người tập thật** (`datasets_benchmark/squat/squat_sample_1.mp4`, độ phân giải `608×1080`, bỏ qua 5 khung hình khởi động):
+
+| Chế độ thực thi | FPS trung bình | Độ trễ p50 (ms) | Độ trễ p95 (ms) |
+| :--- | :---: | :---: | :---: |
+| Riêng lõi Toán học + `1€ Filter` + FSM (Python) | - | **0.118** | **0.241** |
+| Python CPU MediaPipe (`complexity=0`) | **35.6 – 40.4** | **23.78 – 27.81** | **33.95 – 39.03** |
+| Python CPU MediaPipe (`complexity=1`) | **16.2 – 30.5** | **32.34 – 54.66** | **44.17 – 104.36** |
+| Trình duyệt Edge WebGL GPU (`pose_engine.js`) | *Đo trực tiếp qua `engine.getPerformanceReport()` trên máy trình diễn* | *Theo cấu hình GPU máy khách* | *Theo cấu hình GPU máy khách* |
+
+### 4.4. Kiểm thử tự động hệ thống & Bảo mật
+Hệ thống tích hợp 3 bộ kiểm thử tự động chạy hoàn toàn độc lập:
+1. **`test_pipeline.py` (11/11 PASS):** Kiểm thử hình học đẳng hướng, `1€ Filter` & Occlusion Reset, Squat/Push-up FSM, Anti-Cheat ngồi ghế / vẫy tay / nằm sấp Plank, Bilateral Fusion 45°, thống kê đồng thời đa lỗi và Timeout 5s/1s.
+2. **`test_parity_py_js.py` (11/11 PASS):** Kiểm thử đồng nhất 100% giữa lõi Python và JavaScript SDK qua Node.js.
+3. **`test_server_security.py` (PASS 100%, cô lập SQLite tạm & mock SMTP):** Kiểm thử phân quyền Bearer token, chống rò rỉ `password_hash`, chống Path Traversal, chặn tệp tải lên độc hại, chống cộng đúp rep và kiểm chuẩn HUD BGR/ASCII.
+
+### 4.5. Phân tích lỗi và Giới hạn nghiên cứu (Error Analysis & Limitations)
+1. **Hiệu ứng rút ngắn phối cảnh 2D ở góc quay chính diện `0°`:** Trên 3 clip Squat nông góc `0°` của QEVD (`0006`, `0010`, `0013`), chuyển động gập gối diễn ra chủ yếu theo trục chiều sâu $Z$, khiến góc chiếu 2D vẫn giữ trên `140°`. Hệ thống đảm bảo an toàn **không cộng nhầm rep hợp lệ (`0` FP)** nhưng chưa phát cảnh báo nông ở góc `0°` thuần túy; do đó góc đặt máy khuyến nghị là **`45°` chéo hoặc `90°` ngang**.
+2. **Biến thể chống đẩy quỳ gối (`Knee Push-up`):** Khi dùng khớp gối làm điểm dự phòng cho trục thân (`qevd_0154`), hệ thống chưa tách riêng chuẩn *Standard Push-up* và *Knee Push-up*.
+3. **Nhiễu hoán đổi khớp Trái/Phải của BlazePose ở góc ngang `90°`:** Khi hai chi chồng khít nhiều khung hình liên tiếp (`squat_side_10reps_endurance.mp4`), kết quả vẫn nhạy nhẹ với bộ nội suy ảnh đầu vào (`INTER_AREA` vs `INTER_LINEAR`).
+4. **Phạm vi bài tập & Điều kiện đo WebGL:** Phiên bản hiện tại tập trung sâu vào 2 bài tập **Squat** và **Push-up** cho 1 người tập trước camera đủ sáng; hiệu năng WebGL 60 FPS phụ thuộc phần cứng GPU trình duyệt máy khách và cần ghi nhận trực tiếp bằng `engine.getPerformanceReport()` trên máy bảo vệ.
 
 ---
 
@@ -235,3 +249,4 @@ Bên cạnh dữ liệu video chuẩn, bộ kiểm thử đơn vị và tích h�
 8. G. Liguori and American College of Sports Medicine (ACSM), *ACSM's Guidelines for Exercise Testing and Prescription*, 11th ed. Philadelphia, PA, USA: Wolters Kluwer, 2021.
 9. B. E. Ainsworth *et al.*, "2011 Compendium of Physical Activities: A Second Update of Codes and MET Values," *Medicine & Science in Sports & Exercise*, vol. 43, no. 8, pp. 1575–1581, Aug. 2011.
 10. World Health Organization (WHO), *Obesity: Preventing and Managing the Global Epidemic*, WHO Technical Report Series 894, Geneva, Switzerland, 2000.
+11. Qualcomm AI Research, *QEVD-FIT-COACH: Qualcomm Exercise Video Dataset Benchmark for Real-Time Fitness Coaching*, Hugging Face Open Dataset (`Voxel51/qualcomm-exercise-video-dataset-benchmark`), 2024–2025.

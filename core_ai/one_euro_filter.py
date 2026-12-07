@@ -1,4 +1,5 @@
 import math
+from core_ai.geometry import BIOMECHANICS_CONFIG
 
 
 class LowPassFilter:
@@ -24,15 +25,25 @@ class LowPassFilter:
 class OneEuroFilter:
     """
     Bộ lọc thích nghi vận tốc 1€ Filter (Casiez et al., CHI 2012):
-    - Khử nhiễu rung giật (jitter) tọa độ khớp xương khi giữ tĩnh / chuyển động chậm.
-    - Mở rộng băng thông tức thì khi chuyển động nhanh để triệt tiêu độ trễ pha (phase lag).
+    - Hiệu chuẩn theo thang tọa độ chuẩn hóa [0, 1] (min_cutoff=1.35 Hz, beta=6.0, d_cutoff=1.0 Hz):
+      khử >80% nhiễu rung giật khi giữ tĩnh nhưng mở rộng băng thông kịp thời khi hạ/đẩy nhanh,
+      tránh hiện tượng làm phẳng đỉnh góc khớp (over-damping).
     - Tự động reset trạng thái nếu điểm khớp bị khuất (staleness > max_gap_sec) tránh kéo bóng ma.
     """
-    def __init__(self, t0=0.0, x0=0.0, min_cutoff=1.35, beta=0.04, d_cutoff=1.0, max_gap_sec=0.35):
-        self.min_cutoff = float(min_cutoff)
-        self.beta = float(beta)
-        self.d_cutoff = float(d_cutoff)
-        self.max_gap_sec = float(max_gap_sec)
+    def __init__(
+        self,
+        t0=0.0,
+        x0=0.0,
+        min_cutoff=None,
+        beta=None,
+        d_cutoff=None,
+        max_gap_sec=None,
+    ):
+        cfg = BIOMECHANICS_CONFIG["filter"]
+        self.min_cutoff = float(cfg["min_cutoff"] if min_cutoff is None else min_cutoff)
+        self.beta = float(cfg["beta"] if beta is None else beta)
+        self.d_cutoff = float(cfg["d_cutoff"] if d_cutoff is None else d_cutoff)
+        self.max_gap_sec = float(cfg["max_gap_sec"] if max_gap_sec is None else max_gap_sec)
         self.x_filter = LowPassFilter()
         self.dx_filter = LowPassFilter()
         self.t_prev = float(t0)
@@ -67,14 +78,14 @@ class OneEuroFilter:
             self.dx_filter.hat_x_prev = 0.0
             return x_val
 
-        if te <= 0.0:
-            te = 0.001
+        if te <= 0.0005:
+            te = 0.008
 
         # Ước lượng vận tốc đạo hàm bậc 1
         dx = (x_val - self.hat_x_prev) / te
         edx = self.dx_filter.filter(dx, self._alpha(self.d_cutoff, te))
 
-        # Tần số cắt thích nghi tuyến tính theo tốc độ góc / dài
+        # Tần số cắt thích nghi tuyến tính theo tốc độ dịch chuyển chuẩn hóa
         cutoff = self.min_cutoff + self.beta * abs(edx)
 
         # Lọc giá trị tín hiệu
