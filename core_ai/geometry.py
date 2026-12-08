@@ -119,6 +119,7 @@ def fuse_bilateral_angle(
     min_valid_angle=12.0,
     single_side_symmetry=96.0,
     prev_angle=None,
+    mode="guarded",
 ):
     """
     Hợp nhất góc khớp song phương liên tục (Smooth Softmax Visibility Fusion + Continuity Glitch Guard):
@@ -134,11 +135,16 @@ def fuse_bilateral_angle(
     r_ok = (r_vis >= vis_thresh) and (r_angle >= min_valid_angle)
 
     if l_ok and r_ok:
+        if mode == "legacy":
+            if abs(l_vis - r_vis) > 0.15:
+                return (l_angle if l_vis >= r_vis else r_angle), single_side_symmetry
+            fused = (l_angle * l_vis + r_angle * r_vis) / (l_vis + r_vis)
+            return fused, max(0.0, 100.0 - abs(l_angle - r_angle) * 1.8)
         dv = max(-2.0, min(2.0, float(l_vis) - float(r_vis)))
         w_l = 1.0 / (1.0 + math.exp(-k_temp * dv))
         w_r = 1.0 - w_l
 
-        if prev_angle is not None and abs(l_angle - r_angle) > cfg["glitch_diff_deg"]:
+        if mode == "guarded" and prev_angle is not None and abs(l_angle - r_angle) > cfg["glitch_diff_deg"]:
             dl = abs(l_angle - prev_angle)
             dr = abs(r_angle - prev_angle)
             if dl > cfg["glitch_jump_deg"] and dr < cfg["glitch_stable_deg"]:

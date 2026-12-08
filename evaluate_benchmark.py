@@ -215,7 +215,7 @@ def _generate_synthetic_sequence(scenario: str, fps: float = 30.0, jitter_px: fl
     return frames, expected_reps, False, exercise, view_angle
 
 
-def _evaluate_synthetic_clip(frames, exercise: str, filter_mode: str = "one_euro", fps: float = 30.0):
+def _evaluate_synthetic_clip(frames, exercise: str, filter_mode: str = "one_euro", fps: float = 30.0, evaluator=None):
     """
     Evaluate synthetic landmark sequence using NORMALIZED [0, 1] filtering (1:1 identical to PoseDetector & JS SDK).
     filter_mode: 'one_euro' | 'ema' | 'none'
@@ -223,6 +223,9 @@ def _evaluate_synthetic_clip(frames, exercise: str, filter_mode: str = "one_euro
     img_shape = (720, 1280, 3)
     h, w = float(img_shape[0]), float(img_shape[1])
     engine = BiomechanicsEngine(exercise_type=exercise, use_filter=False, enable_pose_detector=False)
+    if evaluator is not None:
+        engine.register_exercise(exercise, evaluator)
+        engine.set_exercise(exercise)
     fcfg = BIOMECHANICS_CONFIG["filter"]
 
     if filter_mode == "one_euro":

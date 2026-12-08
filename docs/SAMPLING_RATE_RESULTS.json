@@ -1,0 +1,68 @@
+[
+  {
+    "fps": 24,
+    "mode": "frames",
+    "seeds": 20,
+    "tp": 23,
+    "fp": 0,
+    "fn": 17,
+    "precision": 1.0,
+    "recall": 0.575,
+    "f1": 0.7302
+  },
+  {
+    "fps": 24,
+    "mode": "elapsed",
+    "seeds": 20,
+    "tp": 40,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  {
+    "fps": 30,
+    "mode": "frames",
+    "seeds": 20,
+    "tp": 38,
+    "fp": 0,
+    "fn": 2,
+    "precision": 1.0,
+    "recall": 0.95,
+    "f1": 0.9744
+  },
+  {
+    "fps": 30,
+    "mode": "elapsed",
+    "seeds": 20,
+    "tp": 40,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  {
+    "fps": 60,
+    "mode": "frames",
+    "seeds": 20,
+    "tp": 39,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.975,
+    "f1": 0.9873
+  },
+  {
+    "fps": 60,
+    "mode": "elapsed",
+    "seeds": 20,
+    "tp": 40,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  }
+]

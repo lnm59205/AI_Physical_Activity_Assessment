@@ -20,9 +20,12 @@ class SquatEvaluator(BaseExercise):
     - Phát hiện lỗi chụm gối (Frontal Knee Valgus) khi quay góc trực diện.
     - Máy trạng thái trễ 5 pha (5-State Hysteresis FSM) đồng bộ 100% với lõi WebGL JS.
     """
-    def __init__(self):
+    def __init__(self, *, fusion_mode="guarded"):
         super().__init__(name="Squat", exercise_id="squat")
         self.cfg = BIOMECHANICS_CONFIG["squat"]
+        if fusion_mode not in {"legacy", "softmax", "guarded"}:
+            raise ValueError(f"Unknown fusion mode: {fusion_mode}")
+        self.fusion_mode = fusion_mode
         self.meta.update({
             "name": "Squat Kỹ Thuật",
             "validDepthMin": self.cfg["valid_depth_min"],
@@ -47,6 +50,15 @@ class SquatEvaluator(BaseExercise):
         self.last_valid_pose_time = 0.0
         self.prev_filtered_knee = None
         self.has_standing_baseline = False
+        self.depth_view_limited = False
+
+    def to_telemetry_dict(self, has_person=True):
+        packet = super().to_telemetry_dict(has_person)
+        packet["depth_view_limited"] = bool(has_person and self.depth_view_limited)
+        if packet["depth_view_limited"] and self.has_standing_baseline and packet["feedback_code"] == "READY":
+            packet["feedback"] = "Đổi sang góc chéo hoặc góc ngang để chấm độ sâu squat."
+            packet["feedback_code"] = "SQUAT_VIEW_LIMITED"
+        return packet
 
     def _abort_active_rep(self, msg="Stand tall to start.", hud_msg="Rep timed out - Reset to READY"):
         if self.state in ("DOWN", "BOTTOM", "UP"):
@@ -66,6 +78,7 @@ class SquatEvaluator(BaseExercise):
     def evaluate(self, landmarks, img_shape, current_time=0.0):
         self.rep_just_completed = False
         self.last_rep_detail = None
+        self.depth_view_limited = False
         now = current_time if current_time > 0 else time.time()
         cfg = self.cfg
 
@@ -135,8 +148,13 @@ class SquatEvaluator(BaseExercise):
             min_valid_angle=cfg["min_valid_angle"],
             single_side_symmetry=cfg["single_side_symmetry"],
             prev_angle=self.prev_filtered_knee,
+            mode=self.fusion_mode,
         )
-        knee_angle = apply_slew_rate_guard(raw_knee, self.prev_filtered_knee, dt_sec)
+        knee_angle = (
+            apply_slew_rate_guard(raw_knee, self.prev_filtered_knee, dt_sec)
+            if self.fusion_mode == "guarded"
+            else raw_knee
+        )
         self.prev_filtered_knee = knee_angle
 
         if left_vis >= cfg["vis_bilateral_thresh"] and right_vis >= cfg["vis_bilateral_thresh"] and l_sh and l_hip and r_sh and r_hip:
@@ -201,6 +219,7 @@ class SquatEvaluator(BaseExercise):
                 and sh_span > cfg["frontal_sh_span_factor"] * torso_len
                 and ankle_span > cfg["frontal_ankle_span_factor"] * torso_len
             )
+            self.depth_view_limited = is_frontal_stance
             has_knee_valgus = (
                 is_frontal_stance
                 and knee_angle < cfg["valgus_knee_max_angle"]

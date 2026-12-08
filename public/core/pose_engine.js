@@ -113,6 +113,7 @@
       min_attempt_angle: 116.0,
       plank_body_min_angle: 145.0,
       plank_fail_ratio: 0.35,
+      posture_max_sample_gap_sec: 0.12,
       fsm_timeout_sec: 5.0,
       lost_person_timeout_sec: 1.0,
       calories_per_rep: 0.42
@@ -433,6 +434,7 @@
       this.postureErrorFrames = 0;
       this.valgusFrames = 0;
       this.hasStandingBaseline = false;
+      this.depthViewLimited = false;
       this.repStartTime = 0;
       this.lastValidPoseTime = 0;
       this.prevFilteredKnee = null;
@@ -557,6 +559,7 @@
 
       // Frontal Knee Valgus Detection (1:1 synced with Python)
       let hasKneeValgus = false;
+      this.depthViewLimited = false;
       if (lSh && rSh && lKnee && rKnee && lAnkle && rAnkle) {
         const shSpan = Math.abs(lSh.mx - rSh.mx);
         const ankleSpan = Math.abs(lAnkle.mx - rAnkle.mx);
@@ -567,6 +570,7 @@
           shSpan > cfg.frontal_sh_span_factor * torsoLen &&
           ankleSpan > cfg.frontal_ankle_span_factor * torsoLen
         );
+        this.depthViewLimited = isFrontal;
         if (isFrontal && kneeAngle < cfg.valgus_knee_max_angle && kneeSpan < ankleSpan * cfg.valgus_knee_to_ankle_ratio) {
           hasKneeValgus = true;
         }
@@ -795,8 +799,10 @@
     _packet(primaryAngle, torsoAngle, symmetryScore, repJustCompleted, lastRepDetail, hasPerson = true) {
       const pAngle = Math.round(primaryAngle * 10) / 10;
       const isValidDepth = hasPerson && pAngle >= this.meta.validDepthMin && pAngle <= this.meta.validDepthMax;
+      const adviseView = hasPerson && primaryAngle > 0 && this.depthViewLimited && this.hasStandingBaseline && this.feedbackCode === 'READY';
       return {
         exercise: 'squat',
+        depth_view_limited: hasPerson && primaryAngle > 0 && this.depthViewLimited,
         exercise_meta: this.meta,
         has_person: hasPerson,
         state: this.state,
@@ -809,8 +815,8 @@
         torso_angle: Math.round(torsoAngle * 10) / 10,
         symmetry_score: Math.round(symmetryScore),
         calories: Math.round(this.repsCount * this.meta.caloriesPerRep * 100) / 100,
-        feedback: this.feedback,
-        feedback_code: this.feedbackCode,
+        feedback: adviseView ? 'Đổi sang góc chéo hoặc góc ngang để chấm độ sâu squat.' : this.feedback,
+        feedback_code: adviseView ? 'SQUAT_VIEW_LIMITED' : this.feedbackCode,
         rep_just_completed: repJustCompleted,
         last_rep_detail: lastRepDetail
       };
@@ -847,8 +853,7 @@
       this.invalidRepsCount = 0;
       this.minDepthAngle = 180.0;
       this.minBodyAngle = 180.0;
-      this.downFrames = 0;
-      this.postureErrorFrames = 0;
+      this._resetPostureWindow();
       this.hasPlankBaseline = false;
       this.wristAnchorLeft = null;
       this.wristAnchorRight = null;
@@ -868,6 +873,7 @@
       const cfg = this.cfg;
 
       if (!lm) {
+        this.postureSample = null;
         this.prevFilteredElbow = null;
         if (this.state !== 'READY' && this.lastValidPoseTime > 0 && (nowSec - this.lastValidPoseTime) >= cfg.lost_person_timeout_sec) {
           this._abortActiveRep();
@@ -1058,22 +1064,22 @@
           this.repStartTime = nowSec;
           this.minDepthAngle = elbowAngle;
           this.minBodyAngle = bodyAngle;
-          this.downFrames = 1;
-          const hasSag = !isFrontView && hasFullPlankChain && bodyAngle < cfg.plank_body_min_angle;
-          this.postureErrorFrames = hasSag ? 1 : 0;
+          this._resetPostureWindow();
+          const observedAngle = !isFrontView && hasFullPlankChain ? bodyAngle : null;
+          this._observePosture(nowSec, observedAngle);
+          const hasSag = observedAngle !== null && observedAngle < cfg.plank_body_min_angle;
           this._captureWristAnchors(lWr, rWr, lVis, rVis);
           this.feedback = 'Đang hạ ngực... Giữ trục lưng - hông thẳng.';
           this.feedbackCode = 'DESCENDING';
           this.isFormCorrect = !hasSag;
         }
       } else if (this.state === 'DOWN') {
-        this.downFrames++;
+        this._observePosture(nowSec, !isFrontView && hasFullPlankChain ? bodyAngle : null);
         if (elbowAngle < this.minDepthAngle) this.minDepthAngle = elbowAngle;
         if (hasFullPlankChain && bodyAngle < this.minBodyAngle) this.minBodyAngle = bodyAngle;
 
         const hasSagging = !isFrontView && hasFullPlankChain && bodyAngle < cfg.plank_body_min_angle;
         if (hasSagging) {
-          this.postureErrorFrames++;
           this.isFormCorrect = false;
           this.feedback = 'Tránh võng lưng hoặc nhô mông! Siết chặt cơ bụng.';
           this.feedbackCode = 'FORM_WARN';
@@ -1092,10 +1098,9 @@
           this.feedbackCode = 'ASCENDING';
         }
       } else if (this.state === 'BOTTOM') {
-        this.downFrames++;
+        this._observePosture(nowSec, !isFrontView && hasFullPlankChain ? bodyAngle : null);
         if (elbowAngle < this.minDepthAngle) this.minDepthAngle = elbowAngle;
         if (hasFullPlankChain && bodyAngle < this.minBodyAngle) this.minBodyAngle = bodyAngle;
-        if (!isFrontView && hasFullPlankChain && bodyAngle < cfg.plank_body_min_angle) this.postureErrorFrames++;
 
         if (elbowAngle > Math.max(cfg.bottom_to_up_min_angle, this.minDepthAngle + cfg.bottom_to_up_delta)) {
           this.state = 'UP';
@@ -1116,8 +1121,7 @@
             const postureFailed = (
               !isFrontView &&
               hasFullPlankChain &&
-              this.downFrames > 0 &&
-              (this.postureErrorFrames / this.downFrames) > cfg.plank_fail_ratio
+              this._postureRatio() > cfg.plank_fail_ratio
             );
             const unnaturalAngle = this.minDepthAngle < cfg.valid_depth_min;
             const shallowDepth = this.minDepthAngle > cfg.valid_depth_max;
@@ -1177,6 +1181,8 @@
                 quality: repQuality
               };
             }
+            lastRepDetail.posture_error_ratio = Math.round(this._postureRatio() * 10000) / 10000;
+            lastRepDetail.posture_observed_sec = Math.round(this.postureObservedSec * 1000) / 1000;
             this.repDetails.push(lastRepDetail);
             repJustCompleted = true;
             this._updateOverallFormScore();
@@ -1185,13 +1191,42 @@
           this.state = 'READY';
           this.minDepthAngle = 180.0;
           this.minBodyAngle = 180.0;
-          this.downFrames = 0;
-          this.postureErrorFrames = 0;
+          this._resetPostureWindow();
           this._captureWristAnchors(lWr, rWr, lVis, rVis);
         }
       }
 
       return this._packet(elbowAngle, bodyAngle, symmetryScore, repJustCompleted, lastRepDetail, true);
+    }
+
+    _resetPostureWindow() {
+      this.postureObservedSec = 0;
+      this.postureErrorSec = 0;
+      this.postureSample = null;
+    }
+
+    _observePosture(timestamp, angle) {
+      if (angle === null) {
+        this.postureSample = null;
+        return;
+      }
+      const offset = angle - this.cfg.plank_body_min_angle;
+      const previous = this.postureSample;
+      this.postureSample = [timestamp, offset];
+      if (previous === null) return;
+      const dt = timestamp - previous[0];
+      if (dt <= 0 || dt > this.cfg.posture_max_sample_gap_sec) return;
+      this.postureObservedSec += dt;
+      const prevOffset = previous[1];
+      if (prevOffset < 0 && offset < 0) {
+        this.postureErrorSec += dt;
+      } else if ((prevOffset < 0) !== (offset < 0)) {
+        this.postureErrorSec += dt * Math.max(-prevOffset, -offset) / Math.abs(prevOffset - offset);
+      }
+    }
+
+    _postureRatio() {
+      return this.postureObservedSec ? this.postureErrorSec / this.postureObservedSec : 0;
     }
 
     _captureWristAnchors(lWr, rWr, lVis, rVis) {
@@ -1209,8 +1244,7 @@
         this.state = 'READY';
         this.minDepthAngle = 180.0;
         this.minBodyAngle = 180.0;
-        this.downFrames = 0;
-        this.postureErrorFrames = 0;
+        this._resetPostureWindow();
         this.repStartTime = 0;
       }
     }
@@ -1408,6 +1442,12 @@
       this.renderer = new SkeletonCanvasRenderer();
       this._latencySamplesMs = [];
       this._fpsSamples = [];
+      this._streamLatencySamplesMs = [];
+      this._streamResultTimes = [];
+      this._streamSentAt = null;
+      this._localPoseError = null;
+      this._submittedVideoTime = null;
+      this._localTrackerEpoch = 0;
 
       // Media & Transport state
       this.videoEl = options.videoElement || null;
@@ -1577,24 +1617,44 @@
     }
 
     getPerformanceReport() {
-      const sortedLat = this._latencySamplesMs.slice().sort((a, b) => a - b);
+      const local = this.isClientGpuHealthy();
+      const samples = local ? this._latencySamplesMs : this._streamLatencySamplesMs;
+      const sortedLat = samples.slice().sort((a, b) => a - b);
       const pct = (arr, p) => {
-        if (!arr.length) return 0;
+        if (!arr.length) return null;
         const idx = (arr.length - 1) * (p / 100);
         const lo = Math.floor(idx), hi = Math.ceil(idx);
         return lo === hi ? arr[lo] : arr[lo] + (arr[hi] - arr[lo]) * (idx - lo);
       };
-      const meanFps = this._fpsSamples.length
-        ? this._fpsSamples.reduce((a, b) => a + b, 0) / this._fpsSamples.length
-        : this.smoothFps;
-      return {
-        engine: this.isClientGpuHealthy() ? 'webgl_gpu' : 'websocket_fallback',
-        resolution: this.videoEl ? `${this.videoEl.videoWidth || 0}x${this.videoEl.videoHeight || 0}` : '0x0',
-        sample_count: sortedLat.length,
-        mean_fps: Math.round(meanFps * 10) / 10,
-        latency_p50_ms: Math.round(pct(sortedLat, 50) * 100) / 100,
-        latency_p95_ms: Math.round(pct(sortedLat, 95) * 100) / 100
+      const streamTimes = this._streamResultTimes;
+      const streamSpanMs = streamTimes.length > 1 ? streamTimes.at(-1) - streamTimes[0] : 0;
+      const meanFps = local
+        ? (this._fpsSamples.length ? this._fpsSamples.reduce((a, b) => a + b, 0) / this._fpsSamples.length : null)
+        : (streamSpanMs > 0 ? 1000 * (streamTimes.length - 1) / streamSpanMs : null);
+      const roundedMs = (p) => {
+        const value = pct(sortedLat, p);
+        return value === null ? null : Math.round(value * 100) / 100;
       };
+      return {
+        engine: local ? 'webgl_gpu' : 'websocket_fallback',
+        resolution: this.videoEl ? `${this.videoEl.videoWidth || 0}x${this.videoEl.videoHeight || 0}` : '0x0',
+        sample_scope: local ? 'local_pose_send' : 'websocket_jpeg_roundtrip',
+        local_pose_error: this._localPoseError,
+        sample_count: sortedLat.length,
+        fps_window_count: local ? this._fpsSamples.length : 0,
+        mean_fps: meanFps === null ? null : Math.round(meanFps * 10) / 10,
+        latency_p50_ms: roundedMs(50),
+        latency_p95_ms: roundedMs(95)
+      };
+    }
+
+    resetPerformanceCounters() {
+      this._latencySamplesMs.length = 0;
+      this._fpsSamples.length = 0;
+      this._streamLatencySamplesMs.length = 0;
+      this._streamResultTimes.length = 0;
+      this.fpsCounter = 0;
+      this.lastFpsWindowTs = performance.now();
     }
 
     isClientGpuHealthy() {
@@ -1760,6 +1820,7 @@
     }
 
     stop() {
+      this._localTrackerEpoch++;
       if (this.webcamStream) {
         this.webcamStream.getTracks().forEach(t => t.stop());
         this.webcamStream = null;
@@ -1816,16 +1877,23 @@
       this.isClientGpuActive = false;
       this.lastGpuResultTs = 0;
       this.isPoseProcessing = false;
+      this.resetPerformanceCounters();
+      this._streamSentAt = null;
+      this._localPoseError = null;
+      this._submittedVideoTime = null;
 
       // 1. Open WebSocket immediately for zero-wait initial tracking + server rep sync
       this._initWebSocket();
 
       // 2. Start Local MediaPipe BlazePose GPU Engine if loaded
       if (typeof global.Pose === 'undefined') {
+        this._localPoseError = 'MediaPipe Pose script is unavailable';
         return;
       }
 
       try {
+        const epoch = ++this._localTrackerEpoch;
+        const running = () => this.isStreaming && this._localTrackerEpoch === epoch;
         if (!this.poseInstance) {
           this.poseInstance = new global.Pose({
             locateFile: (file) => `${this.options.mediapipeBasePath}${file}`
@@ -1840,32 +1908,45 @@
           });
         }
 
-        this.poseInstance.onResults((res) => this._onGpuPoseResults(res));
+        const pose = this.poseInstance;
+        pose.onResults((res) => { if (running()) this._onGpuPoseResults(res); });
 
-        const loop = async () => {
-          if (!this.isStreaming) return;
+        let processedFrame = null;
+        const switchToStream = (err) => {
+          if (!running()) return;
+          this._localTrackerEpoch++;
+          this._localPoseError = String(err?.message || err);
+          this.isClientGpuActive = false;
+          this.isPoseProcessing = false;
+          this.poseInstance = null;
+          this._sendNextWsFrame();
+        };
+        const loop = () => {
+          if (!running()) return;
 
-          // Watchdog: recover automatically if WASM/WebGL stalls > 600ms
-          if (this.isPoseProcessing && (performance.now() - this.poseStartTs > 600)) {
-            this.isPoseProcessing = false;
-            if (!this.isClientGpuHealthy() && !this.isSendingWsFrame) {
-              this._sendNextWsFrame();
-            }
+          // Allow initial model loading, then detect a stalled send without awaiting it.
+          const timeoutMs = this._latencySamplesMs.length ? 2000 : 10000;
+          if (this.isPoseProcessing && performance.now() - this.poseStartTs > timeoutMs) {
+            switchToStream(`MediaPipe did not return within ${timeoutMs} ms`);
+            return;
           }
 
           if (this.videoEl && this.videoEl.readyState >= 2 && this.videoEl.videoWidth > 0 && !this.isPoseProcessing) {
-            this.isPoseProcessing = true;
-            this.poseStartTs = performance.now();
-            try {
-              await this.poseInstance.send({ image: this.videoEl });
-              this.lastInferenceLatencyMs = performance.now() - this.poseStartTs;
-              this._latencySamplesMs.push(this.lastInferenceLatencyMs);
-              if (this._latencySamplesMs.length > 300) this._latencySamplesMs.shift();
-            } catch (gpuErr) {
-              this.isClientGpuActive = false;
-              if (!this.isSendingWsFrame) this._sendNextWsFrame();
-            } finally {
-              this.isPoseProcessing = false;
+            const frameNumber = this.videoEl.getVideoPlaybackQuality?.().totalVideoFrames;
+            const frameKey = frameNumber > 0 ? `frame:${frameNumber}` : `time:${this.videoEl.currentTime}`;
+            if (frameKey !== processedFrame) {
+              processedFrame = frameKey;
+              this.isPoseProcessing = true;
+              this.poseStartTs = performance.now();
+              this._submittedVideoTime = 1 + this.videoEl.currentTime;
+              Promise.resolve().then(() => pose.send({ image: this.videoEl })).then(() => {
+                if (!running()) return;
+                this.lastInferenceLatencyMs = performance.now() - this.poseStartTs;
+                this._latencySamplesMs.push(this.lastInferenceLatencyMs);
+                if (this._latencySamplesMs.length > 300) this._latencySamplesMs.shift();
+              }).catch(switchToStream).finally(() => {
+                if (running()) this.isPoseProcessing = false;
+              });
             }
           }
 
@@ -1876,13 +1957,14 @@
 
         this.animFrameId = requestAnimationFrame(loop);
       } catch (initErr) {
+        this._localPoseError = String(initErr?.message || initErr);
         console.warn('[StreakFitEngine] Local WebGL Pose fallback to WebSocket stream:', initErr);
       }
     }
 
     _onGpuPoseResults(results) {
       const nowMs = performance.now();
-      const nowSec = nowMs / 1000.0;
+      const nowSec = this._submittedVideoTime ?? nowMs / 1000.0;
       this.isClientGpuActive = true;
       this.lastGpuResultTs = nowMs;
 
@@ -2005,6 +2087,14 @@
             if (this.wsFrameTimer) clearTimeout(this.wsFrameTimer);
 
             if (!this.isClientGpuHealthy()) {
+              const receivedAt = performance.now();
+              if (this._streamSentAt !== null) {
+                this._streamLatencySamplesMs.push(receivedAt - this._streamSentAt);
+                this._streamResultTimes.push(receivedAt);
+                if (this._streamLatencySamplesMs.length > 300) this._streamLatencySamplesMs.shift();
+                if (this._streamResultTimes.length > 300) this._streamResultTimes.shift();
+              }
+              this._streamSentAt = null;
               const ev = this.getActiveEvaluator();
               const prevValid = ev.repsCount;
               const prevInvalid = ev.invalidRepsCount;
@@ -2031,7 +2121,8 @@
                 symmetry_score: data.symmetry_score || 96,
                 calories: data.calories || 0,
                 feedback: this.isCalibrating ? 'Đang hiệu chuẩn khung xương...' : (data.feedback || 'Đang theo dõi...'),
-                feedback_code: data.has_person === false ? 'NO_PERSON' : (data.is_form_correct === false ? 'FORM_WARN' : 'READY'),
+                feedback_code: data.feedback_code || (data.has_person === false ? 'NO_PERSON' : (data.is_form_correct === false ? 'FORM_WARN' : 'READY')),
+                depth_view_limited: Boolean(data.depth_view_limited),
                 rep_just_completed: repJustDone
               }, data.fps || 30, 'stream');
 
@@ -2040,14 +2131,14 @@
               if (data.daily_completed !== undefined) this._emit('serverSync', data);
 
               if (this.isStreaming) {
-                requestAnimationFrame(() => this._sendNextWsFrame());
+                this.wsFrameTimer = setTimeout(() => this._sendNextWsFrame(), 0);
               }
             }
           }
         } catch (err) {
           this.isSendingWsFrame = false;
           if (this.isStreaming && !this.isClientGpuHealthy()) {
-            requestAnimationFrame(() => this._sendNextWsFrame());
+            this.wsFrameTimer = setTimeout(() => this._sendNextWsFrame(), 0);
           }
         }
       };
@@ -2073,7 +2164,9 @@
         this.captureCanvas = document.createElement('canvas');
         this.captureCtx = this.captureCanvas.getContext('2d');
       }
-      const tw = 320, th = 240;
+      const scale = Math.min(1, 320 / Math.max(this.videoEl.videoWidth, this.videoEl.videoHeight));
+      const tw = Math.max(2, 2 * Math.round(this.videoEl.videoWidth * scale / 2));
+      const th = Math.max(2, 2 * Math.round(this.videoEl.videoHeight * scale / 2));
       if (this.captureCanvas.width !== tw || this.captureCanvas.height !== th) {
         this.captureCanvas.width = tw;
         this.captureCanvas.height = th;
@@ -2086,17 +2179,28 @@
           return;
         }
         if (blob) {
-          try { this.ws.send(blob); } catch (e) { this.isSendingWsFrame = false; }
+          try {
+            const socket = this.ws;
+            this._streamSentAt = performance.now();
+            socket.send(blob);
+            if (this.wsFrameTimer) clearTimeout(this.wsFrameTimer);
+            this.wsFrameTimer = setTimeout(() => {
+              if (this.ws !== socket || !this.isStreaming) return;
+              this._streamSentAt = null;
+              this.isSendingWsFrame = false;
+              socket.onclose = null;
+              socket.close();
+              this._initWebSocket();
+            }, 5000);
+          } catch (e) {
+            this._streamSentAt = null;
+            this.isSendingWsFrame = false;
+          }
         } else {
           this.isSendingWsFrame = false;
         }
       }, 'image/jpeg', 0.58);
 
-      if (this.wsFrameTimer) clearTimeout(this.wsFrameTimer);
-      this.wsFrameTimer = setTimeout(() => {
-        this.isSendingWsFrame = false;
-        if (this.isStreaming && !this.isClientGpuHealthy()) this._sendNextWsFrame();
-      }, 85);
     }
 
     buildSnapshot(raw, fpsVal, engineTag) {
@@ -2105,14 +2209,16 @@
       const invalidReps = Number(raw.invalid_reps_count) || 0;
       const progressPct = Math.min(100, Math.round((reps / Math.max(1, targetReps)) * 100));
       const repsRemaining = Math.max(0, targetReps - reps);
-      const latencyMs = engineTag === 'gpu' ? Math.round(this.lastInferenceLatencyMs * 10) / 10 : 15.0;
+      const lastSample = engineTag === 'gpu' ? this._latencySamplesMs.at(-1) : this._streamLatencySamplesMs.at(-1);
+      const latencyMs = lastSample === undefined ? null : Math.round(lastSample * 10) / 10;
+      const fps = Number.isFinite(fpsVal) && fpsVal > 0 ? Math.round(fpsVal) : null;
 
       const snap = {
         schema_version: '2.0',
         engine: engineTag,
-        fps: Math.round(fpsVal || 60),
+        fps,
         latency_ms: latencyMs,
-        fps_badge: `${latencyMs}ms | ${Math.round(fpsVal || 60)} FPS (${engineTag.toUpperCase()})`,
+        fps_badge: `${latencyMs === null ? '–' : `${latencyMs}ms`} | ${fps ?? '–'} FPS (${engineTag.toUpperCase()})`,
         workout_seconds: this.workoutSeconds,
         formatted_time: this.formatSeconds(this.workoutSeconds),
         is_streaming: this.isStreaming,
@@ -2130,6 +2236,7 @@
         form_score: Number(raw.form_score ?? 100),
         is_form_correct: raw.is_form_correct !== false,
         is_valid_depth: Boolean(raw.is_valid_depth),
+        depth_view_limited: Boolean(raw.depth_view_limited),
         primary_angle: Number(raw.primary_angle) || 0,
         torso_angle: Number(raw.torso_angle) || 0,
         symmetry_score: Number(raw.symmetry_score ?? 100),

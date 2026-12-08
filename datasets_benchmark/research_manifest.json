@@ -1,0 +1,752 @@
+{
+  "cfrep_revision": "da6cc27faad9abb49134bd5ae0e7c96915b76f8e",
+  "exclusions": [
+    {
+      "id": "squat_side_m2_9_3",
+      "reason": "overlapping or inverted source annotation intervals"
+    },
+    {
+      "id": "squat_diag_w4_10_3",
+      "reason": "overlapping or inverted source annotation intervals"
+    }
+  ],
+  "clips": [
+    {
+      "id": "squat_side_m1_12_0",
+      "source": "CFRep",
+      "participant": "m1",
+      "exercise": "squat",
+      "view": "side",
+      "file": "../research_data/cfrep_sources/squat_side_m1_12_0.mp4",
+      "label_file": "squat_side_m1_12_0_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "label_sha256": "92d49583a81a0b00ce31399719fa1d4c7cb3bfe2053ef55cb1447151f9ecf7ba",
+      "events": [
+        {
+          "time_sec": 1.6,
+          "valid": true
+        },
+        {
+          "time_sec": 3.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.5,
+          "valid": true
+        },
+        {
+          "time_sec": 6.0,
+          "valid": true
+        },
+        {
+          "time_sec": 7.4,
+          "valid": true
+        },
+        {
+          "time_sec": 8.9,
+          "valid": true
+        },
+        {
+          "time_sec": 10.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 12.0,
+          "valid": true
+        },
+        {
+          "time_sec": 13.6,
+          "valid": true
+        },
+        {
+          "time_sec": 15.2333,
+          "valid": true
+        },
+        {
+          "time_sec": 17.0,
+          "valid": true
+        },
+        {
+          "time_sec": 18.7333,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_m3_11_0",
+      "source": "CFRep",
+      "participant": "m3",
+      "exercise": "squat",
+      "view": "side",
+      "file": "../research_data/cfrep_sources/squat_side_m3_11_0.mp4",
+      "label_file": "squat_side_m3_11_0_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "label_sha256": "287cf04b946578e1d7d11f7478cfb06a15e65bdaba4adf26a991c0aeb2830852",
+      "events": [
+        {
+          "time_sec": 1.7,
+          "valid": true
+        },
+        {
+          "time_sec": 3.0,
+          "valid": true
+        },
+        {
+          "time_sec": 4.2333,
+          "valid": true
+        },
+        {
+          "time_sec": 5.7,
+          "valid": true
+        },
+        {
+          "time_sec": 7.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 8.6667,
+          "valid": true
+        },
+        {
+          "time_sec": 10.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 11.4,
+          "valid": true
+        },
+        {
+          "time_sec": 12.8667,
+          "valid": true
+        },
+        {
+          "time_sec": 14.3333,
+          "valid": true
+        },
+        {
+          "time_sec": 15.5,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_m4_11_1",
+      "source": "CFRep",
+      "participant": "m4",
+      "exercise": "squat",
+      "view": "side",
+      "file": "../research_data/cfrep_sources/squat_side_m4_11_1.mp4",
+      "label_file": "squat_side_m4_11_1_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "label_sha256": "c1131ccb4aa7fe7ae400cd6c6a9cacd2307eca2a222bb62a8f05714a50940bd1",
+      "events": [
+        {
+          "time_sec": 1.3667,
+          "valid": false
+        },
+        {
+          "time_sec": 3.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.7,
+          "valid": true
+        },
+        {
+          "time_sec": 6.3,
+          "valid": true
+        },
+        {
+          "time_sec": 7.9,
+          "valid": true
+        },
+        {
+          "time_sec": 9.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 11.1,
+          "valid": true
+        },
+        {
+          "time_sec": 12.7333,
+          "valid": true
+        },
+        {
+          "time_sec": 14.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 16.2333,
+          "valid": true
+        },
+        {
+          "time_sec": 17.9,
+          "valid": true
+        },
+        {
+          "time_sec": 19.3,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_w1_12_0",
+      "source": "CFRep",
+      "participant": "w1",
+      "exercise": "squat",
+      "view": "side",
+      "file": "../research_data/cfrep_sources/squat_side_w1_12_0.mp4",
+      "label_file": "squat_side_w1_12_0_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "label_sha256": "adc12111732b72b2c46308e4247040910846f1a3483fdf133d6fb5227df5fc20",
+      "events": [
+        {
+          "time_sec": 3.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.7333,
+          "valid": true
+        },
+        {
+          "time_sec": 6.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 7.3667,
+          "valid": true
+        },
+        {
+          "time_sec": 8.7,
+          "valid": true
+        },
+        {
+          "time_sec": 10.1,
+          "valid": true
+        },
+        {
+          "time_sec": 11.5,
+          "valid": true
+        },
+        {
+          "time_sec": 12.8667,
+          "valid": true
+        },
+        {
+          "time_sec": 14.3333,
+          "valid": true
+        },
+        {
+          "time_sec": 15.7667,
+          "valid": true
+        },
+        {
+          "time_sec": 17.0667,
+          "valid": true
+        },
+        {
+          "time_sec": 18.4667,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_w2_12_0",
+      "source": "CFRep",
+      "participant": "w2",
+      "exercise": "squat",
+      "view": "side",
+      "file": "../research_data/cfrep_sources/squat_side_w2_12_0.mp4",
+      "label_file": "squat_side_w2_12_0_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "label_sha256": "73a5bd024a916d202d8685d3e390ff9d80f2bb468ed82a31f05d141af28ff0e8",
+      "events": [
+        {
+          "time_sec": 1.7667,
+          "valid": true
+        },
+        {
+          "time_sec": 3.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.6333,
+          "valid": true
+        },
+        {
+          "time_sec": 6.1667,
+          "valid": true
+        },
+        {
+          "time_sec": 8.0,
+          "valid": true
+        },
+        {
+          "time_sec": 9.5,
+          "valid": true
+        },
+        {
+          "time_sec": 11.2,
+          "valid": true
+        },
+        {
+          "time_sec": 12.8,
+          "valid": true
+        },
+        {
+          "time_sec": 14.6,
+          "valid": true
+        },
+        {
+          "time_sec": 16.3,
+          "valid": true
+        },
+        {
+          "time_sec": 18.0,
+          "valid": true
+        },
+        {
+          "time_sec": 19.7333,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_w4_7_6",
+      "source": "CFRep",
+      "participant": "w4",
+      "exercise": "squat",
+      "view": "side",
+      "file": "../research_data/cfrep_sources/squat_side_w4_7_6.mp4",
+      "label_file": "squat_side_w4_7_6_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "label_sha256": "117f7a4150d05ef8c2a05e84e2207302674ed6060a432a32728ffff385e6f113",
+      "events": [
+        {
+          "time_sec": 1.9333,
+          "valid": false
+        },
+        {
+          "time_sec": 3.4333,
+          "valid": false
+        },
+        {
+          "time_sec": 4.9,
+          "valid": true
+        },
+        {
+          "time_sec": 6.6,
+          "valid": true
+        },
+        {
+          "time_sec": 8.1,
+          "valid": true
+        },
+        {
+          "time_sec": 9.6667,
+          "valid": false
+        },
+        {
+          "time_sec": 11.1667,
+          "valid": false
+        },
+        {
+          "time_sec": 12.6667,
+          "valid": true
+        },
+        {
+          "time_sec": 14.3,
+          "valid": true
+        },
+        {
+          "time_sec": 15.9,
+          "valid": true
+        },
+        {
+          "time_sec": 17.5333,
+          "valid": false
+        },
+        {
+          "time_sec": 19.0667,
+          "valid": false
+        },
+        {
+          "time_sec": 20.5667,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_diag_m2_8_6",
+      "source": "CFRep",
+      "participant": "m2",
+      "exercise": "squat",
+      "view": "diagonal",
+      "file": "../research_data/cfrep_sources/squat_diag_m2_8_6.mp4",
+      "label_file": "squat_diag_m2_8_6_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "label_sha256": "b6db6065d58bae6ac1e19437ede0f92d55f792ffcaf44aeb450dee5052869e66",
+      "events": [
+        {
+          "time_sec": 3.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 4.7667,
+          "valid": false
+        },
+        {
+          "time_sec": 6.2,
+          "valid": true
+        },
+        {
+          "time_sec": 7.6,
+          "valid": false
+        },
+        {
+          "time_sec": 9.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 10.6667,
+          "valid": true
+        },
+        {
+          "time_sec": 12.2333,
+          "valid": true
+        },
+        {
+          "time_sec": 13.5333,
+          "valid": false
+        },
+        {
+          "time_sec": 15.0667,
+          "valid": true
+        },
+        {
+          "time_sec": 16.7667,
+          "valid": false
+        },
+        {
+          "time_sec": 18.2,
+          "valid": false
+        },
+        {
+          "time_sec": 19.8,
+          "valid": false
+        },
+        {
+          "time_sec": 21.6,
+          "valid": true
+        },
+        {
+          "time_sec": 23.0667,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_front_m2_13_0",
+      "source": "CFRep",
+      "participant": "m2",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/cfrep_sources/squat_front_m2_13_0.mp4",
+      "label_file": "squat_front_m2_13_0_res50_8xb64-20e_jhmdb-sub3-256x256.json",
+      "label_sha256": "dfb0b4160681234e3a22f852eac4dbe44689232032d5ad22f53d0f71627ef0b8",
+      "events": [
+        {
+          "time_sec": 1.7,
+          "valid": true
+        },
+        {
+          "time_sec": 3.2667,
+          "valid": true
+        },
+        {
+          "time_sec": 4.8333,
+          "valid": true
+        },
+        {
+          "time_sec": 6.5,
+          "valid": true
+        },
+        {
+          "time_sec": 8.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 9.8333,
+          "valid": true
+        },
+        {
+          "time_sec": 11.5,
+          "valid": true
+        },
+        {
+          "time_sec": 13.0,
+          "valid": true
+        },
+        {
+          "time_sec": 14.6333,
+          "valid": true
+        },
+        {
+          "time_sec": 16.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 18.1,
+          "valid": true
+        },
+        {
+          "time_sec": 19.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 21.1667,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_front_w4_12_0",
+      "source": "CFRep",
+      "participant": "w4",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/cfrep_sources/squat_front_w4_12_0.mp4",
+      "label_file": "squat_front_w4_12_0_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "label_sha256": "73bea0ebe79c1e9ea93bb11c826a6546a1b8d4bee1121c05d8f6c91a3b79efcd",
+      "events": [
+        {
+          "time_sec": 2.0,
+          "valid": true
+        },
+        {
+          "time_sec": 3.5667,
+          "valid": true
+        },
+        {
+          "time_sec": 5.2667,
+          "valid": true
+        },
+        {
+          "time_sec": 6.8,
+          "valid": true
+        },
+        {
+          "time_sec": 8.3667,
+          "valid": true
+        },
+        {
+          "time_sec": 9.9667,
+          "valid": true
+        },
+        {
+          "time_sec": 11.6,
+          "valid": true
+        },
+        {
+          "time_sec": 13.2,
+          "valid": true
+        },
+        {
+          "time_sec": 14.7,
+          "valid": true
+        },
+        {
+          "time_sec": 16.4,
+          "valid": true
+        },
+        {
+          "time_sec": 18.1,
+          "valid": true
+        },
+        {
+          "time_sec": 19.4333,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "qevd_0009_squat",
+      "source": "QEVD",
+      "participant": "0009",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0009.mp4",
+      "start_sec": 59.8,
+      "end_sec": 69.7,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 61.4,
+          "valid": null
+        },
+        {
+          "time_sec": 62.9,
+          "valid": null
+        },
+        {
+          "time_sec": 64.4,
+          "valid": null
+        },
+        {
+          "time_sec": 65.9,
+          "valid": null
+        },
+        {
+          "time_sec": 67.7,
+          "valid": null
+        },
+        {
+          "time_sec": 69.2,
+          "valid": null
+        }
+      ]
+    },
+    {
+      "id": "qevd_0013_squat",
+      "source": "QEVD",
+      "participant": "0013",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0013.mp4",
+      "start_sec": 63.3,
+      "end_sec": 72.0,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 64.4,
+          "valid": null
+        },
+        {
+          "time_sec": 65.6,
+          "valid": null
+        },
+        {
+          "time_sec": 67.4,
+          "valid": null
+        },
+        {
+          "time_sec": 69.5,
+          "valid": null
+        },
+        {
+          "time_sec": 71.0,
+          "valid": null
+        }
+      ]
+    },
+    {
+      "id": "qevd_0014_squat",
+      "source": "QEVD",
+      "participant": "0014",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0014.mp4",
+      "start_sec": 67.0,
+      "end_sec": 76.8,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 68.1,
+          "valid": null
+        },
+        {
+          "time_sec": 70.5,
+          "valid": null
+        },
+        {
+          "time_sec": 72.9,
+          "valid": null
+        },
+        {
+          "time_sec": 76.5,
+          "valid": null
+        }
+      ]
+    },
+    {
+      "id": "qevd_0016_squat",
+      "source": "QEVD",
+      "participant": "0016",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0016.mp4",
+      "start_sec": 62.6,
+      "end_sec": 72.6,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 64.1,
+          "valid": null
+        },
+        {
+          "time_sec": 66.8,
+          "valid": null
+        },
+        {
+          "time_sec": 69.2,
+          "valid": null
+        },
+        {
+          "time_sec": 72.2,
+          "valid": null
+        }
+      ]
+    },
+    {
+      "id": "qevd_0009_pushup",
+      "source": "QEVD",
+      "participant": "0009",
+      "exercise": "pushup",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0009.mp4",
+      "start_sec": 83.0,
+      "end_sec": 100.3,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 85.4,
+          "valid": null
+        },
+        {
+          "time_sec": 87.5,
+          "valid": null
+        },
+        {
+          "time_sec": 89.1,
+          "valid": null
+        },
+        {
+          "time_sec": 91.4,
+          "valid": null
+        },
+        {
+          "time_sec": 93.2,
+          "valid": null
+        },
+        {
+          "time_sec": 95.6,
+          "valid": null
+        },
+        {
+          "time_sec": 97.4,
+          "valid": null
+        },
+        {
+          "time_sec": 99.8,
+          "valid": null
+        }
+      ]
+    },
+    {
+      "id": "qevd_0019_pushup",
+      "source": "QEVD",
+      "participant": "0019",
+      "exercise": "pushup",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0019.mp4",
+      "start_sec": 63.0,
+      "end_sec": 73.8,
+      "rotate_cw": true,
+      "events": []
+    }
+  ]
+}
