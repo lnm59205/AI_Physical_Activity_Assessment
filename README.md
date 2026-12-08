@@ -1,5 +1,7 @@
-# STREAK.FIT — Hệ Thống Phân Tích và Đánh Giá Hoạt Động Thể Chất Bằng AI (60 FPS Biomechanics)
+# STREAK.FIT — Hệ thống phân tích và đánh giá hoạt động thể chất bằng AI
 ### *Real-Time Computer Vision & Biomechanical Assessment System*
+
+**Bản thực nghiệm v2.2.** Xem [báo cáo đối chứng và phân tích lỗi](docs/BAO_CAO_THUC_NGHIEM_V22.md). Mục tiêu 60 FPS phụ thuộc thiết bị và chế độ xử lý. Dùng kết quả đo đi kèm để trình bày hiệu năng thực tế.
 
 - **Đề án tốt nghiệp ngành:** Công nghệ thông tin
 - **Sinh viên thực hiện:** Lê Ngọc Minh — Lớp CNTT 17-02 (MSSV: 1771020471)
@@ -9,7 +11,7 @@
 
 ## 1. Điểm Nổi Bật Của Kiến Trúc Hệ Thống (v5.1)
 
-1. **Dual-Engine 60 FPS (Edge WebGL GPU + Python FastAPI Backend):**
+1. **Dual-Engine (WebGL trong trình duyệt + Python FastAPI):**
    - Trích xuất **33 điểm mốc giải phẫu** (*MediaPipe BlazePose*) trực tiếp trên GPU trình duyệt (có `engine.getPerformanceReport()` đo FPS và độ trễ p50/p95 thực tế), bảo mật tuyệt đối luồng video cá nhân, kèm cơ chế tự động chuyển sang Binary WebSocket (`/ws/live`) khi thiết bị không hỗ trợ WebGL.
 2. **Toán Học Không Gian Đẳng Hướng, Lọc `1€ Filter` & Hợp Nhất Song Phương Mượt:**
    - Triệt tiêu biến dạng góc chiếu trên mọi tỷ lệ khung hình (`16:9`, `4:3`, `9:16`), lọc thích nghi `1€ Filter` hiệu chuẩn thang `[0, 1]` (`min_cutoff=1.35 Hz, beta=6.0`) kết hợp **Hợp nhất song phương Softmax** + **Chặn vận tốc góc phi vật lý (`450°/s`)** và **Shared Config** (`core_ai/biomechanics_config.json`) đồng nhất 100% Python ↔ JavaScript.
@@ -47,7 +49,7 @@ pip install -r requirements.txt
 ```
 *(Tùy chọn: Sao chép `.env.example` thành `.env` và điền `GROQ_API_KEY` nếu muốn bật tư vấn giáo án qua Groq LLM; nếu để trống, hệ thống tự động dùng bộ suy diễn sinh cơ học nội bộ).*
 
-### Bước 2: Khởi động Web App (60 FPS Studio + Dashboard)
+### Bước 2: Khởi động Web App
 ```bash
 python run_server.py
 ```
@@ -67,4 +69,23 @@ python evaluate_benchmark.py --ground-truth datasets_benchmark/ground_truth.json
 python test_pipeline.py
 python test_parity_py_js.py
 python test_server_security.py
+python test_research.py
+```
+
+### Tái lập thực nghiệm v2.2
+
+```bash
+python datasets_benchmark/fetch_research_data.py
+python datasets_benchmark/build_research_manifest.py
+python evaluate_research.py
+python evaluate_sampling_rate.py
+python render_research_figures.py
+```
+
+- Lệnh tải dùng danh sách nguồn có kích thước và SHA-256 đã ghi. Video và tệp nhãn nguồn nằm trong `research_data/`, ngoài thư mục video tĩnh của ứng dụng.
+- `evaluate_research.py` chia sẻ các điểm khớp đầu vào cho từng cấu hình trên một clip. Kết quả biên thời gian, lần đếm thừa và lần bỏ sót nằm trong `docs/RESEARCH_RESULTS.json`.
+- Để đo webcam giả lập và tải video qua Chrome trên Windows, chạy:
+
+```bash
+node measure_browser.mjs research_data/cfrep_sources/squat_side_m1_12_0.mp4
 ```

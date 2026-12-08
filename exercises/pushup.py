@@ -20,9 +20,12 @@ class PushupEvaluator(BaseExercise):
     - Chống gian lận đa tầng (Anti-Cheat Posture & Wrist Floor-Anchor).
     - Đồng bộ 100% tham số & máy trạng thái 5 pha với lõi WebGL JS.
     """
-    def __init__(self):
+    def __init__(self, *, posture_mode="elapsed"):
         super().__init__(name="Push-up", exercise_id="pushup")
         self.cfg = BIOMECHANICS_CONFIG["pushup"]
+        if posture_mode not in {"frames", "elapsed"}:
+            raise ValueError(f"Unknown posture mode: {posture_mode}")
+        self.posture_mode = posture_mode
         self.meta.update({
             "name": "Hít Đất Chuẩn",
             "validDepthMin": self.cfg["valid_depth_min"],
@@ -40,8 +43,7 @@ class PushupEvaluator(BaseExercise):
         self.current_elbow_angle = 180.0
         self.current_torso_angle = 175.0
         self.min_body_angle = 180.0
-        self.down_frames = 0
-        self.posture_error_frames = 0
+        self._reset_posture_window()
         self.rep_start_time = 0.0
         self.last_valid_pose_time = 0.0
         self.prev_filtered_elbow = None
@@ -55,10 +57,42 @@ class PushupEvaluator(BaseExercise):
             self.state = "READY"
             self.min_elbow_angle = 180.0
             self.min_body_angle = 180.0
-            self.down_frames = 0
-            self.posture_error_frames = 0
+            self._reset_posture_window()
             self.rep_start_time = 0.0
             self.current_errors.clear()
+
+    def _reset_posture_window(self):
+        self.down_frames = 0
+        self.posture_error_frames = 0
+        self.posture_observed_sec = 0.0
+        self.posture_error_sec = 0.0
+        self._posture_sample = None
+
+    def _observe_posture(self, timestamp, angle):
+        self.down_frames += 1
+        if angle is None:
+            self._posture_sample = None
+            return
+        offset = angle - self.cfg["plank_body_min_angle"]
+        self.posture_error_frames += int(offset < 0)
+        previous = self._posture_sample
+        self._posture_sample = (timestamp, offset)
+        if previous is None:
+            return
+        dt = timestamp - previous[0]
+        if not 0 < dt <= self.cfg["posture_max_sample_gap_sec"]:
+            return
+        self.posture_observed_sec += dt
+        prev_offset = previous[1]
+        if prev_offset < 0 and offset < 0:
+            self.posture_error_sec += dt
+        elif (prev_offset < 0) != (offset < 0):
+            self.posture_error_sec += dt * max(-prev_offset, -offset) / abs(prev_offset - offset)
+
+    def _posture_ratio(self):
+        if self.posture_mode == "frames":
+            return self.posture_error_frames / self.down_frames if self.down_frames else 0.0
+        return self.posture_error_sec / self.posture_observed_sec if self.posture_observed_sec else 0.0
 
     def _capture_wrist_anchors(self, l_wr_n, r_wr_n, l_vis, r_vis):
         vis_min = self.cfg["wrist_anchor_vis_min"]
@@ -74,6 +108,7 @@ class PushupEvaluator(BaseExercise):
         cfg = self.cfg
 
         if not landmarks:
+            self._posture_sample = None
             self.prev_filtered_elbow = None
             if (
                 self.state in ("DOWN", "BOTTOM", "UP")
@@ -308,9 +343,10 @@ class PushupEvaluator(BaseExercise):
                 self.rep_start_time = now
                 self.min_elbow_angle = elbow_angle
                 self.min_body_angle = body_angle
-                self.down_frames = 1
-                has_sag = (not self.is_front_view) and has_full_plank_chain and body_angle < cfg["plank_body_min_angle"]
-                self.posture_error_frames = 1 if has_sag else 0
+                self._reset_posture_window()
+                observed_angle = body_angle if not self.is_front_view and has_full_plank_chain else None
+                self._observe_posture(now, observed_angle)
+                has_sag = observed_angle is not None and observed_angle < cfg["plank_body_min_angle"]
                 self._capture_wrist_anchors(l_wr_n, r_wr_n, left_vis, right_vis)
                 self.current_errors.clear()
                 self.feedback_message = "Đang hạ người..."
@@ -319,7 +355,7 @@ class PushupEvaluator(BaseExercise):
                 self.is_form_correct = not has_sag
 
         elif self.state == "DOWN":
-            self.down_frames += 1
+            self._observe_posture(now, body_angle if not self.is_front_view and has_full_plank_chain else None)
             if elbow_angle < self.min_elbow_angle:
                 self.min_elbow_angle = elbow_angle
             if has_full_plank_chain and body_angle < self.min_body_angle:
@@ -327,7 +363,6 @@ class PushupEvaluator(BaseExercise):
 
             has_sagging = (not self.is_front_view) and has_full_plank_chain and body_angle < cfg["plank_body_min_angle"]
             if has_sagging:
-                self.posture_error_frames += 1
                 err = "Engage core, avoid sagging hips!"
                 if err not in self.current_errors:
                     self.current_errors.append(err)
@@ -350,13 +385,11 @@ class PushupEvaluator(BaseExercise):
                 self.feedback_code = "ASCENDING"
 
         elif self.state == "BOTTOM":
-            self.down_frames += 1
+            self._observe_posture(now, body_angle if not self.is_front_view and has_full_plank_chain else None)
             if elbow_angle < self.min_elbow_angle:
                 self.min_elbow_angle = elbow_angle
             if has_full_plank_chain and body_angle < self.min_body_angle:
                 self.min_body_angle = body_angle
-            if (not self.is_front_view) and has_full_plank_chain and body_angle < cfg["plank_body_min_angle"]:
-                self.posture_error_frames += 1
 
             if elbow_angle > max(cfg["bottom_to_up_min_angle"], self.min_elbow_angle + cfg["bottom_to_up_delta"]):
                 self.state = "UP"
@@ -379,8 +412,7 @@ class PushupEvaluator(BaseExercise):
                     posture_failed = (
                         not self.is_front_view
                         and has_full_plank_chain
-                        and self.down_frames > 0
-                        and (self.posture_error_frames / self.down_frames) > cfg["plank_fail_ratio"]
+                        and self._posture_ratio() > cfg["plank_fail_ratio"]
                     )
                     unnatural_angle = self.min_elbow_angle < cfg["valid_depth_min"]
                     shallow_depth = self.min_elbow_angle > cfg["valid_depth_max"]
@@ -473,6 +505,8 @@ class PushupEvaluator(BaseExercise):
                             "time_stamp": round(now, 2),
                         }
 
+                    detail["posture_error_ratio"] = round(self._posture_ratio(), 4)
+                    detail["posture_observed_sec"] = round(self.posture_observed_sec, 3)
                     self.rep_details.append(detail)
                     self.last_rep_detail = detail
                     self.rep_just_completed = True
@@ -481,8 +515,7 @@ class PushupEvaluator(BaseExercise):
                 self.state = "READY"
                 self.min_elbow_angle = 180.0
                 self.min_body_angle = 180.0
-                self.down_frames = 0
-                self.posture_error_frames = 0
+                self._reset_posture_window()
                 self.current_errors.clear()
                 self._capture_wrist_anchors(l_wr_n, r_wr_n, left_vis, right_vis)
 

@@ -31,6 +31,12 @@ datasets_benchmark/**/*.mov
 datasets_benchmark/**/*.avi
 datasets_benchmark/**/*.webm
 
+# Dữ liệu video nghiên cứu tải cục bộ và khung hình để gán nhãn
+research_data/
+datasets_benchmark/qevd_sources/
+datasets_benchmark/cfrep_sources/
+datasets_benchmark/annotation_work/
+
 # Scratch / OS files
 stitch.txt
 .DS_Store

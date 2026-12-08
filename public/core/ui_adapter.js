@@ -639,6 +639,12 @@
         accentColor = '#fbbf24';
         borderColor = 'rgba(251,191,36,0.55)';
         tone = 'calibrating';
+      } else if (snap.feedback_code === 'SQUAT_VIEW_LIMITED') {
+        prefixStr = '[GÓC QUAY HẠN CHẾ]';
+        iconSvg = INLINE_ICONS.FORM_WARN;
+        accentColor = '#fbbf24';
+        borderColor = 'rgba(251,191,36,0.55)';
+        tone = 'warn';
       } else if (!snap.is_form_correct && snap.state !== 'READY') {
         prefixStr = '[CẢNH BÁO KỸ THUẬT]';
         iconSvg = INLINE_ICONS.FORM_WARN;
