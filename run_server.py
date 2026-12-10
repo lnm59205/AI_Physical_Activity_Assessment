@@ -1,6 +1,4 @@
 import sys
-import os
-import socket
 import webbrowser
 import uvicorn
 
@@ -16,26 +14,17 @@ def main():
     print("  Đề án tốt nghiệp: Lê Ngọc Minh - GVHD: Thầy Hiếu Lê")
     print("=" * 70)
     print("\n[+] Đang khởi động Server FastAPI & WebSocket...")
-    print("[+] Giao diện Web (Máy tính): http://127.0.0.1:8000")
-    lan_ip = "127.0.0.1"
-    try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-            s.connect(("8.8.8.8", 80))
-            lan_ip = s.getsockname()[0]
-    except Exception:
-        pass
-    print(f"[+] Mở trên Điện thoại (Cùng Wi-Fi): http://{lan_ip}:8000")
-    print("[+] Tính năng hỗ trợ:")
-    print("    1. Camera trực tiếp (Webcam real-time với MediaPipe Pose + One-Euro Filter)")
-    print("    2. Tải lên video phân tích (.mp4, .avi, .mov) xuất video gắn HUD và báo cáo lỗi")
-    print("    3. Huấn luyện viên AI bằng giọng nói tiếng Việt (Audio Coach)")
+    demo_url = "http://127.0.0.1:8000/demo"
+    print(f"[+] Bản demo: {demo_url}")
+    print("    1. Webcam chấm Squat và Push-up theo từng rep")
+    print("    2. Kiểm thử video và xem lại khung xương cùng lỗi")
     print("\nNhấn Ctrl + C để dừng hệ thống.\n")
 
     # Tự động mở trình duyệt sau 1.5 giây
     def open_browser():
         import time
         time.sleep(1.5)
-        webbrowser.open("http://127.0.0.1:8000")
+        webbrowser.open(demo_url)
 
     import threading
     threading.Thread(target=open_browser, daemon=True).start()

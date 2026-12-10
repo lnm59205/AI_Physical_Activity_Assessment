@@ -134,10 +134,15 @@ def test_pushup_fsm_and_handwave_anticheat():
 
     evaluator.evaluate(make_plank(sh_y=420, el_x=405, el_y=520), img_shape, current_time=2.0)  # Lockout ~174°
     assert evaluator.has_plank_baseline and evaluator.state == "READY"
-    evaluator.evaluate(make_plank(sh_y=480, el_x=455, el_y=545), img_shape, current_time=2.5)  # Descending ~115°
-    evaluator.evaluate(make_plank(sh_y=545, el_x=495, el_y=550), img_shape, current_time=2.9)  # Bottom ~75°
-    evaluator.evaluate(make_plank(sh_y=480, el_x=455, el_y=545), img_shape, current_time=3.2)  # Ascending
-    evaluator.evaluate(make_plank(sh_y=420, el_x=405, el_y=520), img_shape, current_time=3.6)  # Lockout
+    phases = [(2.50, 480, 455, 545), (2.90, 545, 495, 550),
+              (3.20, 480, 455, 545), (3.60, 420, 405, 520)]
+    for left, right in zip(phases, phases[1:]):
+        for step in range(8):
+            weight = step / 8
+            ts, sh_y, el_x, el_y = (a + (b - a) * weight for a, b in zip(left, right))
+            evaluator.evaluate(make_plank(sh_y, el_x, el_y), img_shape, current_time=ts)
+    ts, sh_y, el_x, el_y = phases[-1]
+    evaluator.evaluate(make_plank(sh_y, el_x, el_y), img_shape, current_time=ts)
     assert evaluator.reps_count == 1 and evaluator.invalid_reps == 0, f"Push-up reps={evaluator.reps_count}"
     print(f"   [OK] Push-up FSM & Chống vẫy tay chuẩn xác: {evaluator.reps_count} rep hợp lệ, 0 gian lận!")
 

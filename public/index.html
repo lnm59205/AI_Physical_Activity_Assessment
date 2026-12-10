@@ -8,6 +8,12 @@
   <meta http-equiv="Expires" content="0"/>
   <title>STREAK.FIT - Hệ Thống Phân Tích Hoạt Động Thể Chất AI (60 FPS)</title>
   <link rel="icon" href="data:," />
+  <script>
+    if (location.pathname === '/demo' || location.pathname === '/demo/') {
+      document.documentElement.dataset.demo = '';
+      document.title = 'STREAK.FIT · Webcam và video kiểm thử';
+    }
+  </script>
 
   <!-- Google Fonts: Manrope (Headings & Body) + IBM Plex Mono (Metrics, Numbers & Badges) -->
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -18,7 +24,7 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">
-    tailwind.config = {
+    if (window.tailwind) tailwind.config = {
       darkMode: "class",
       theme: {
         extend: {
@@ -1469,6 +1475,27 @@
       .competition-hero { grid-template-columns: 1fr; }
       .competition-score { min-height: 190px; }
     }
+    [data-demo-only] { display: none !important; }
+    html[data-demo] [data-demo-only] { display: revert !important; }
+    html[data-demo] .hidden,
+    html[data-demo] [data-app-only] { display: none !important; }
+    html[data-demo] .app { grid-template-columns: minmax(0, 1fr); }
+    html[data-demo] .demo-header {
+      align-items: center;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      justify-content: space-between;
+      padding: 16px clamp(16px, 4vw, 42px);
+    }
+    .demo-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .demo-nav [aria-current="page"] {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #111a12;
+    }
   </style>
 </head>
 <body>
@@ -1494,7 +1521,7 @@
 
   <div class="app">
     <!-- ASIDE: Left Sidebar -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" data-app-only>
       <div class="brand-context">
         <div class="flex items-center gap-2 mb-1">
           <span class="w-2.5 h-2.5 rounded-full bg-[var(--lime)] shadow-[0_0_10px_var(--lime)]"></span>
@@ -1566,7 +1593,7 @@
     <!-- MAIN: Central Application Area -->
     <main class="main">
       <!-- Topbar Header -->
-      <header class="topbar">
+      <header class="topbar" data-app-only>
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Mở menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
           <svg class="icon"><use href="#i-menu"/></svg>
         </button>
@@ -1628,11 +1655,19 @@
         </div>
       </header>
 
+      <header class="demo-header" data-demo-only>
+        <strong>STREAK.FIT</strong>
+        <nav class="demo-nav" aria-label="Điều hướng bản demo">
+          <button class="btn" type="button" data-demo-view="studio" onclick="switchView('studio')" aria-current="page">Webcam trực tiếp</button>
+          <button class="btn" type="button" data-demo-view="benchmarks" onclick="switchView('benchmarks')">Video kiểm thử</button>
+        </nav>
+      </header>
+
       <!-- Content Views Wrapper -->
       <div class="content">
 
         <!-- ==================== VIEW 1: DASHBOARD ==================== -->
-        <section class="page" id="view-dashboard">
+        <section class="page" id="view-dashboard" data-app-only>
           <div class="page-head">
             <div>
               <h1 data-i18n="dash_welcome_title">Nhịp vận động hôm nay</h1>
@@ -1903,16 +1938,19 @@
           <div class="page-head">
             <div>
               <h1>Phân tích tư thế</h1>
-              <p>Khung theo dõi skeleton, góc khớp, nhịp lặp và phản hồi tức thời.</p>
+              <p>Đếm rep Squat và Push-up từ camera, kèm khung xương và lỗi kỹ thuật từng rep.</p>
             </div>
             <div class="head-actions">
-              <button class="btn" id="calibrateBtn" data-sf-action="recalibrate" onclick="recalibrateStudio()">
+              <button class="btn" data-app-only id="calibrateBtn" data-sf-action="recalibrate" onclick="recalibrateStudio()">
                 <svg class="icon"><use href="#i-scan"/></svg><span data-i18n="btn_recalibrate_studio">Căn chỉnh lại</span>
               </button>
-              <button class="btn" onclick="openPhoneCamModal()">
+              <button class="btn hidden" id="studio-relock-target" data-sf-relock type="button" onclick="window.streakFitEngine?.relockTarget()">
+                Chọn lại người tập
+              </button>
+              <button class="btn" data-app-only onclick="openPhoneCamModal()">
                 <span class="material-symbols-outlined text-[16px]">smartphone</span><span data-i18n="btn_phone_cam_60fps">Camera Điện Thoại 60FPS</span>
               </button>
-              <button class="btn" id="studio-voice-btn" onclick="toggleStudioVoice()">
+              <button class="btn" data-app-only id="studio-voice-btn" onclick="toggleStudioVoice()">
                 <span class="material-symbols-outlined text-[16px]">volume_up</span><span id="studio-voice-btn-text" data-i18n="coach_voice_status_on">HLV: BẬT</span>
               </button>
             </div>
@@ -1937,7 +1975,7 @@
                 <div class="camera-top">
                   <div class="live">
                     <i></i>
-                    <span id="studio-fps-display" data-sf-bind="fps">60 FPS (16ms)</span>
+                    <span id="studio-fps-display" data-sf-bind="fps">-- FPS</span>
                   </div>
                   <div class="timer" id="studio-live-timer" data-sf-bind="timer">00:00</div>
                 </div>
@@ -1970,12 +2008,13 @@
                   </div>
 
                   <div class="rep-display">
-                    <span data-i18n="rep_counter_title">LẦN LẶP</span>
+                    <span>REP ĐẠT</span>
                     <div class="flex items-baseline justify-end gap-1">
                       <strong id="studio-rep-counter" data-sf-bind="reps">0</strong>
                       <span id="studio-rep-target-slash" data-sf-bind="reps_slash" class="font-mono text-sm text-[var(--muted)]">/ 15</span>
                     </div>
                     <span id="studio-reps-left" data-sf-bind="reps_left" class="text-[10px] text-[var(--muted)]">15 lần còn lại</span>
+                    <span data-sf-bind="rep_verdicts" class="text-[11px] text-[var(--muted)]">0 lỗi · 0 chưa chấm</span>
                   </div>
                 </div>
               </div>
@@ -2008,7 +2047,7 @@
               </article>
 
               <!-- Technical Score & Circular Gauge -->
-              <article class="card">
+              <article class="card" data-app-only>
                 <div class="card-head mb-3">
                   <div>
                     <h2>Điểm kỹ thuật</h2>
@@ -2046,7 +2085,7 @@
                 </div>
 
                 <!-- Upcoming Stage Box -->
-                <div class="mt-4 p-3 rounded-xl bg-[var(--panel-2)] border border-[var(--line)]">
+                <div data-app-only class="mt-4 p-3 rounded-xl bg-[var(--panel-2)] border border-[var(--line)]">
                   <span id="studio-upcoming-stage" class="text-[9px] font-mono text-[var(--muted)] uppercase block" data-i18n="upcoming_stage_tag">GIAI ĐOẠN TIẾP THEO</span>
                   <div class="flex items-center gap-2 mt-1">
                     <span id="studio-upcoming-icon" class="w-5 h-5 flex items-center justify-center"><img src="/static/icons/timer.svg" class="w-4 h-4 object-contain" alt="timer"/></span>
@@ -2064,14 +2103,15 @@
                 </button>
 
                 <!-- Finish Workout Action -->
-                <button id="btn-studio-finish-workout" onclick="promptEndWorkoutModal()" class="btn w-full py-3 mt-2 flex items-center justify-center gap-2">
+                <button id="btn-studio-finish-workout" data-app-only onclick="promptEndWorkoutModal()" class="btn w-full py-3 mt-2 flex items-center justify-center gap-2">
                   <span id="studio-finish-btn-text" data-i18n="btn_finish_workout">KẾT THÚC BÀI TẬP</span>
                   <span id="studio-elo-preview-pill" data-sf-bind="elo_preview" class="font-mono text-xs px-2 py-0.5 rounded-full bg-black/20 text-[#0c140e] font-bold">+0 ELO</span>
                 </button>
 
                 <p class="text-[10px] text-[var(--muted)] flex items-center gap-1.5 mt-2.5">
                   <svg class="icon w-3.5 h-3.5"><use href="#i-lock"/></svg>
-                  <span data-i18n="privacy_gpu_note">Video được phân tích trực tiếp trên GPU máy bạn, không tải lên server.</span>
+                  <span data-app-only data-i18n="privacy_gpu_note">Video được phân tích trực tiếp trên GPU máy bạn, không tải lên server.</span>
+                  <span data-demo-only>Webcam dùng xử lý trên trình duyệt khi khả dụng. Chế độ dự phòng gửi khung hình đến máy chủ đang chạy demo.</span>
                 </p>
               </article>
 
@@ -2094,7 +2134,13 @@
 
         <!-- ==================== VIEW 3: BENCHMARKS & EXERCISES ==================== -->
         <section class="page hidden" id="view-benchmarks">
-          <div class="page-head">
+          <div class="page-head" data-demo-only>
+            <div>
+              <h1>Video kiểm thử</h1>
+              <p>Chọn bài tập và video để xem khung xương, số rep và lỗi theo thời điểm.</p>
+            </div>
+          </div>
+          <div class="page-head" data-app-only>
             <div>
               <h1 data-i18n="bench_title">Thư viện bài tập &amp; Chuẩn NSCA</h1>
               <p>Tiêu chuẩn động học góc khớp, video đánh giá offline và thư viện bài tập.</p>
@@ -2108,7 +2154,7 @@
           </div>
 
           <!-- Filter bar -->
-          <div class="filterbar">
+          <div class="filterbar" data-app-only>
             <button id="bench-filter-all" class="tab active" onclick="filterBenchmarks('all')" data-i18n="filter_all">Tất cả</button>
             <button id="bench-filter-squat" class="tab" onclick="filterBenchmarks('squat')" data-i18n="filter_squat">Squat</button>
             <button id="bench-filter-pushup" class="tab" onclick="filterBenchmarks('pushup')" data-i18n="filter_pushup">Hít đất</button>
@@ -2116,7 +2162,7 @@
           </div>
 
           <!-- Vector Geometric Exercise Art Cards -->
-          <div class="grid exercise-grid mb-6">
+          <div class="grid exercise-grid mb-6" data-app-only>
             <!-- Exercise 1: Squat -->
             <article class="card exercise-card">
               <div class="exercise-art">
@@ -2170,7 +2216,7 @@
           </div>
 
           <!-- Dynamic Benchmark Samples List -->
-          <div class="card mb-6">
+          <div class="card mb-6" data-app-only>
             <div class="card-head">
               <div>
                 <h2>Mẫu bài tập đánh giá chuẩn hóa</h2>
@@ -2225,7 +2271,7 @@
             <div id="bench-results-card" class="hidden mt-4 p-5 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] space-y-4">
               <div class="flex items-center justify-between">
                 <span id="bench-result-tag" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-lime-400/20 text-lime-400 border border-lime-400/30" data-i18n="audit_result_tag">KẾT QUẢ ĐÁNH GIÁ AI</span>
-                <a id="bench-download-btn" class="btn text-xs py-1.5 px-3" data-i18n="btn_download_json">Tải Báo Cáo JSON</a>
+                <a id="bench-download-btn" class="btn text-xs py-1.5 px-3" >Tải video gắn khung xương</a>
               </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -2238,10 +2284,14 @@
                   <strong id="bench-inval-reps" class="font-mono text-xl text-[var(--orange)] font-bold">0</strong>
                 </div>
                 <div class="p-3 rounded-lg bg-[var(--panel)] text-center">
-                  <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_accuracy">Độ chính xác</span>
+                  <span class="text-[10px] text-[var(--muted)] block">Chưa chấm</span>
+                  <strong id="bench-unknown-reps" class="font-mono text-xl text-[var(--muted)] font-bold">0</strong>
+                </div>
+                <div data-app-only class="p-3 rounded-lg bg-[var(--panel)] text-center">
+                  <span class="text-[10px] text-[var(--muted)] block">Điểm kỹ thuật</span>
                   <strong id="bench-accuracy" class="font-mono text-xl text-white font-bold">0%</strong>
                 </div>
-                <div class="p-3 rounded-lg bg-[var(--panel)] text-center">
+                <div data-app-only class="p-3 rounded-lg bg-[var(--panel)] text-center">
                   <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_energy">Năng lượng</span>
                   <strong id="bench-calories" class="font-mono text-xl text-white font-bold">0 kcal</strong>
                 </div>
@@ -2804,7 +2854,7 @@
   </div>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-nav" aria-label="Điều hướng di động">
+  <nav class="mobile-nav" data-app-only aria-label="Điều hướng di động">
     <button class="active" onclick="switchView('dashboard')"><svg class="icon"><use href="#i-grid"/></svg>Tổng quan</button>
     <button onclick="switchView('studio')"><svg class="icon"><use href="#i-scan"/></svg>Phân tích</button>
     <button onclick="switchView('benchmarks')"><svg class="icon"><use href="#i-bolt"/></svg>Bài tập</button>
@@ -2813,7 +2863,7 @@
   </nav>
 
   <!-- ==================== VIEW AUTHENTICATION (SPLIT GATEWAY) ==================== -->
-  <div id="view-auth" class="fixed inset-0 z-[100] w-full min-h-screen bg-[var(--bg)] text-[var(--ink)] overflow-y-auto hidden">
+  <div id="view-auth" data-app-only class="fixed inset-0 z-[100] w-full min-h-screen bg-[var(--bg)] text-[var(--ink)] overflow-y-auto hidden">
     <!-- Floating Top Bar -->
     <div class="fixed top-4 right-6 z-[110] flex items-center gap-2 bg-[var(--panel)]/90 backdrop-blur-md p-1.5 rounded-2xl border border-[var(--line)] shadow-xl">
       <select id="auth-lang-select" onchange="changeLanguage(this.value)" class="bg-transparent text-[var(--ink)] text-xs font-semibold py-1.5 px-3 rounded-xl focus:outline-none cursor-pointer">
@@ -3427,10 +3477,10 @@
   <script src="/static/mediapipe/pose.js"></script>
 
   <!-- Application Logic & Translations -->
-  <script src="/static/core/pose_engine.js?v=5.2.0"></script>
-  <script src="/static/core/ui_adapter.js?v=5.2.0"></script>
+  <script src="/static/core/pose_engine.js?v=5.2.2"></script>
+  <script src="/static/core/ui_adapter.js?v=5.2.1"></script>
   <script src="/static/i18n.js?v=5.1.0"></script>
-  <script src="/static/app.js?v=5.1.0"></script>
+  <script src="/static/app.js?v=5.1.2"></script>
 
   <!-- Global Keyboard Shortcut for Search (⌘ K) -->
   <script>

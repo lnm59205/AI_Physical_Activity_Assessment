@@ -28,7 +28,7 @@ ENTRY = re.compile(
 LOCAL_HEADER = struct.Struct("<4s5H3I2H")
 
 
-def fetch_range(first, last, attempts=3):
+def fetch_range(first, last, attempts=5):
     expected = f"bytes {first}-{last}/{ARCHIVE_SIZE}"
     for attempt in range(attempts):
         url = f"{ARCHIVE}?nocache={time.time_ns()}"
@@ -38,17 +38,17 @@ def fetch_range(first, last, attempts=3):
             "User-Agent": "StreakFit-Research/1.0",
         })
         try:
-            with urlopen(request, timeout=60) as response:
+            with urlopen(request, timeout=90) as response:
                 if response.status != 206 or response.headers.get("Content-Range") != expected:
                     raise ValueError(f"Archive server did not return {expected}")
                 data = response.read(last - first + 1)
                 if len(data) != last - first + 1:
                     raise ValueError(f"Incomplete archive range {expected}")
                 return data
-        except (URLError, TimeoutError, ValueError):
+        except (URLError, TimeoutError, ValueError, OSError):
             if attempt + 1 == attempts:
                 raise
-            time.sleep(attempt + 1)
+            time.sleep(min(8, 2 * (attempt + 1)))
 
 
 class ArchiveTail(io.BytesIO):

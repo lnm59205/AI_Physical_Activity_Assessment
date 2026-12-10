@@ -92,6 +92,7 @@
     "plank_body_min_angle": 150.0,
     "plank_fail_ratio": 0.25,
     "posture_max_sample_gap_sec": 0.12,
+    "posture_min_coverage": 0.6,
     "fsm_timeout_sec": 5.0,
     "lost_person_timeout_sec": 1.0,
     "calories_per_rep": 0.42

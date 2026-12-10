@@ -25,13 +25,14 @@ class BiomechanicsEngine:
 
     ATHLETIC_LANDMARK_IDS = (0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32)
 
-    def __init__(self, exercise_type="squat", complexity=1, use_filter=True, enable_pose_detector=True, squat_depth_mode="auto"):
+    def __init__(self, exercise_type="squat", complexity=1, use_filter=True, enable_pose_detector=True, squat_depth_mode="auto", require_target_relock=False):
         self._registry = {}
         self.register_exercise("squat", SquatEvaluator(depth_mode=squat_depth_mode))
         self.register_exercise("pushup", PushupEvaluator)
 
         self.detector = (
-            PoseDetector(complexity=complexity, smooth=True, use_filter=use_filter)
+            PoseDetector(complexity=complexity, smooth=True, use_filter=use_filter,
+                         require_target_relock=require_target_relock)
             if enable_pose_detector
             else None
         )
@@ -68,6 +69,11 @@ class BiomechanicsEngine:
         if self.detector is not None:
             self.detector.reset_filters()
 
+    def relock_target(self):
+        self.active_evaluator.interrupt_tracking()
+        if self.detector is not None:
+            self.detector.reset_filters()
+
     def evaluate_landmarks(self, landmarks, img_shape=(720, 1280, 3), timestamp=None, fps=None):
         """
         Đánh giá trực tiếp từ dict 33 landmarks (tách rời hoàn toàn khỏi camera/UI).
@@ -77,6 +83,7 @@ class BiomechanicsEngine:
         computed_fps = fps if fps is not None else (1.0 / dt if dt > 1e-4 else 60.0)
         self._prev_ts = now
 
+        target_status = self.detector.target_status if self.detector is not None else "locked"
         if landmarks:
             self.active_evaluator.evaluate(landmarks, img_shape, current_time=now)
             telemetry = self.active_evaluator.to_telemetry_dict(has_person=True)
@@ -85,6 +92,15 @@ class BiomechanicsEngine:
             telemetry = self.active_evaluator.to_telemetry_dict(has_person=False)
             telemetry["feedback"] = "Vui lòng đứng vào tầm nhìn camera."
             telemetry["feedback_code"] = "NO_PERSON"
+            if target_status in {"rejected_jump", "relock_required"}:
+                self.active_evaluator.interrupt_tracking()
+                telemetry["state"] = self.active_evaluator.state
+                telemetry["feedback_code"] = "TARGET_LOCK_HOLD"
+                telemetry["feedback"] = (
+                    "Mất dấu người tập. Đứng một mình trong khung và bấm Chọn lại người tập."
+                    if target_status == "relock_required"
+                    else "Khung xương đổi vị trí đột ngột. Đang tạm dừng chấm."
+                )
 
         client_landmarks = {}
         if landmarks:
@@ -102,7 +118,7 @@ class BiomechanicsEngine:
                     }
 
         telemetry["fps"] = round(float(computed_fps), 1)
-        telemetry["target_lock_status"] = self.detector.target_status if self.detector is not None else "locked"
+        telemetry["target_lock_status"] = target_status
         telemetry["landmarks"] = client_landmarks
         telemetry["raw_landmarks"] = landmarks
         return telemetry

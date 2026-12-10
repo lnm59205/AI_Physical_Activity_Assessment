@@ -92,7 +92,7 @@ def draw_hud_overlay(img, exercise, fps=30.0, current_sec=0.0):
     cols = [
         ("VALID", f"{exercise.reps_count}", HUD_BGR["emerald"]),
         ("FAIL", f"{exercise.invalid_reps}", HUD_BGR["rose"]),
-        ("FORM", f"{int(exercise.form_score)}%", HUD_BGR["emerald"] if exercise.form_score >= 80 else HUD_BGR["amber"]),
+        ("FORM", f"{int(exercise.form_score)}%" if exercise.reps_count + exercise.invalid_reps else "--", HUD_BGR["emerald"] if exercise.form_score >= 80 else HUD_BGR["amber"]),
     ]
     for idx, (lbl, val, col_bgr) in enumerate(cols):
         cx = w - (3 - idx) * col_w - (4 if compact else 16)
@@ -173,8 +173,8 @@ def process_video_file(input_path: str, output_path: str, exercise_type: str = "
 
     frame_idx = 0
     timeline_events = []
-    prev_reps = 0
-    prev_invalid = 0
+    evaluation_time_offset = 1.0
+    rep_event_types = {"PASS": "REP_SUCCESS", "FAIL": "REP_FAILED", "UNASSESSED": "REP_UNASSESSED"}
 
     try:
         while True:
@@ -188,25 +188,15 @@ def process_video_file(input_path: str, output_path: str, exercise_type: str = "
             current_time = frame_idx / fps
 
             # Unified Core AI frame evaluation + skeleton render (timestamp >= 1.0 avoids frame-0 clock reset)
-            telemetry = engine.process_bgr_frame(frame, timestamp=1.0 + current_time, draw_skeleton=True)
+            telemetry = engine.process_bgr_frame(frame, timestamp=evaluation_time_offset + current_time, draw_skeleton=True)
             draw_angle_arc(frame, telemetry.get("raw_landmarks"), evaluator)
 
-            # Timeline event capture
-            if evaluator.reps_count > prev_reps:
+            if telemetry["rep_just_completed"]:
                 timeline_events.append({
-                    'time': round(current_time, 2),
-                    'type': 'REP_SUCCESS',
-                    'message': evaluator.feedback_message or f"Rep {evaluator.reps_count} chuẩn biomechanics"
+                    "time": round(current_time, 2),
+                    "type": rep_event_types[telemetry["last_rep_detail"]["result"]],
+                    "message": evaluator.feedback_message,
                 })
-                prev_reps = evaluator.reps_count
-
-            if evaluator.invalid_reps > prev_invalid:
-                timeline_events.append({
-                    'time': round(current_time, 2),
-                    'type': 'REP_FAILED',
-                    'message': evaluator.feedback_message or "Rep lỗi tư thế"
-                })
-                prev_invalid = evaluator.invalid_reps
 
             # Render HUD
             draw_hud_overlay(frame, evaluator, fps=fps, current_sec=current_time)
@@ -247,6 +237,14 @@ def process_video_file(input_path: str, output_path: str, exercise_type: str = "
             pass
 
     summary = evaluator.get_summary()
+    # Publish the video clock for all rep timestamps and seek targets.
+    for rep, event in zip(summary["rep_details"], timeline_events):
+        rep["time_stamp"] = event["time"]
+        if "technique" in rep:
+            technique = rep["technique"]
+            for key in ("start_sec", "bottom_sec", "counted_sec"):
+                if technique.get(key) is not None:
+                    technique[key] = round(max(0.0, technique[key] - evaluation_time_offset), 3)
 
     return {
         'success': True,

@@ -128,6 +128,7 @@
       plank_body_min_angle: 150.0,
       plank_fail_ratio: 0.25,
       posture_max_sample_gap_sec: 0.12,
+      posture_min_coverage: 0.6,
       fsm_timeout_sec: 5.0,
       lost_person_timeout_sec: 1.0,
       calories_per_rep: 0.42
@@ -606,6 +607,7 @@
       this.state = 'READY';
       this.repsCount = 0;
       this.invalidRepsCount = 0;
+      this.unassessedReps = 0;
       this.minDepthAngle = 180.0;
       this.maxTorsoAngle = 0.0;
       this.downFrames = 0;
@@ -628,6 +630,13 @@
       this.feedback = 'Đứng thẳng toàn thân trước camera để bắt đầu Squat.';
       this.feedbackCode = 'READY';
       this.currentErrors = [];
+    }
+
+    interruptTracking() {
+      this._abortActiveRep();
+      this.hasStandingBaseline = false;
+      this.prevFilteredKnee = null;
+      this.lastValidPoseTime = 0;
     }
 
     _abortActiveRep(msg = 'Tư thế sẵn sàng. Hạ hông xuống vuông góc để Squat.', code = 'READY') {
@@ -836,6 +845,8 @@
             this.isFormCorrect = true;
           } else if ((nowSec - this.lastRepTime) >= cfg.rep_cooldown_sec) {
             this.state = 'DOWN';
+            this.repDepthSource = this.depthSource;
+            this.repDepthUncertain = false;
             this.technique.clearRep();
             this.technique.observe(nowSec, kneeAngle, sample);
             this.repStartTime = nowSec;
@@ -852,6 +863,7 @@
           }
         }
       } else if (this.state === 'DOWN') {
+        this.repDepthUncertain ||= this.depthSource !== this.repDepthSource;
         const { validMax } = this._activeDepthLimits();
         this.downFrames++;
         if (kneeAngle < this.minDepthAngle) {
@@ -891,6 +903,7 @@
           this.feedbackCode = 'ASCENDING';
         }
       } else if (this.state === 'BOTTOM') {
+        this.repDepthUncertain ||= this.depthSource !== this.repDepthSource;
         this.downFrames++;
         if (kneeAngle < this.minDepthAngle) {
           this.minDepthAngle = kneeAngle;
@@ -906,6 +919,7 @@
           this.feedbackCode = 'ASCENDING';
         }
       } else if (this.state === 'UP') {
+        this.repDepthUncertain ||= this.depthSource !== this.repDepthSource;
         if (kneeAngle < this.minDepthAngle) this.minDepthAngle = kneeAngle;
 
         if (kneeAngle >= cfg.lockout_angle) {
@@ -919,7 +933,7 @@
             const shallowDepth = this.minDepthAngle > validMax;
             const postureFailed = postureRatio > cfg.torso_fail_ratio;
             const valgusFailed = valgusRatio > cfg.valgus_fail_ratio;
-            const repNum = this.repsCount + this.invalidRepsCount + 1;
+            const repNum = this.repDetails.length + 1;
             const technique = this.technique.detail(this.repStartTime, nowSec, kneeAngle, sample);
 
             const depthScore = shallowDepth
@@ -928,15 +942,16 @@
             const spineScore = Math.max(25.0, 100.0 - Math.max(0.0, this.maxTorsoAngle - 28.0) * 2.0);
             const repQuality = Math.round((0.50 * depthScore + 0.35 * spineScore + 0.15 * symmetryScore) * 10) / 10;
 
-            if (unnaturalDepth) {
-              this.invalidRepsCount++;
+            if (unnaturalDepth || this.repDepthUncertain) {
+              this.unassessedReps++;
               this.isFormCorrect = false;
-              this.feedback = 'Khớp chân bị khuất khỏi khung hình (<12°), vui lòng lùi lại một chút.';
-              this.feedbackCode = 'FORM_WARN';
+              this.feedback = 'Chưa đo ổn định độ sâu. Giữ hông, gối và cổ chân trong khung, ưu tiên góc ngang.';
+              this.feedbackCode = 'REP_UNASSESSED';
               lastRepDetail = {
-                rep_num: repNum, result: 'FAIL', error_code: 'OCCLUSION',
-                reason: 'Occlusion (<12°)', minAngle: Math.round(this.minDepthAngle * 10) / 10,
-                quality: 40.0, durationSec: Math.round(duration * 100) / 100, time_stamp: Math.round(nowSec * 100) / 100
+                rep_num: repNum, result: 'UNASSESSED',
+                error_code: unnaturalDepth ? 'OCCLUSION' : 'DEPTH_UNCERTAIN',
+                reason: this.feedback, minAngle: Math.round(this.minDepthAngle * 10) / 10,
+                durationSec: Math.round(duration * 100) / 100, time_stamp: Math.round(nowSec * 100) / 100
               };
             } else if (shallowDepth) {
               this.invalidRepsCount++;
@@ -986,7 +1001,6 @@
               this.feedbackCode = 'REP_VALID';
               lastRepDetail = {
                 rep_num: repNum, result: 'PASS', error_code: 'NONE',
-                repNum: this.repsCount,
                 minAngle: Math.round(this.minDepthAngle * 10) / 10,
                 maxTorso: Math.round(this.maxTorsoAngle * 10) / 10,
                 durationSec: Math.round(duration * 100) / 100,
@@ -995,6 +1009,9 @@
               };
             }
             lastRepDetail.technique = technique;
+            lastRepDetail.min_knee_angle = Math.round(this.minDepthAngle * 10) / 10;
+            lastRepDetail.max_torso_angle = Math.round(this.maxTorsoAngle * 10) / 10;
+            lastRepDetail.feedback = this.feedback;
             this.repDetails.push(lastRepDetail);
             repJustCompleted = true;
             this._updateOverallFormScore();
@@ -1044,6 +1061,7 @@
         state: this.state,
         reps_count: this.repsCount,
         invalid_reps_count: this.invalidRepsCount,
+        unassessed_reps: this.unassessedReps,
         form_score: this.formScore,
         is_form_correct: this.isFormCorrect,
         is_valid_depth: isValidDepth && !this.depthViewLimited,
@@ -1087,6 +1105,7 @@
       this.state = 'READY';
       this.repsCount = 0;
       this.invalidRepsCount = 0;
+      this.unassessedReps = 0;
       this.minDepthAngle = 180.0;
       this.minBodyAngle = 180.0;
       this._resetPostureWindow();
@@ -1387,14 +1406,13 @@
             duration >= cfg.min_rep_duration_sec
           ) {
             this.lastRepTime = nowSec;
-            const postureFailed = (
-              !isFrontView &&
-              hasFullPlankChain &&
-              this._postureRatio() > cfg.plank_fail_ratio
-            );
+            const postureWindowSec = Math.max(0, this.postureLastSec - this.repStartTime);
+            const postureAssessed = this.postureObservedSec > 0 &&
+              this.postureObservedSec >= cfg.posture_min_coverage * postureWindowSec;
+            const postureFailed = postureAssessed && this._postureRatio() > cfg.plank_fail_ratio;
             const unnaturalAngle = this.minDepthAngle < cfg.valid_depth_min;
             const shallowDepth = this.minDepthAngle > cfg.valid_depth_max;
-            const repNum = this.repsCount + this.invalidRepsCount + 1;
+            const repNum = this.repDetails.length + 1;
 
             const depthScore = shallowDepth
               ? Math.max(30.0, 100.0 - (this.minDepthAngle - cfg.target_depth_angle) * 2.4)
@@ -1404,20 +1422,23 @@
               : 92.0;
             const repQuality = Math.round((0.55 * depthScore + 0.30 * plankScore + 0.15 * symmetryScore) * 10) / 10;
 
-            if (unnaturalAngle) {
-              this.invalidRepsCount++;
+            if (unnaturalAngle || !(shallowDepth || postureFailed || postureAssessed)) {
+              this.unassessedReps++;
               this.isFormCorrect = false;
-              this.feedback = 'Góc gập tay không tự nhiên (<38°). Giữ cẳng tay vuông góc mặt sàn.';
-              this.feedbackCode = 'FORM_WARN';
+              this.feedback = unnaturalAngle
+                ? 'Góc khuỷu đo chưa ổn định. Giữ cánh tay trong khung hình.'
+                : 'Chưa thấy đủ trục vai–hông–cổ chân. Hãy quay ngang.';
+              this.feedbackCode = 'REP_UNASSESSED';
               lastRepDetail = {
-                rep_num: repNum, result: 'FAIL', error_code: 'UNNATURAL_ANGLE',
-                reason: 'Unnatural angle', minAngle: Math.round(this.minDepthAngle * 10) / 10,
-                quality: 40.0, durationSec: Math.round(duration * 100) / 100, time_stamp: Math.round(nowSec * 100) / 100
+                rep_num: repNum, result: 'UNASSESSED',
+                error_code: unnaturalAngle ? 'UNNATURAL_ANGLE' : 'OCCLUSION',
+                reason: this.feedback, minAngle: Math.round(this.minDepthAngle * 10) / 10,
+                durationSec: Math.round(duration * 100) / 100, time_stamp: Math.round(nowSec * 100) / 100
               };
             } else if (shallowDepth) {
               this.invalidRepsCount++;
               this.isFormCorrect = false;
-              this.feedback = `Chưa đủ độ sâu (${this.minDepthAngle.toFixed(0)}° > 95°). Hạ ngực thấp hơn!`;
+              this.feedback = `Chưa đủ độ sâu (${this.minDepthAngle.toFixed(0)}° > ${cfg.valid_depth_max}°). Hạ ngực thấp hơn!`;
               this.feedbackCode = 'FORM_WARN';
               lastRepDetail = {
                 rep_num: repNum, result: 'FAIL', error_code: 'SHALLOW_DEPTH',
@@ -1442,7 +1463,6 @@
               this.feedbackCode = 'REP_VALID';
               lastRepDetail = {
                 rep_num: repNum, result: 'PASS', error_code: 'NONE',
-                repNum: this.repsCount,
                 minAngle: Math.round(this.minDepthAngle * 10) / 10,
                 minBodyAngle: Math.round(this.minBodyAngle * 10) / 10,
                 durationSec: Math.round(duration * 100) / 100,
@@ -1450,14 +1470,14 @@
                 quality: repQuality
               };
             }
+            lastRepDetail.min_elbow_angle = Math.round(this.minDepthAngle * 10) / 10;
+            if (this.postureObservedSec > 0) {
+              lastRepDetail.min_body_angle = Math.round(this.minBodyAngle * 10) / 10;
+            }
+            lastRepDetail.feedback = this.feedback;
             lastRepDetail.posture_error_ratio = Math.round(this._postureRatio() * 10000) / 10000;
             lastRepDetail.posture_observed_sec = Math.round(this.postureObservedSec * 1000) / 1000;
-            lastRepDetail.assessment_status = unnaturalAngle || (this.formViewLimited && lastRepDetail.result === 'PASS')
-              ? 'unassessed' : 'assessed';
-            if (lastRepDetail.assessment_status === 'unassessed') {
-              this.feedback = 'Đã ghi nhận nhịp. Chưa đủ dữ liệu để chấm kỹ thuật.';
-              this.feedbackCode = 'REP_UNASSESSED';
-            }
+            lastRepDetail.assessment_status = lastRepDetail.result === 'UNASSESSED' ? 'unassessed' : 'assessed';
             this.repDetails.push(lastRepDetail);
             repJustCompleted = true;
             this._updateOverallFormScore();
@@ -1476,11 +1496,13 @@
 
     _resetPostureWindow() {
       this.postureObservedSec = 0;
+      this.postureLastSec = 0;
       this.postureErrorSec = 0;
       this.postureSample = null;
     }
 
     _observePosture(timestamp, angle) {
+      this.postureLastSec = timestamp;
       if (angle === null) {
         this.postureSample = null;
         return;
@@ -1522,6 +1544,13 @@
       return now - start >= this.cfg.front_wrist_drift_hold_sec;
     }
 
+    interruptTracking() {
+      this._abortActiveRep();
+      this.hasPlankBaseline = false;
+      this.prevFilteredElbow = null;
+      this.lastValidPoseTime = 0;
+    }
+
     _abortActiveRep() {
       if (this.state !== 'READY') {
         this.state = 'READY';
@@ -1558,6 +1587,7 @@
         state: this.state,
         reps_count: this.repsCount,
         invalid_reps_count: this.invalidRepsCount,
+        unassessed_reps: this.unassessedReps,
         form_score: this.formScore,
         is_form_correct: this.isFormCorrect,
         is_valid_depth: isValidDepth,
@@ -1579,12 +1609,8 @@
    *    any UI styles, crops (object-fit: cover/contain), or mirrors the stage!
    * ------------------------------------------------------------------------ */
   class SkeletonCanvasRenderer {
-    constructor() {
-      this.prevSmoothed = {};
-    }
 
     clear(canvas) {
-      this.prevSmoothed = {};
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1632,9 +1658,12 @@
           ? `${viewMap[overlayMeta.detectedView] || 'Góc ngang'} · ${overlayMeta.depthSource === 'world_3d' ? '3D' : '2D'}`
           : 'Push-up · 2D';
         const lockOk = overlayMeta.targetLockStatus === 'locked';
-        const lockLabel = lockOk
-          ? '● Đã khóa người tập'
-          : (overlayMeta.targetLockStatus === 'rejected_jump' ? '● Chặn nhảy người' : '● Đứng vào khung hình');
+        const lockLabels = {
+          locked: '● Đã khóa người tập',
+          rejected_jump: '● Đang giữ khóa người tập',
+          relock_required: '● Chọn lại người tập'
+        };
+        const lockLabel = lockLabels[overlayMeta.targetLockStatus] || '● Đứng vào khung hình';
         const lockColor = lockOk ? '#86efac' : '#fde047';
 
         ctx.save();
@@ -1668,42 +1697,27 @@
       };
 
       if (!landmarks || Object.keys(landmarks).length === 0) {
-        this.prevSmoothed = {};
         drawHudBadges();
         return;
       }
 
-      // Sub-frame micro-smoothing for butter-smooth 60 FPS visual rendering
       const pts = {};
-      for (const id in landmarks) {
-        const raw = landmarks[id];
-        if ((raw.vis !== undefined ? raw.vis : 1.0) < 0.25) continue;
-        const rx = raw.nx !== undefined ? raw.nx : raw.x;
-        const ry = raw.ny !== undefined ? raw.ny : raw.y;
-        if (this.prevSmoothed[id]) {
-          const prev = this.prevSmoothed[id];
-          const dist = Math.hypot(rx - prev.x, ry - prev.y);
-          const alpha = dist > 0.018 ? 0.92 : 0.78;
-          pts[id] = {
-            x: alpha * rx + (1 - alpha) * prev.x,
-            y: alpha * ry + (1 - alpha) * prev.y,
-            vis: raw.vis !== undefined ? raw.vis : 1.0
-          };
-        } else {
-          pts[id] = { x: rx, y: ry, vis: raw.vis !== undefined ? raw.vis : 1.0 };
-        }
+      for (const [id, raw] of Object.entries(landmarks)) {
+        const vis = raw.vis ?? 1.0;
+        if (vis < 0.35) continue;
+        const x = raw.nx ?? raw.x;
+        const y = raw.ny ?? raw.y;
+        if (Number.isFinite(x) && Number.isFinite(y)) pts[id] = { x, y, vis };
       }
-      this.prevSmoothed = pts;
 
-      const lineColor = isFormCorrect ? '#b7f52b' : '#ff5b6e';
-      const glowColor = isFormCorrect ? 'rgba(183, 245, 43, 0.72)' : 'rgba(255, 91, 110, 0.75)';
+      const lineColor = overlayMeta?.assessmentLimited ? '#fbbf24' : (isFormCorrect ? '#b7f52b' : '#ff5b6e');
 
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.lineWidth = Math.max(3, Math.round(w / 280));
       ctx.strokeStyle = lineColor;
-      ctx.shadowColor = glowColor;
+      ctx.shadowColor = lineColor;
       ctx.shadowBlur = 12;
 
       for (const [startId, endId] of POSE_CONNECTIONS) {
@@ -1803,6 +1817,7 @@
         wsPath: '/ws/live',
         initialExercise: 'squat',
         calibrationSeconds: 3,
+        syncWorkout: true,
         getTargetReps: null,
         calcEloGain: null
       }, options);
@@ -1995,12 +2010,25 @@
     }
 
     resetMetrics() {
+      this._resetTargetLock();
+      const ev = this.getActiveEvaluator();
+      if (ev) ev.reset();
+    }
+
+    _resetTargetLock() {
       this.filterBank.resetAll();
       this._lockedTorso = null;
       this._lockLastSeen = 0;
       this.targetLockStatus = 'searching';
-      const ev = this.getActiveEvaluator();
-      if (ev) ev.reset();
+      this.renderer.clear(this.canvasEl);
+    }
+
+    relockTarget() {
+      this._resetTargetLock();
+      this.getActiveEvaluator().interruptTracking();
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.send(JSON.stringify({ action: 'relock_target' }));
+      }
     }
 
     _extractTorso(rawDict, aspect) {
@@ -2031,15 +2059,16 @@
     }
 
     _checkTargetLock(rawDict, nowSec, aspect) {
+      if (this._lockedTorso && nowSec - this._lockLastSeen >= 1) {
+        this.targetLockStatus = 'relock_required';
+        return false;
+      }
       const torso = this._extractTorso(rawDict, aspect);
       if (!torso) {
-        if (this._lockedTorso && (nowSec - this._lockLastSeen) > 1.0) {
-          this._lockedTorso = null;
-        }
         this.targetLockStatus = 'searching';
         return false;
       }
-      if (!this._lockedTorso || (nowSec - this._lockLastSeen) > 1.0) {
+      if (!this._lockedTorso) {
         this._lockedTorso = torso;
         this._lockLastSeen = nowSec;
         this.targetLockStatus = 'locked';
@@ -2066,12 +2095,14 @@
       const ev = this.getActiveEvaluator();
       const reps = ev ? ev.repsCount : 0;
       const invalidReps = ev ? ev.invalidRepsCount : 0;
+      const unassessedReps = ev ? ev.unassessedReps : 0;
       const formScore = ev ? Math.round(ev.formScore) : 100;
       return {
         exercise: this.currentExercise,
         exerciseName: ev ? ev.meta.name : this.currentExercise,
         reps,
         invalidReps,
+        unassessedReps,
         targetReps: this.getTargetReps(),
         formScore,
         calories: ev ? Math.round(reps * ev.meta.caloriesPerRep * 10) / 10 : 0,
@@ -2447,26 +2478,12 @@
       const vh = (this.videoEl && this.videoEl.videoHeight) || 720;
       const aspect = vh > 0 ? vw / vh : 1.7778;
 
-      if (!results.poseLandmarks || results.poseLandmarks.length === 0) {
-        this.filterBank.resetAll();
-        this.targetLockStatus = 'searching';
-        const lostPacket = ev.evaluate(null, nowSec, this.isCalibrating);
-        this.renderer.render(this.canvasEl, this.videoEl, null, true, {
-          exercise: this.currentExercise,
-          detectedView: ev.detectedView || 'side',
-          depthSource: ev.depthSource || 'image_2d',
-          targetLockStatus: this.targetLockStatus
-        });
-        const snap = this.buildSnapshot(lostPacket, this.smoothFps, 'gpu');
-        this._emit('telemetry', snap);
-        return;
-      }
-
       const rawDict = {};
       const worldLms = results.poseWorldLandmarks || null;
       let athleticVisible = 0;
-      for (let i = 0; i < results.poseLandmarks.length; i++) {
-        const lm = results.poseLandmarks[i];
+      const poseLandmarks = results.poseLandmarks || [];
+      for (let i = 0; i < poseLandmarks.length; i++) {
+        const lm = poseLandmarks[i];
         const vis = lm.visibility !== undefined ? lm.visibility : 1.0;
         if (vis >= 0.12) {
           const entry = { x: lm.x, y: lm.y, z: lm.z || 0, vis };
@@ -2481,10 +2498,13 @@
       }
 
       // Ghost-Skeleton Gate (>=4 clear athletic joints + visible core torso) + Auto Torso-Lock
-      const targetOk = athleticVisible >= 4 && this._checkTargetLock(rawDict, nowSec, aspect);
+      const targetOk = this._checkTargetLock(athleticVisible >= 4 ? rawDict : {}, nowSec, aspect);
       if (!targetOk) {
-        const isJump = this.targetLockStatus === 'rejected_jump';
-        const lostPacket = isJump ? ev.evaluate(null, nowSec, this.isCalibrating) : ev.evaluate(null, nowSec, this.isCalibrating);
+        this.filterBank.resetAll();
+        const relockRequired = this.targetLockStatus === 'relock_required';
+        const targetChanged = this.targetLockStatus === 'rejected_jump';
+        if (relockRequired || targetChanged) ev.interruptTracking();
+        const lostPacket = ev.evaluate(null, nowSec, this.isCalibrating);
         this.renderer.render(this.canvasEl, this.videoEl, null, true, {
           exercise: this.currentExercise,
           detectedView: ev.detectedView || 'side',
@@ -2494,10 +2514,10 @@
         const snap = this.buildSnapshot({
           ...lostPacket,
           has_person: false,
-          feedback: isJump
-            ? 'Phát hiện người đi ngang — đang giữ khóa người tập chính.'
-            : 'Vui lòng đứng vào tầm nhìn camera.',
-          feedback_code: isJump ? 'TARGET_LOCK_HOLD' : 'NO_PERSON'
+          feedback: relockRequired
+            ? 'Mất dấu người tập. Đứng một mình trong khung và bấm Chọn lại người tập.'
+            : (targetChanged ? 'Khung xương đổi vị trí đột ngột. Đang tạm dừng chấm.' : 'Vui lòng đứng vào tầm nhìn camera.'),
+          feedback_code: relockRequired || targetChanged ? 'TARGET_LOCK_HOLD' : 'NO_PERSON'
         }, this.smoothFps, 'gpu');
         this._emit('telemetry', snap);
         return;
@@ -2515,6 +2535,8 @@
         primaryAngle: evalPacket.primary_angle || 0,
         torsoAngle: evalPacket.torso_angle || 0,
         isValidDepth: Boolean(evalPacket.is_valid_depth),
+        assessmentLimited: evalPacket.feedback_code === 'REP_UNASSESSED' ||
+          (evalPacket.is_form_correct && (evalPacket.depth_view_limited || evalPacket.form_view_limited)),
         detectedView: evalPacket.detected_view || ev.detectedView || 'side',
         depthSource: evalPacket.depth_source || ev.depthSource || 'image_2d',
         targetLockStatus: this.targetLockStatus
@@ -2527,7 +2549,8 @@
       // 5. Rep Event & Server Sync
       if (evalPacket.rep_just_completed) {
         this._emit('rep', snap);
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        if (this.options.syncWorkout && snap.last_rep_detail?.result !== 'UNASSESSED' &&
+            this.ws?.readyState === WebSocket.OPEN) {
           try {
             this.ws.send(JSON.stringify({
               action: 'log_client_rep',
@@ -2543,7 +2566,7 @@
     _initWebSocket() {
       if (!global.location || !global.WebSocket) return;
       const protocol = global.location.protocol === 'https:' ? 'wss://' : 'ws://';
-      const token = (global.localStorage && global.localStorage.getItem('streakfit_token')) || '';
+      const token = this.options.syncWorkout ? global.localStorage?.getItem('streakfit_token') : '';
       const qs = new URLSearchParams({ complexity: '1' });
       if (token) qs.set('token', token);
       const wsUrl = `${protocol}${global.location.host}${this.options.wsPath}?${qs.toString()}`;
@@ -2583,13 +2606,16 @@
               const ev = this.getActiveEvaluator();
               const prevValid = ev.repsCount;
               const prevInvalid = ev.invalidRepsCount;
+              const prevUnassessed = ev.unassessedReps;
               ev.repsCount = data.reps_count || 0;
               ev.invalidRepsCount = data.invalid_reps !== undefined ? data.invalid_reps : (data.invalid_reps_count || 0);
+              ev.unassessedReps = data.unassessed_reps || 0;
               if (data.form_score !== undefined) ev.formScore = data.form_score;
 
-              const repJustDone = (ev.repsCount > prevValid) || (ev.invalidRepsCount > prevInvalid);
+              const repJustDone = (ev.repsCount > prevValid) ||
+                (ev.invalidRepsCount > prevInvalid) || (ev.unassessedReps > prevUnassessed);
               const repDetail = repJustDone && data.last_rep_detail ? { ...data.last_rep_detail } : null;
-              if (ev.repsCount + ev.invalidRepsCount < prevValid + prevInvalid) {
+              if (ev.repsCount + ev.invalidRepsCount + ev.unassessedReps < prevValid + prevInvalid + prevUnassessed) {
                 ev.repDetails.length = 0;
               }
               if (repDetail) {
@@ -2613,6 +2639,8 @@
                 primaryAngle: Number(data.primary_angle) || 0,
                 torsoAngle: Number(data.torso_angle) || 0,
                 isValidDepth: Boolean(data.is_valid_depth),
+                assessmentLimited: data.feedback_code === 'REP_UNASSESSED' ||
+                  (data.is_form_correct && (data.depth_view_limited || data.form_view_limited)),
                 detectedView: data.detected_view || 'side',
                 depthSource: data.depth_source || 'image_2d',
                 targetLockStatus: data.target_lock_status || (data.has_person === false ? 'searching' : 'locked')
@@ -2625,6 +2653,7 @@
                 state: data.state || 'READY',
                 reps_count: ev.repsCount,
                 invalid_reps_count: ev.invalidRepsCount,
+                unassessed_reps: ev.unassessedReps,
                 form_score: ev.formScore,
                 is_form_correct: data.is_form_correct !== false,
                 is_valid_depth: data.is_valid_depth ?? (!data.depth_view_limited && data.primary_angle >= ev.meta.validDepthMin && data.primary_angle <= ev.meta.validDepthMax),
@@ -2747,6 +2776,7 @@
         state: raw.state || 'READY',
         reps_count: reps,
         invalid_reps_count: invalidReps,
+        unassessed_reps: Number(raw.unassessed_reps) || 0,
         target_reps: targetReps,
         progress_pct: progressPct,
         reps_remaining: repsRemaining,

@@ -19,6 +19,7 @@ class BaseExercise:
         self.state = "IDLE"
         self.reps_count = 0
         self.invalid_reps = 0
+        self.unassessed_reps = 0
         self.current_errors = []
         self.all_errors_history = []
         self.feedback_message = "Ready position"
@@ -46,6 +47,7 @@ class BaseExercise:
         self.state = "IDLE"
         self.reps_count = 0
         self.invalid_reps = 0
+        self.unassessed_reps = 0
         self.current_errors.clear()
         self.all_errors_history.clear()
         self.feedback_message = "Ready position"
@@ -91,6 +93,7 @@ class BaseExercise:
             "state": self.state if self.state != "IDLE" else "READY",
             "reps_count": self.reps_count,
             "invalid_reps": self.invalid_reps,
+            "unassessed_reps": self.unassessed_reps,
             "invalid_reps_count": self.invalid_reps,
             "form_score": round(self.form_score, 1),
             "calories": round(self.calories_burned, 2),
@@ -111,9 +114,10 @@ class BaseExercise:
         accuracy = (self.reps_count / total * 100.0) if total > 0 else 100.0
         return {
             "exercise_name": self.name,
-            "total_reps": total,
+            "total_reps": total + self.unassessed_reps,
             "valid_reps": self.reps_count,
             "invalid_reps": self.invalid_reps,
+            "unassessed_reps": self.unassessed_reps,
             "accuracy_percentage": round(accuracy, 1),
             "form_score": round(self.form_score, 1),
             "calories_burned": round(self.calories_burned, 1),
