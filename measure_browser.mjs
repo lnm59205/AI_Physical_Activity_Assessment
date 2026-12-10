@@ -8,6 +8,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 
 const input = process.argv[2];
 const chrome = process.argv[3] || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const outputPath = process.env.STREAKFIT_BROWSER_OUTPUT || 'docs/BROWSER_SMOKE_RESULTS.json';
 if (!input || !existsSync(input) || !existsSync(chrome)) {
   throw new Error('Usage: node measure_browser.mjs video.mp4 [path/to/chrome.exe]');
 }
@@ -115,7 +116,7 @@ try {
   }, 'Browser did not reach localhost');
 
   const browserResult = await client.send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
-    for (const src of ['/static/mediapipe/pose.js', '/static/core/pose_engine.js']) {
+    for (const src of ['/static/mediapipe/pose.js', '/static/core/pose_engine.js', '/static/core/ui_adapter.js']) {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = src;
@@ -126,11 +127,39 @@ try {
     }
     const video = document.createElement('video');
     const canvas = document.createElement('canvas');
+    video.dataset.sfVideo = '';
+    canvas.dataset.sfCanvas = '';
     document.body.append(video, canvas);
     const engine = new window.StreakFitEngine({ calibrationSeconds: 1 });
+    const slots = Object.fromEntries(['form_score', 'depth_status', 'plank_status'].map(name => {
+      const slot = document.createElement('span');
+      slot.dataset.sfBind = name;
+      document.body.append(slot);
+      return [name, slot];
+    }));
+    const adapter = new window.StreakFitUIAdapter(engine);
+    let cameraError = null;
+    engine.on('error', error => { cameraError = error?.message || String(error); });
+    const baseFrame = {
+      is_streaming: true, has_person: true, primary_angle: 80, torso_angle: 155,
+      is_valid_depth: true, is_form_correct: true, state: 'BOTTOM', form_score: 100,
+      reps_count: 1, invalid_reps_count: 0, target_reps: 5, progress_pct: 20,
+    };
+    adapter.renderTelemetry({ ...baseFrame, exercise: 'squat', depth_view_limited: true });
+    const limitedSquat = slots.form_score.textContent === '--%' &&
+      slots.depth_status.textContent === 'CHƯA XÁC NHẬN ĐỘ SÂU';
+    adapter.renderTelemetry({ ...baseFrame, exercise: 'pushup', form_view_limited: true });
+    const limitedPushup = slots.form_score.textContent === '--%' &&
+      slots.plank_status.textContent === 'CHƯA XÁC NHẬN TRỤC PLANK';
+    adapter.renderTelemetry({ ...baseFrame, exercise: 'squat' });
+    const clearView = slots.form_score.textContent === '100%' &&
+      slots.depth_status.textContent === 'ĐỘ SÂU ĐẠT CHUẨN';
+    if (!(limitedSquat && limitedPushup && clearView)) {
+      throw new Error('The technical score did not respect view limits');
+    }
     const beforeStart = engine.getPerformanceReport();
     const started = await engine.start(video, canvas);
-    const initialStatus = { started, beforeStart };
+    const initialStatus = { started, beforeStart, camera_error: cameraError, view_feedback: { limitedSquat, limitedPushup, clearView } };
     if (!started) return initialStatus;
     const renderer = (() => {
       const gl = document.createElement('canvas').getContext('webgl');
@@ -187,7 +216,7 @@ try {
   };
   if (!upload.ok || !data.success) throw new Error(`Video upload test failed: ${JSON.stringify(data)}`);
   await mkdir('docs', { recursive: true });
-  await writeFile('docs/BROWSER_SMOKE_RESULTS.json', JSON.stringify(output, null, 2) + '\n');
+  await writeFile(outputPath, JSON.stringify(output, null, 2) + '\n');
   console.log(JSON.stringify(output));
 } finally {
   client?.close();

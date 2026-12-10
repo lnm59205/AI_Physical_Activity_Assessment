@@ -1,9 +1,13 @@
 """Regression checks for timestamp matching, posture sampling and view guidance."""
+from copy import deepcopy
+
 from evaluate_benchmark import _evaluate_synthetic_clip, _generate_synthetic_sequence
 from evaluate_research import match_events, summarize
 from evaluate_sampling_rate import resample
 from exercises.pushup import PushupEvaluator
 from exercises.squat import SquatEvaluator
+from exercises.squat_technique import SquatTechnique
+from review_technique import assess, reviewer_packet
 
 
 def test_timestamp_matching():
@@ -23,7 +27,7 @@ def test_posture_clock():
         ev = PushupEvaluator()
         for frame in range(fps + 1):
             ts = frame / fps
-            ev._observe_posture(ts, 155 - 20 * ts)
+            ev._observe_posture(ts, ev.cfg["plank_body_min_angle"] + 10.0 - 20 * ts)
         assert abs(ev._posture_ratio() - 0.5) < 1e-9
     ev._reset_posture_window()
     ev._observe_posture(0.0, 130.0)
@@ -46,14 +50,132 @@ def test_view_advisory_keeps_valgus_results():
     warnings = 0
     for index, raw in enumerate(frames):
         ev.evaluate(raw, (720, 1280, 3), 1 + index / 30)
-        warnings += ev.to_telemetry_dict()["feedback_code"] == "SQUAT_VIEW_LIMITED"
+        packet = ev.to_telemetry_dict()
+        if packet["depth_view_limited"]:
+            assert not packet["is_valid_depth"]
+        warnings += packet["feedback_code"] == "SQUAT_VIEW_LIMITED"
     assert warnings > 0
     assert ev.invalid_reps == 3
     ev.evaluate(None, (720, 1280, 3), 10)
     assert not ev.to_telemetry_dict(has_person=False)["depth_view_limited"]
 
 
+def test_pushup_view_advisory_when_ankles_are_hidden():
+    frames, _, _, _, _ = _generate_synthetic_sequence("pushup_clean_side")
+    ev = PushupEvaluator()
+    ev.evaluate(frames[0], (720, 1280, 3), 1)
+    assert not ev.to_telemetry_dict()["form_view_limited"]
+    hidden = {i: point for i, point in frames[1].items() if i not in (27, 28)}
+    ev.evaluate(hidden, (720, 1280, 3), 1.04)
+    assert ev.to_telemetry_dict()["form_view_limited"]
+    ev.evaluate(None, (720, 1280, 3), 1.08)
+    assert not ev.to_telemetry_dict(has_person=False)["form_view_limited"]
+    ev.evaluate(frames[2], (720, 1280, 3), 1.12)
+    assert not ev.to_telemetry_dict()["form_view_limited"]
+
+
+def test_world_squat_angle_obeys_visibility():
+    ev = SquatEvaluator(depth_mode="world_3d")
+    pose = {joint: {"world": xyz, "vis": 1.0, "world_vis": 1.0} for joint, xyz in (
+        (23, (1.0, 0.0, 0.0)), (25, (0.0, 0.0, 0.0)), (27, (0.0, 0.0, 1.0)),
+    )}
+    assert ev._world_knee_angle(pose, (23, 25, 27)) == 90.0
+    pose[25]["world_vis"] = 0.0
+    assert ev._world_knee_angle(pose, (23, 25, 27)) is None
+
+
+def test_research_knee_guard_requires_sustained_visible_flexion():
+    ev = PushupEvaluator(knee_extension_guard=True)
+    bent = ((1, 0, 0, 0, 1.0), (0, 0, 0, 0, 1.0), (0, 1, 0, 0, 1.0))
+    hidden = (None, None, None)
+    for now in (1.0, 1.1, 1.2):
+        ev._observe_knee_extension(now, bent, hidden)
+    ev._observe_knee_extension(1.23, hidden, hidden)
+    for now in (1.27, 1.36, 1.45):
+        ev._observe_knee_extension(now, bent, hidden)
+        assert not ev.knee_flexion_detected
+    ev._observe_knee_extension(1.54, bent, hidden)
+    assert ev.knee_flexion_detected
+    ev._reset_posture_window()
+    assert not ev.knee_flexion_detected
+
+
+def test_scaled_wrist_requires_consecutive_evidence():
+    ev = PushupEvaluator()
+    assert not ev._sustained_wrist_drift(1.0, 0.50)
+    assert not ev._sustained_wrist_drift(1.04, 0.28)
+    assert not ev._sustained_wrist_drift(1.08, 0.50)
+    assert not ev._sustained_wrist_drift(1.24, 0.50)
+    assert not ev._sustained_wrist_drift(1.30, 0.50)
+    assert ev._sustained_wrist_drift(1.35, 0.50)
+
+
+def test_squat_heel_rise_requires_visible_continuous_motion():
+    cfg = SquatEvaluator().cfg
+    check = SquatTechnique(cfg)
+    body = (0.95, -0.08, 160.0)
+    check.calibrate(174.0, body, ((4.0, 0.95), (7.0, 0.75)))
+    check.observe(1.00, 100.0, body, ((28.0, 0.95), None))
+    check.observe(1.05, 85.0, body, (None, None))
+    check.observe(1.15, 80.0, body, ((28.0, 0.95), None))
+    check.observe(1.20, 90.0, body, ((29.0, 0.95), None))
+    assert check.detail(1.0, 1.20, 158.0, body)["heel_check"] == "unassessed"
+    check.observe(1.30, 120.0, body, ((29.0, 0.95), None))
+    result = check.detail(1.0, 1.30, 158.0, body)
+    assert result["heel_check"] == "heel_rise"
+    assert result["heel_side"] == "left"
+    assert result["bottom_sec"] == 1.15
+    assert result["hip_below_knee_leg_ratio"] == -0.08
+    assert result["standing_check"] == "not_confirmed_at_count"
+
+
+def test_pushup_does_not_close_rep_with_both_elbows_hidden():
+    evaluator = PushupEvaluator()
+    evaluator.state = "UP"
+    evaluator.has_plank_baseline = True
+    evaluator.last_valid_pose_time = 1.0
+    frames, *_ = _generate_synthetic_sequence("pushup_clean_side")
+    pose = deepcopy(frames[0])
+    pose[13]["vis"] = pose[14]["vis"] = 0.1
+    evaluator.evaluate(pose, (720, 1280, 3), 1.1)
+    assert evaluator.state == "UP" and not evaluator.rep_just_completed
+    assert evaluator.current_primary_angle == 0
+    evaluator.evaluate(pose, (720, 1280, 3), 1.5)
+    assert evaluator.state == "READY" and not evaluator.has_plank_baseline
+
+
+def test_independent_annotations_keep_unknowns_separate():
+    refs = [{"time_sec": 1.0, "valid": True}, {"time_sec": 2.0, "valid": True}]
+    template = reviewer_packet({"clips": [{
+        "id": "clip", "file": "clip.mp4", "exercise": "squat", "view": "side", "events": refs,
+    }]})
+    first, second = deepcopy(template), deepcopy(template)
+    for i, reviewer in enumerate((first, second)):
+        reviewer["reviewer_id"] = f"reviewer-{i}"
+        reviewer["clips"][0]["reps"][0]["labels"] = {"SHALLOW_DEPTH": "present", "TORSO_LEAN": "absent"}
+        reviewer["clips"][0]["reps"][1]["labels"] = {
+            "SHALLOW_DEPTH": "unobservable" if i else "present", "TORSO_LEAN": "present",
+        }
+    result = {"clips": [{
+        "id": "clip", "reference_events": refs,
+        "results": {"guarded": {"events": [{"time_sec": 1.0, "error_code": "SHALLOW_DEPTH"}]}},
+    }]}
+    report = assess(template, first, second, result, 0.45)
+    depth, torso = report["results"]
+    assert depth["primary_error"]["tp"] == 1 and depth["consensus_labels"] == 1
+    assert torso["primary_error"]["fn"] == 1 and torso["cohen_kappa"] == 1
+    assert len(report["requires_adjudication_or_better_view"]) == 1
+
+
 if __name__ == "__main__":
-    for test in (test_timestamp_matching, test_posture_clock, test_sagging_at_multiple_rates, test_view_advisory_keeps_valgus_results):
+    for test in (
+        test_timestamp_matching, test_posture_clock, test_sagging_at_multiple_rates,
+        test_view_advisory_keeps_valgus_results, test_pushup_view_advisory_when_ankles_are_hidden,
+        test_world_squat_angle_obeys_visibility, test_scaled_wrist_requires_consecutive_evidence,
+        test_research_knee_guard_requires_sustained_visible_flexion,
+        test_squat_heel_rise_requires_visible_continuous_motion,
+        test_pushup_does_not_close_rep_with_both_elbows_hidden,
+        test_independent_annotations_keep_unknowns_separate,
+    ):
         test()
         print(f"PASS {test.__name__}")

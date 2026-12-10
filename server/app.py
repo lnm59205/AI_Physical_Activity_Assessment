@@ -912,6 +912,14 @@ async def live_analysis_websocket(websocket: WebSocket, token: Optional[str] = N
                     })
                     continue
 
+                elif action == "set_depth_mode":
+                    mode = str(data.get("mode", "auto")).strip().lower()
+                    squat_ev = engine._registry.get("squat")
+                    if squat_ev is not None and mode in {"auto", "image_2d", "world_3d"}:
+                        squat_ev.set_depth_mode(mode)
+                    await websocket.send_json({"type": "depth_mode_changed", "mode": mode})
+                    continue
+
                 elif action == "log_client_rep":
                     # Real-time rep synchronization from client-side 60 FPS GPU engine
                     is_valid = data.get("is_valid", True)

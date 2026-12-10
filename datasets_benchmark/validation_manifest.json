@@ -1,0 +1,2311 @@
+{
+  "cfrep_revision": "da6cc27faad9abb49134bd5ae0e7c96915b76f8e",
+  "clips": [
+    {
+      "id": "squat_diag_m1_6_7",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_diag_m1_6_7.mp4",
+      "source": "CFRep",
+      "view": "diagonal",
+      "participant": "m1",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 2.0,
+          "valid": true
+        },
+        {
+          "time_sec": 3.5,
+          "valid": true
+        },
+        {
+          "time_sec": 5.0,
+          "valid": true
+        },
+        {
+          "time_sec": 6.4,
+          "valid": true
+        },
+        {
+          "time_sec": 8.0,
+          "valid": true
+        },
+        {
+          "time_sec": 10.5,
+          "valid": true
+        },
+        {
+          "time_sec": 12.0,
+          "valid": false
+        },
+        {
+          "time_sec": 13.5,
+          "valid": false
+        },
+        {
+          "time_sec": 14.9,
+          "valid": false
+        },
+        {
+          "time_sec": 16.7333,
+          "valid": false
+        },
+        {
+          "time_sec": 18.3333,
+          "valid": false
+        },
+        {
+          "time_sec": 20.0667,
+          "valid": false
+        },
+        {
+          "time_sec": 21.7333,
+          "valid": false
+        }
+      ]
+    },
+    {
+      "id": "squat_diag_m2_8_6",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_diag_m2_8_6.mp4",
+      "source": "CFRep",
+      "view": "diagonal",
+      "participant": "m2",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 3.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 4.7667,
+          "valid": false
+        },
+        {
+          "time_sec": 6.2,
+          "valid": true
+        },
+        {
+          "time_sec": 7.6,
+          "valid": false
+        },
+        {
+          "time_sec": 9.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 10.6667,
+          "valid": true
+        },
+        {
+          "time_sec": 12.2333,
+          "valid": true
+        },
+        {
+          "time_sec": 13.5333,
+          "valid": false
+        },
+        {
+          "time_sec": 15.0667,
+          "valid": true
+        },
+        {
+          "time_sec": 16.7667,
+          "valid": false
+        },
+        {
+          "time_sec": 18.2,
+          "valid": false
+        },
+        {
+          "time_sec": 19.8,
+          "valid": false
+        },
+        {
+          "time_sec": 21.6,
+          "valid": true
+        },
+        {
+          "time_sec": 23.0667,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_diag_m3_12_0",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_diag_m3_12_0.mp4",
+      "source": "CFRep",
+      "view": "diagonal",
+      "participant": "m3",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 2.1667,
+          "valid": true
+        },
+        {
+          "time_sec": 3.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 5.1667,
+          "valid": true
+        },
+        {
+          "time_sec": 6.5667,
+          "valid": true
+        },
+        {
+          "time_sec": 8.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 9.6333,
+          "valid": true
+        },
+        {
+          "time_sec": 11.0667,
+          "valid": true
+        },
+        {
+          "time_sec": 12.5333,
+          "valid": true
+        },
+        {
+          "time_sec": 13.9333,
+          "valid": true
+        },
+        {
+          "time_sec": 15.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 16.8333,
+          "valid": true
+        },
+        {
+          "time_sec": 18.2,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_diag_m4_5_7",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_diag_m4_5_7.mp4",
+      "source": "CFRep",
+      "view": "diagonal",
+      "participant": "m4",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 0.8,
+          "valid": false
+        },
+        {
+          "time_sec": 2.0667,
+          "valid": true
+        },
+        {
+          "time_sec": 3.6,
+          "valid": false
+        },
+        {
+          "time_sec": 4.9667,
+          "valid": false
+        },
+        {
+          "time_sec": 6.2333,
+          "valid": false
+        },
+        {
+          "time_sec": 7.5333,
+          "valid": true
+        },
+        {
+          "time_sec": 8.8667,
+          "valid": true
+        },
+        {
+          "time_sec": 10.7333,
+          "valid": true
+        },
+        {
+          "time_sec": 13.5333,
+          "valid": true
+        },
+        {
+          "time_sec": 14.9,
+          "valid": false
+        },
+        {
+          "time_sec": 16.2,
+          "valid": false
+        },
+        {
+          "time_sec": 17.6667,
+          "valid": false
+        }
+      ]
+    },
+    {
+      "id": "squat_diag_w1_9_3",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_diag_w1_9_3.mp4",
+      "source": "CFRep",
+      "view": "diagonal",
+      "participant": "w1",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 2.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 3.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.7333,
+          "valid": true
+        },
+        {
+          "time_sec": 6.1667,
+          "valid": true
+        },
+        {
+          "time_sec": 7.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 8.8333,
+          "valid": false
+        },
+        {
+          "time_sec": 10.0667,
+          "valid": false
+        },
+        {
+          "time_sec": 11.3667,
+          "valid": false
+        },
+        {
+          "time_sec": 12.7333,
+          "valid": true
+        },
+        {
+          "time_sec": 14.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 15.5,
+          "valid": true
+        },
+        {
+          "time_sec": 16.9,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_diag_w2_5_7",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_diag_w2_5_7.mp4",
+      "source": "CFRep",
+      "view": "diagonal",
+      "participant": "w2",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 2.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 4.0,
+          "valid": true
+        },
+        {
+          "time_sec": 5.4,
+          "valid": true
+        },
+        {
+          "time_sec": 6.8333,
+          "valid": true
+        },
+        {
+          "time_sec": 8.2667,
+          "valid": true
+        },
+        {
+          "time_sec": 9.5667,
+          "valid": false
+        },
+        {
+          "time_sec": 10.7667,
+          "valid": false
+        },
+        {
+          "time_sec": 12.0,
+          "valid": false
+        },
+        {
+          "time_sec": 13.2,
+          "valid": false
+        },
+        {
+          "time_sec": 14.4667,
+          "valid": false
+        },
+        {
+          "time_sec": 15.7,
+          "valid": false
+        },
+        {
+          "time_sec": 17.0333,
+          "valid": false
+        }
+      ]
+    },
+    {
+      "id": "squat_front_m1_9_4",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_front_m1_9_4.mp4",
+      "source": "CFRep",
+      "view": "front",
+      "participant": "m1",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 1.9,
+          "valid": true
+        },
+        {
+          "time_sec": 3.5,
+          "valid": true
+        },
+        {
+          "time_sec": 5.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 6.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 7.8667,
+          "valid": true
+        },
+        {
+          "time_sec": 9.4,
+          "valid": true
+        },
+        {
+          "time_sec": 10.9667,
+          "valid": true
+        },
+        {
+          "time_sec": 12.6,
+          "valid": true
+        },
+        {
+          "time_sec": 14.3333,
+          "valid": true
+        },
+        {
+          "time_sec": 16.1333,
+          "valid": false
+        },
+        {
+          "time_sec": 17.6667,
+          "valid": false
+        },
+        {
+          "time_sec": 20.1333,
+          "valid": false
+        },
+        {
+          "time_sec": 21.7333,
+          "valid": false
+        }
+      ]
+    },
+    {
+      "id": "squat_front_m2_13_0",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_front_m2_13_0.mp4",
+      "source": "CFRep",
+      "view": "front",
+      "participant": "m2",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 1.7,
+          "valid": true
+        },
+        {
+          "time_sec": 3.2667,
+          "valid": true
+        },
+        {
+          "time_sec": 4.8333,
+          "valid": true
+        },
+        {
+          "time_sec": 6.5,
+          "valid": true
+        },
+        {
+          "time_sec": 8.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 9.8333,
+          "valid": true
+        },
+        {
+          "time_sec": 11.5,
+          "valid": true
+        },
+        {
+          "time_sec": 13.0,
+          "valid": true
+        },
+        {
+          "time_sec": 14.6333,
+          "valid": true
+        },
+        {
+          "time_sec": 16.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 18.1,
+          "valid": true
+        },
+        {
+          "time_sec": 19.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 21.1667,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_front_m3_9_3",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_front_m3_9_3.mp4",
+      "source": "CFRep",
+      "view": "front",
+      "participant": "m3",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 1.7,
+          "valid": false
+        },
+        {
+          "time_sec": 3.1,
+          "valid": true
+        },
+        {
+          "time_sec": 4.5,
+          "valid": false
+        },
+        {
+          "time_sec": 5.9667,
+          "valid": true
+        },
+        {
+          "time_sec": 7.4,
+          "valid": true
+        },
+        {
+          "time_sec": 8.8333,
+          "valid": true
+        },
+        {
+          "time_sec": 10.3333,
+          "valid": true
+        },
+        {
+          "time_sec": 11.9,
+          "valid": true
+        },
+        {
+          "time_sec": 13.5,
+          "valid": true
+        },
+        {
+          "time_sec": 15.0,
+          "valid": true
+        },
+        {
+          "time_sec": 16.7333,
+          "valid": false
+        },
+        {
+          "time_sec": 18.0333,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_front_m4_6_6",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_front_m4_6_6.mp4",
+      "source": "CFRep",
+      "view": "front",
+      "participant": "m4",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 1.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 3.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 5.9667,
+          "valid": true
+        },
+        {
+          "time_sec": 7.5667,
+          "valid": true
+        },
+        {
+          "time_sec": 8.9,
+          "valid": true
+        },
+        {
+          "time_sec": 10.3667,
+          "valid": false
+        },
+        {
+          "time_sec": 11.8,
+          "valid": false
+        },
+        {
+          "time_sec": 13.1333,
+          "valid": false
+        },
+        {
+          "time_sec": 14.6667,
+          "valid": false
+        },
+        {
+          "time_sec": 16.2667,
+          "valid": false
+        },
+        {
+          "time_sec": 19.8333,
+          "valid": false
+        }
+      ]
+    },
+    {
+      "id": "squat_front_w2_9_3",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_front_w2_9_3.mp4",
+      "source": "CFRep",
+      "view": "front",
+      "participant": "w2",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 1.7333,
+          "valid": true
+        },
+        {
+          "time_sec": 3.1667,
+          "valid": true
+        },
+        {
+          "time_sec": 4.7,
+          "valid": true
+        },
+        {
+          "time_sec": 6.0333,
+          "valid": false
+        },
+        {
+          "time_sec": 7.5,
+          "valid": false
+        },
+        {
+          "time_sec": 9.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 10.4,
+          "valid": false
+        },
+        {
+          "time_sec": 11.9333,
+          "valid": true
+        },
+        {
+          "time_sec": 13.5333,
+          "valid": true
+        },
+        {
+          "time_sec": 15.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 16.6667,
+          "valid": true
+        },
+        {
+          "time_sec": 18.0,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_front_w4_12_0",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_front_w4_12_0.mp4",
+      "source": "CFRep",
+      "view": "front",
+      "participant": "w4",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 2.0,
+          "valid": true
+        },
+        {
+          "time_sec": 3.5667,
+          "valid": true
+        },
+        {
+          "time_sec": 5.2667,
+          "valid": true
+        },
+        {
+          "time_sec": 6.8,
+          "valid": true
+        },
+        {
+          "time_sec": 8.3667,
+          "valid": true
+        },
+        {
+          "time_sec": 9.9667,
+          "valid": true
+        },
+        {
+          "time_sec": 11.6,
+          "valid": true
+        },
+        {
+          "time_sec": 13.2,
+          "valid": true
+        },
+        {
+          "time_sec": 14.7,
+          "valid": true
+        },
+        {
+          "time_sec": 16.4,
+          "valid": true
+        },
+        {
+          "time_sec": 18.1,
+          "valid": true
+        },
+        {
+          "time_sec": 19.4333,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_m1_12_0",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_side_m1_12_0.mp4",
+      "source": "CFRep",
+      "view": "side",
+      "participant": "m1",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 1.6,
+          "valid": true
+        },
+        {
+          "time_sec": 3.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.5,
+          "valid": true
+        },
+        {
+          "time_sec": 6.0,
+          "valid": true
+        },
+        {
+          "time_sec": 7.4,
+          "valid": true
+        },
+        {
+          "time_sec": 8.9,
+          "valid": true
+        },
+        {
+          "time_sec": 10.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 12.0,
+          "valid": true
+        },
+        {
+          "time_sec": 13.6,
+          "valid": true
+        },
+        {
+          "time_sec": 15.2333,
+          "valid": true
+        },
+        {
+          "time_sec": 17.0,
+          "valid": true
+        },
+        {
+          "time_sec": 18.7333,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_m32_9_3",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_side_m32_9_3.mp4",
+      "source": "CFRep",
+      "view": "side",
+      "participant": "m32",
+      "split": "held_out_clips",
+      "events": [
+        {
+          "time_sec": 1.6667,
+          "valid": true
+        },
+        {
+          "time_sec": 3.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.3667,
+          "valid": true
+        },
+        {
+          "time_sec": 5.7,
+          "valid": true
+        },
+        {
+          "time_sec": 7.0667,
+          "valid": true
+        },
+        {
+          "time_sec": 8.5333,
+          "valid": true
+        },
+        {
+          "time_sec": 9.9,
+          "valid": true
+        },
+        {
+          "time_sec": 11.3667,
+          "valid": true
+        },
+        {
+          "time_sec": 12.9667,
+          "valid": true
+        },
+        {
+          "time_sec": 14.2333,
+          "valid": false
+        },
+        {
+          "time_sec": 15.4667,
+          "valid": false
+        },
+        {
+          "time_sec": 16.8,
+          "valid": false
+        }
+      ]
+    },
+    {
+      "id": "squat_side_m3_11_0",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_side_m3_11_0.mp4",
+      "source": "CFRep",
+      "view": "side",
+      "participant": "m3",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 1.7,
+          "valid": true
+        },
+        {
+          "time_sec": 3.0,
+          "valid": true
+        },
+        {
+          "time_sec": 4.2333,
+          "valid": true
+        },
+        {
+          "time_sec": 5.7,
+          "valid": true
+        },
+        {
+          "time_sec": 7.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 8.6667,
+          "valid": true
+        },
+        {
+          "time_sec": 10.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 11.4,
+          "valid": true
+        },
+        {
+          "time_sec": 12.8667,
+          "valid": true
+        },
+        {
+          "time_sec": 14.3333,
+          "valid": true
+        },
+        {
+          "time_sec": 15.5,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_m4_11_1",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_side_m4_11_1.mp4",
+      "source": "CFRep",
+      "view": "side",
+      "participant": "m4",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 1.3667,
+          "valid": false
+        },
+        {
+          "time_sec": 3.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.7,
+          "valid": true
+        },
+        {
+          "time_sec": 6.3,
+          "valid": true
+        },
+        {
+          "time_sec": 7.9,
+          "valid": true
+        },
+        {
+          "time_sec": 9.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 11.1,
+          "valid": true
+        },
+        {
+          "time_sec": 12.7333,
+          "valid": true
+        },
+        {
+          "time_sec": 14.4667,
+          "valid": true
+        },
+        {
+          "time_sec": 16.2333,
+          "valid": true
+        },
+        {
+          "time_sec": 17.9,
+          "valid": true
+        },
+        {
+          "time_sec": 19.3,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_w1_12_0",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_side_w1_12_0.mp4",
+      "source": "CFRep",
+      "view": "side",
+      "participant": "w1",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 3.4333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.7333,
+          "valid": true
+        },
+        {
+          "time_sec": 6.0333,
+          "valid": true
+        },
+        {
+          "time_sec": 7.3667,
+          "valid": true
+        },
+        {
+          "time_sec": 8.7,
+          "valid": true
+        },
+        {
+          "time_sec": 10.1,
+          "valid": true
+        },
+        {
+          "time_sec": 11.5,
+          "valid": true
+        },
+        {
+          "time_sec": 12.8667,
+          "valid": true
+        },
+        {
+          "time_sec": 14.3333,
+          "valid": true
+        },
+        {
+          "time_sec": 15.7667,
+          "valid": true
+        },
+        {
+          "time_sec": 17.0667,
+          "valid": true
+        },
+        {
+          "time_sec": 18.4667,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_w2_12_0",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_side_w2_12_0.mp4",
+      "source": "CFRep",
+      "view": "side",
+      "participant": "w2",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 1.7667,
+          "valid": true
+        },
+        {
+          "time_sec": 3.1333,
+          "valid": true
+        },
+        {
+          "time_sec": 4.6333,
+          "valid": true
+        },
+        {
+          "time_sec": 6.1667,
+          "valid": true
+        },
+        {
+          "time_sec": 8.0,
+          "valid": true
+        },
+        {
+          "time_sec": 9.5,
+          "valid": true
+        },
+        {
+          "time_sec": 11.2,
+          "valid": true
+        },
+        {
+          "time_sec": 12.8,
+          "valid": true
+        },
+        {
+          "time_sec": 14.6,
+          "valid": true
+        },
+        {
+          "time_sec": 16.3,
+          "valid": true
+        },
+        {
+          "time_sec": 18.0,
+          "valid": true
+        },
+        {
+          "time_sec": 19.7333,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "squat_side_w4_7_6",
+      "exercise": "squat",
+      "file": "../research_data/cfrep_sources/squat_side_w4_7_6.mp4",
+      "source": "CFRep",
+      "view": "side",
+      "participant": "w4",
+      "split": "development",
+      "events": [
+        {
+          "time_sec": 1.9333,
+          "valid": false
+        },
+        {
+          "time_sec": 3.4333,
+          "valid": false
+        },
+        {
+          "time_sec": 4.9,
+          "valid": true
+        },
+        {
+          "time_sec": 6.6,
+          "valid": true
+        },
+        {
+          "time_sec": 8.1,
+          "valid": true
+        },
+        {
+          "time_sec": 9.6667,
+          "valid": false
+        },
+        {
+          "time_sec": 11.1667,
+          "valid": false
+        },
+        {
+          "time_sec": 12.6667,
+          "valid": true
+        },
+        {
+          "time_sec": 14.3,
+          "valid": true
+        },
+        {
+          "time_sec": 15.9,
+          "valid": true
+        },
+        {
+          "time_sec": 17.5333,
+          "valid": false
+        },
+        {
+          "time_sec": 19.0667,
+          "valid": false
+        },
+        {
+          "time_sec": 20.5667,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "id": "qevd_0009_squat",
+      "source": "QEVD",
+      "participant": "0009",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0009.mp4",
+      "start_sec": 59.8,
+      "end_sec": 69.7,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 61.4,
+          "valid": null
+        },
+        {
+          "time_sec": 62.9,
+          "valid": null
+        },
+        {
+          "time_sec": 64.4,
+          "valid": null
+        },
+        {
+          "time_sec": 65.9,
+          "valid": null
+        },
+        {
+          "time_sec": 67.7,
+          "valid": null
+        },
+        {
+          "time_sec": 69.2,
+          "valid": null
+        }
+      ],
+      "split": "development"
+    },
+    {
+      "id": "qevd_0013_squat",
+      "source": "QEVD",
+      "participant": "0013",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0013.mp4",
+      "start_sec": 63.3,
+      "end_sec": 72.0,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 64.4,
+          "valid": null
+        },
+        {
+          "time_sec": 65.6,
+          "valid": null
+        },
+        {
+          "time_sec": 67.4,
+          "valid": null
+        },
+        {
+          "time_sec": 69.5,
+          "valid": null
+        },
+        {
+          "time_sec": 71.0,
+          "valid": null
+        }
+      ],
+      "split": "development"
+    },
+    {
+      "id": "qevd_0014_squat",
+      "source": "QEVD",
+      "participant": "0014",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0014.mp4",
+      "start_sec": 67.0,
+      "end_sec": 76.8,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 68.1,
+          "valid": null
+        },
+        {
+          "time_sec": 70.5,
+          "valid": null
+        },
+        {
+          "time_sec": 72.9,
+          "valid": null
+        },
+        {
+          "time_sec": 76.5,
+          "valid": null
+        }
+      ],
+      "split": "development"
+    },
+    {
+      "id": "qevd_0016_squat",
+      "source": "QEVD",
+      "participant": "0016",
+      "exercise": "squat",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0016.mp4",
+      "start_sec": 62.6,
+      "end_sec": 72.6,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 64.1,
+          "valid": null
+        },
+        {
+          "time_sec": 66.8,
+          "valid": null
+        },
+        {
+          "time_sec": 69.2,
+          "valid": null
+        },
+        {
+          "time_sec": 72.2,
+          "valid": null
+        }
+      ],
+      "split": "development"
+    },
+    {
+      "id": "qevd_0009_pushup",
+      "source": "QEVD",
+      "participant": "0009",
+      "exercise": "pushup",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0009.mp4",
+      "start_sec": 83.0,
+      "end_sec": 100.3,
+      "rotate_cw": true,
+      "events": [
+        {
+          "time_sec": 85.4,
+          "valid": null
+        },
+        {
+          "time_sec": 87.5,
+          "valid": null
+        },
+        {
+          "time_sec": 89.1,
+          "valid": null
+        },
+        {
+          "time_sec": 91.4,
+          "valid": null
+        },
+        {
+          "time_sec": 93.2,
+          "valid": null
+        },
+        {
+          "time_sec": 95.6,
+          "valid": null
+        },
+        {
+          "time_sec": 97.4,
+          "valid": null
+        },
+        {
+          "time_sec": 99.8,
+          "valid": null
+        }
+      ],
+      "split": "development"
+    },
+    {
+      "id": "qevd_0019_pushup",
+      "source": "QEVD",
+      "participant": "0019",
+      "exercise": "pushup",
+      "view": "front",
+      "file": "../research_data/qevd_sources/0019.mp4",
+      "start_sec": 63.0,
+      "end_sec": 73.8,
+      "rotate_cw": true,
+      "events": [],
+      "split": "development"
+    },
+    {
+      "id": "pushupbench_push_up_toe_tap",
+      "exercise": "pushup",
+      "source": "PushUpBench",
+      "view": "unknown",
+      "file": "../research_data/pushupbench_sources/14c2c3f4_0447_push up toe tap_[14-13-15].mp4",
+      "split": "challenge",
+      "protocol_case": "footwork variant",
+      "expected_count": null
+    },
+    {
+      "id": "pushupbench_box_push_ups",
+      "exercise": "pushup",
+      "source": "PushUpBench",
+      "view": "unknown",
+      "file": "../research_data/pushupbench_sources/36f0d07e_0716_box push-ups_[11].mp4",
+      "split": "challenge",
+      "protocol_case": "box push-up variant",
+      "expected_count": null
+    },
+    {
+      "id": "pushupbench_push_up_on_knees",
+      "exercise": "pushup",
+      "source": "PushUpBench",
+      "view": "unknown",
+      "file": "../research_data/pushupbench_sources/5e3a8d78_0514_push up (on knees)_[12].mp4",
+      "split": "challenge",
+      "protocol_case": "knee-supported variant",
+      "expected_count": null
+    },
+    {
+      "id": "pushupbench_reverse_lunges_challenge",
+      "exercise": "pushup",
+      "source": "PushUpBench",
+      "view": "unknown",
+      "file": "../research_data/pushupbench_sources/04996ace_0016_reverse lunges challenge_[50].mp4",
+      "split": "challenge",
+      "protocol_case": "different exercise",
+      "expected_count": 0
+    },
+    {
+      "id": "pushupbench_c_curl_twist",
+      "exercise": "pushup",
+      "source": "PushUpBench",
+      "view": "unknown",
+      "file": "../research_data/pushupbench_sources/01e83deb_0015_c-curl twist_[13].mp4",
+      "split": "challenge",
+      "protocol_case": "different exercise",
+      "expected_count": 0
+    },
+    {
+      "id": "pushupbench_donkey_kick_cross",
+      "exercise": "pushup",
+      "source": "PushUpBench",
+      "view": "unknown",
+      "file": "../research_data/pushupbench_sources/0a9a588e_0039_donkey kick + cross_[16].mp4",
+      "split": "challenge",
+      "protocol_case": "different exercise",
+      "expected_count": 0
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_1",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 1.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_100",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 100.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_101",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 101.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_102",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 102.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_113",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 113.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_114",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 114.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_115",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 115.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_116",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 116.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_127",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 127.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_129",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 129.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_131",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 131.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_132",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 132.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_133",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 133.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_134",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 134.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_135",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 135.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_136",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 136.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_137",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 137.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_138",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 138.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_140",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 140.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_141",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 141.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_142",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 142.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_144",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 144.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_146",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 146.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_147",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 147.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_148",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 148.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_162",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 162.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_163",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 163.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_164",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 164.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_165",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 165.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_173",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 173.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_174",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 174.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_175",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 175.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_177",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 177.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_178",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 178.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_186",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 186.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_187",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 187.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_188",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 188.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_197",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 197.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_2",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 2.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_3",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 3.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_4",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 4.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_47",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 47.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_5",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 5.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_6",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 6.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_7",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 7.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_78",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 78.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_79",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 79.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_80",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 80.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_83",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 83.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_correct_copy_of_push_up_85",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 85.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": true
+    },
+    {
+      "id": "kaggle_wrong_1",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/1.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_10",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/10.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_11",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/11.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_12",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/12.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_13",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/13.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_14",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/14.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_15",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/15.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_16",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/16.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_17",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/17.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_18",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/18.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_19",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/19.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_2",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/2.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_20",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/20.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_21",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/21.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_22",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/22.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_23",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/23.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_3",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/3.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_4",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/4.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_5",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/5.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_6",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/6.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_7",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/7.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_8",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/8.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_9",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/9.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_104",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 104.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_105",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 105.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_107",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 107.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_108",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 108.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_110",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 110.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_149",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 149.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_150",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 150.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_151",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 151.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_152",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 152.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_153",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 153.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_155",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 155.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_156",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 156.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_166",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 166.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_167",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 167.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_168",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 168.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_171",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 171.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_198",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 198.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_36",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 36.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_37",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 37.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_42",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 42.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_44",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 44.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_46",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 46.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_55",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 55.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_56",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 56.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_57",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 57.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_58",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 58.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    },
+    {
+      "id": "kaggle_wrong_copy_of_push_up_81",
+      "exercise": "pushup",
+      "source": "KagglePushup",
+      "view": "source_unstandardized",
+      "file": "../research_data/kaggle_pushup_sources/Wrong sequence/Copy of push up 81.mp4",
+      "split": "external_clip_labels",
+      "expected_form_correct": false
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "squat_diag_w4_10_3",
+      "reason": "overlapping source annotation intervals"
+    },
+    {
+      "id": "squat_front_w1_9_3",
+      "reason": "overlapping source annotation intervals"
+    },
+    {
+      "id": "squat_side_m2_9_3",
+      "reason": "overlapping source annotation intervals"
+    }
+  ]
+}

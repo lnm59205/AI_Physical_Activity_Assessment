@@ -525,6 +525,11 @@
       // 2b. Biomechanical Technical Form Score Gauge (0-100%)
       const totalAttempts = (Number(snap.reps_count) || 0) + (Number(snap.invalid_reps_count) || 0);
       const isPushup = snap.exercise === 'pushup';
+      const limitedDepth = snap.has_person && snap.depth_view_limited;
+      const limitedPosture = snap.has_person && snap.form_view_limited;
+      const viewGuidance = limitedPosture
+        ? 'Quay ngang, giữ vai, hông và cổ chân trong khung hình để đo trục cơ thể.'
+        : 'Quay ngang hoặc chếch bên để camera đo độ sâu squat.';
       let displayFormScore = null;
       if (totalAttempts > 0) {
         displayFormScore = Math.round(Number(snap.form_score ?? 100));
@@ -534,10 +539,15 @@
         displayFormScore = Math.round(0.75 * posturePart + 0.25 * symPart);
       }
 
-      if (displayFormScore === null) {
+      if (limitedDepth || limitedPosture) {
+        this._setText('formScorePct', '--%');
+        this._updateRingSlot('formScoreRing', 0, '#fbbf24');
+        this._setText('scoreTitle', 'Góc quay hạn chế');
+        this._setText('scoreDesc', viewGuidance);
+      } else if (displayFormScore === null) {
         this._setText('formScorePct', '--%');
         this._updateRingSlot('formScoreRing', 0, 'var(--lime, #b7f52b)');
-        this._setText('scoreTitle', isPushup ? 'Chuẩn kỹ thuật ACSM' : 'Chuẩn kỹ thuật NSCA / IPF');
+        this._setText('scoreTitle', 'Tiêu chí kỹ thuật của ứng dụng');
         this._setText(
           'scoreDesc',
           isPushup
@@ -559,8 +569,8 @@
           this._setText(
             'scoreDesc',
             isPushup
-              ? `Đối xứng hai tay ${Math.round(snap.symmetry_score || 98)}% · Trục Plank ổn định chuẩn ACSM.`
-              : `Đối xứng hai chân ${Math.round(snap.symmetry_score || 98)}% · Cột sống trung tính chuẩn NSCA.`
+              ? `Đối xứng hai tay ước tính ${Math.round(snap.symmetry_score || 98)}%.`
+              : `Đối xứng hai chân ước tính ${Math.round(snap.symmetry_score || 98)}%.`
           );
         } else {
           this._setText('scoreTitle', `Đạt yêu cầu (${snap.reps_count}/${totalAttempts} rep đạt)`);
@@ -581,7 +591,10 @@
       this._setText('primaryAngleVal', pText);
       this._setText('torsoAngleVal', tText);
 
-      if (snap.is_valid_depth) {
+      if (limitedDepth) {
+        this._stylePillBadge('primaryAngleStatus', 'GÓC QUAY HẠN CHẾ', 'warn');
+        this._stylePillBadge('chkDepthBadge', 'CHƯA XÁC NHẬN ĐỘ SÂU', 'warn');
+      } else if (snap.is_valid_depth) {
         this._stylePillBadge('primaryAngleStatus', 'ĐẠT CHUẨN', 'valid');
         this._stylePillBadge('chkDepthBadge', 'ĐỘ SÂU ĐẠT CHUẨN', 'valid');
       } else if (pAngle > 0 && snap.has_person) {
@@ -595,7 +608,7 @@
       this._forEachSlot('primaryBar', (bar) => {
         const wPct = pAngle > 0 ? Math.min(100, Math.max(6, Math.round((pAngle / 180) * 100))) : 0;
         bar.style.width = `${wPct}%`;
-        bar.style.background = snap.is_valid_depth ? 'var(--lime, #b7f52b)' : 'var(--cyan, #22d3ee)';
+        bar.style.background = limitedDepth ? '#fbbf24' : (snap.is_valid_depth ? 'var(--lime, #b7f52b)' : 'var(--cyan, #22d3ee)');
       });
 
       this._forEachSlot('torsoBar', (bar) => {
@@ -606,12 +619,14 @@
             : Math.min(100, Math.max(12, Math.round(((tAngle || 12) / 60) * 100)));
         }
         bar.style.width = `${wPct}%`;
-        bar.style.background = snap.is_form_correct ? 'var(--lime, #b7f52b)' : 'var(--coral, #ff5b6e)';
+        bar.style.background = limitedPosture ? '#fbbf24' : (snap.is_form_correct ? 'var(--lime, #b7f52b)' : 'var(--coral, #ff5b6e)');
       });
 
       // 4. Diagnostic Posture Badge
       if (!snap.has_person || pAngle === 0) {
         this._stylePillBadge('chkPlankBadge', isPushup ? 'TRỤC PLANK' : 'TRỤC LƯNG', 'idle');
+      } else if (limitedPosture) {
+        this._stylePillBadge('chkPlankBadge', 'CHƯA XÁC NHẬN TRỤC PLANK', 'warn');
       } else if (snap.is_form_correct) {
         this._stylePillBadge('chkPlankBadge', isPushup ? 'PLANK CHUẨN ≥145°' : 'LƯNG CHUẨN ≤45°', 'valid');
       } else {
@@ -619,8 +634,7 @@
       }
 
       // 5. Coach Feedback Banner (Non-destructive: preserves UI classes & uses inline SVG)
-      this._setText('feedbackText', snap.feedback);
-
+      let feedbackText = snap.feedback;
       let prefixStr = '[TƯ THẾ SẴN SÀNG]';
       let iconSvg = INLINE_ICONS.READY;
       let accentColor = 'var(--lime, #b7f52b)';
@@ -639,17 +653,24 @@
         accentColor = '#fbbf24';
         borderColor = 'rgba(251,191,36,0.55)';
         tone = 'calibrating';
-      } else if (snap.feedback_code === 'SQUAT_VIEW_LIMITED') {
-        prefixStr = '[GÓC QUAY HẠN CHẾ]';
+      } else if (snap.feedback_code === 'REP_UNASSESSED') {
+        prefixStr = '[CHƯA ĐỦ DỮ LIỆU CHẤM]';
         iconSvg = INLINE_ICONS.FORM_WARN;
         accentColor = '#fbbf24';
         borderColor = 'rgba(251,191,36,0.55)';
         tone = 'warn';
-      } else if (!snap.is_form_correct && snap.state !== 'READY') {
+      } else if (['FORM_WARN', 'WRIST_MOVED', 'VISIBILITY_WARN'].includes(snap.feedback_code) || (!snap.is_form_correct && snap.state !== 'READY')) {
         prefixStr = '[CẢNH BÁO KỸ THUẬT]';
         iconSvg = INLINE_ICONS.FORM_WARN;
         accentColor = '#ff5b6e';
         borderColor = 'rgba(255,91,110,0.70)';
+        tone = 'warn';
+      } else if (limitedDepth || limitedPosture) {
+        prefixStr = '[GÓC QUAY HẠN CHẾ]';
+        feedbackText = viewGuidance;
+        iconSvg = INLINE_ICONS.FORM_WARN;
+        accentColor = '#fbbf24';
+        borderColor = 'rgba(251,191,36,0.55)';
         tone = 'warn';
       } else if (snap.state === 'BOTTOM') {
         prefixStr = '[ĐỘ SÂU ĐẠT CHUẨN]';
@@ -671,6 +692,7 @@
         tone = 'ascending';
       }
 
+      this._setText('feedbackText', feedbackText);
       this._forEachSlot('feedbackPrefix', (el) => {
         el.textContent = prefixStr;
         el.style.color = accentColor;

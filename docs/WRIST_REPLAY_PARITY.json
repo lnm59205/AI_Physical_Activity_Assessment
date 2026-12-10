@@ -1,0 +1,65 @@
+{
+  "description": "Replayed filtered 2D joint positions retained by diagnostic traces; nose points were not retained.",
+  "clips": {
+    "0019": {
+      "baseline_python": [
+        1,
+        0
+      ],
+      "updated_python": [
+        0,
+        0
+      ],
+      "updated_javascript": [
+        0,
+        0
+      ],
+      "matched_error_codes": true
+    },
+    "0009": {
+      "baseline_python": [
+        8,
+        0
+      ],
+      "updated_python": [
+        8,
+        0
+      ],
+      "updated_javascript": [
+        8,
+        0
+      ],
+      "matched_error_codes": true
+    },
+    "0148": {
+      "baseline_python": [
+        5,
+        0
+      ],
+      "updated_python": [
+        5,
+        0
+      ],
+      "updated_javascript": [
+        5,
+        0
+      ],
+      "matched_error_codes": true
+    },
+    "0154": {
+      "baseline_python": [
+        1,
+        0
+      ],
+      "updated_python": [
+        1,
+        0
+      ],
+      "updated_javascript": [
+        1,
+        0
+      ],
+      "matched_error_codes": true
+    }
+  }
+}

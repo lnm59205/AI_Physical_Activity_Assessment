@@ -1,4 +1,5 @@
 import os
+import math
 import cv2
 import time
 import subprocess
@@ -26,66 +27,103 @@ def _to_ascii_hud(text: str) -> str:
     return normalized.encode("ascii", "ignore").decode("ascii")
 
 
-def draw_hud_overlay(img, exercise, fps=30.0, current_sec=0.0):
-    """Draw professional, English-based HUD overlay on video frame (BGR colors, ASCII-safe)."""
+def draw_angle_arc(img, landmarks, exercise):
+    """Draw active knee/elbow joint angle arc and degree readout directly on the frame."""
+    angle = float(getattr(exercise, "current_primary_angle", 0.0) or 0.0)
+    if not landmarks or angle <= 0.0:
+        return
+    chains = ((11, 13, 15), (12, 14, 16)) if exercise.exercise_id == "pushup" else ((23, 25, 27), (24, 26, 28))
+    valid = [
+        c for c in chains
+        if all(idx in landmarks and landmarks[idx].get("vis", 0.0) >= 0.35 for idx in c)
+    ]
+    if not valid:
+        return
+    a_id, b_id, c_id = max(valid, key=lambda c: min(landmarks[i]["vis"] for i in c))
+    ax, ay = landmarks[a_id]["x"], landmarks[a_id]["y"]
+    bx, by = landmarks[b_id]["x"], landmarks[b_id]["y"]
+    cx, cy = landmarks[c_id]["x"], landmarks[c_id]["y"]
+    ang1 = math.degrees(math.atan2(ay - by, ax - bx))
+    ang2 = math.degrees(math.atan2(cy - by, cx - bx))
+    sweep = (ang2 - ang1 + 180.0) % 360.0 - 180.0
+    start, end = sorted((ang1, ang1 + sweep))
+    arc_bgr = HUD_BGR["emerald"] if exercise.is_form_correct else HUD_BGR["rose"]
     h, w = img.shape[:2]
+    r = max(14, min(26, int(round(min(w, h) / 20))))
+    cv2.ellipse(img, (bx, by), (r, r), 0, start, end, arc_bgr, 2, cv2.LINE_AA)
+    label = f"{round(angle)} deg"
+    fs = max(0.45, min(0.7, w / 900.0))
+    (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, fs, 2)
+    lx = min(max(6, bx + r + 6), max(6, w - tw - 12))
+    ly = max(th + 10, min(h - 40, by))
+    cv2.rectangle(img, (lx - 4, ly - th - 5), (lx + tw + 4, ly + 4), HUD_BGR["bg_dark"], -1)
+    cv2.putText(img, label, (lx, ly), cv2.FONT_HERSHEY_SIMPLEX, fs, arc_bgr, 2, cv2.LINE_AA)
 
-    # 1. Header Bar (Dark semi-transparent glassmorphism)
+
+def draw_hud_overlay(img, exercise, fps=30.0, current_sec=0.0):
+    """Draw responsive, overlap-free HUD overlay on video frame (BGR colors, ASCII-safe)."""
+    h, w = img.shape[:2]
+    compact = w < 640
+    header_h = 62 if compact else 78
+    footer_h = 42 if compact else 52
+
+    # 1. Header Bar
     overlay = img.copy()
-    cv2.rectangle(overlay, (0, 0), (w, 80), HUD_BGR["bg_dark"], -1)
-    cv2.addWeighted(overlay, 0.82, img, 0.18, 0, img)
+    cv2.rectangle(overlay, (0, 0), (w, header_h), HUD_BGR["bg_dark"], -1)
+    cv2.addWeighted(overlay, 0.84, img, 0.16, 0, img)
 
-    # Exercise Title
-    cv2.putText(img, f"EXERCISE: {exercise.name.upper()}", (20, 32),
-                cv2.FONT_HERSHEY_DUPLEX, 0.75, HUD_BGR["cyan"], 2, cv2.LINE_AA)
-    
-    # FSM State
+    title_scale = 0.48 if compact else 0.72
+    sub_scale = 0.38 if compact else 0.55
+    lbl_scale = 0.34 if compact else 0.44
+    val_scale = 0.65 if compact else 1.05
+    pad_x = 10 if compact else 20
+
+    cv2.putText(img, f"{exercise.name.upper()}", (pad_x, 24 if compact else 32),
+                cv2.FONT_HERSHEY_DUPLEX, title_scale, HUD_BGR["cyan"], 1 if compact else 2, cv2.LINE_AA)
+
     state_color = HUD_BGR["emerald"] if exercise.state in ["READY", "BOTTOM"] else HUD_BGR["amber"]
-    cv2.putText(img, f"STATE: {exercise.state}", (20, 64),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.6, state_color, 1, cv2.LINE_AA)
+    ang_val = getattr(exercise, "current_primary_angle", 0.0) or 0.0
+    state_txt = f"{exercise.state} | {ang_val:.0f} deg" if ang_val > 0 else f"STATE: {exercise.state}"
+    cv2.putText(img, state_txt, (pad_x, 48 if compact else 62),
+                cv2.FONT_HERSHEY_SIMPLEX, sub_scale, state_color, 1, cv2.LINE_AA)
 
-    # Valid Reps
-    cv2.putText(img, "VALID REPS", (w - 380, 26),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.45, HUD_BGR["slate_muted"], 1, cv2.LINE_AA)
-    cv2.putText(img, f"{exercise.reps_count}", (w - 380, 64),
-                cv2.FONT_HERSHEY_DUPLEX, 1.1, HUD_BGR["emerald"], 2, cv2.LINE_AA)
-
-    # Failed Reps
-    cv2.putText(img, "FAILED", (w - 240, 26),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.45, HUD_BGR["slate_muted"], 1, cv2.LINE_AA)
-    cv2.putText(img, f"{exercise.invalid_reps}", (w - 240, 64),
-                cv2.FONT_HERSHEY_DUPLEX, 1.1, HUD_BGR["rose"], 2, cv2.LINE_AA)
-
-    # Form Score %
-    cv2.putText(img, "FORM SCORE", (w - 120, 26),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.45, HUD_BGR["slate_muted"], 1, cv2.LINE_AA)
-    score_color = HUD_BGR["emerald"] if exercise.form_score >= 80 else HUD_BGR["amber"]
-    cv2.putText(img, f"{int(exercise.form_score)}%", (w - 120, 64),
-                cv2.FONT_HERSHEY_DUPLEX, 1.0, score_color, 2, cv2.LINE_AA)
+    # Right-aligned metric columns that never overlap left title even at w=360
+    col_w = 58 if compact else 120
+    cols = [
+        ("VALID", f"{exercise.reps_count}", HUD_BGR["emerald"]),
+        ("FAIL", f"{exercise.invalid_reps}", HUD_BGR["rose"]),
+        ("FORM", f"{int(exercise.form_score)}%", HUD_BGR["emerald"] if exercise.form_score >= 80 else HUD_BGR["amber"]),
+    ]
+    for idx, (lbl, val, col_bgr) in enumerate(cols):
+        cx = w - (3 - idx) * col_w - (4 if compact else 16)
+        cv2.putText(img, lbl, (cx, 20 if compact else 25),
+                    cv2.FONT_HERSHEY_SIMPLEX, lbl_scale, HUD_BGR["slate_muted"], 1, cv2.LINE_AA)
+        cv2.putText(img, val, (cx, 50 if compact else 62),
+                    cv2.FONT_HERSHEY_DUPLEX, val_scale, col_bgr, 1 if compact else 2, cv2.LINE_AA)
 
     # 2. Bottom Banner: AI Feedback & Time
     overlay_bot = img.copy()
-    cv2.rectangle(overlay_bot, (0, h - 52), (w, h), HUD_BGR["bg_dark"], -1)
-    cv2.addWeighted(overlay_bot, 0.85, img, 0.15, 0, img)
+    cv2.rectangle(overlay_bot, (0, h - footer_h), (w, h), HUD_BGR["bg_dark"], -1)
+    cv2.addWeighted(overlay_bot, 0.86, img, 0.14, 0, img)
 
-    status_prefix = "[PERFECT]" if exercise.is_form_correct else "[ALERT]"
+    mins = int(current_sec // 60)
+    secs = int(current_sec % 60)
+    time_str = f"{mins:02d}:{secs:02d}" if compact else f"TIME {mins:02d}:{secs:02d}"
+    time_x = w - (58 if compact else 130)
+    cv2.putText(img, time_str, (time_x, h - (14 if compact else 18)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.44 if compact else 0.55, HUD_BGR["slate_light"], 1, cv2.LINE_AA)
+
+    status_prefix = "[OK]" if (compact and exercise.is_form_correct) else ("[ERR]" if compact else ("[PERFECT]" if exercise.is_form_correct else "[ALERT]"))
     msg_color = HUD_BGR["emerald"] if exercise.is_form_correct else HUD_BGR["rose"]
     raw_msg = getattr(exercise, "hud_message", "") or exercise.feedback_message
     feedback_str = f"{status_prefix} {_to_ascii_hud(raw_msg)}"
-    
-    # Truncate feedback if too long to prevent overlapping with time
-    if len(feedback_str) > 55:
-        feedback_str = feedback_str[:52] + "..."
+    max_chars = 28 if compact else 52
+    if len(feedback_str) > max_chars:
+        feedback_str = feedback_str[:max_chars - 3] + "..."
 
-    cv2.putText(img, feedback_str, (20, h - 18),
-                cv2.FONT_HERSHEY_DUPLEX, 0.65, msg_color, 1, cv2.LINE_AA)
-
-    # Video Time Stamp Badge
-    mins = int(current_sec // 60)
-    secs = int(current_sec % 60)
-    time_str = f"TIME {mins:02d}:{secs:02d}"
-    cv2.putText(img, time_str, (w - 140, h - 18),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.55, HUD_BGR["slate_light"], 1, cv2.LINE_AA)
+    cv2.putText(img, feedback_str, (pad_x, h - (14 if compact else 18)),
+                cv2.FONT_HERSHEY_SIMPLEX if compact else cv2.FONT_HERSHEY_DUPLEX,
+                0.42 if compact else 0.62, msg_color, 1, cv2.LINE_AA)
 
 
 def process_video_file(input_path: str, output_path: str, exercise_type: str = "squat", progress_dict: dict = None, task_id: str = None) -> dict:
@@ -149,8 +187,9 @@ def process_video_file(input_path: str, output_path: str, exercise_type: str = "
 
             current_time = frame_idx / fps
 
-            # Unified Core AI frame evaluation + skeleton render
-            engine.process_bgr_frame(frame, timestamp=current_time, draw_skeleton=True)
+            # Unified Core AI frame evaluation + skeleton render (timestamp >= 1.0 avoids frame-0 clock reset)
+            telemetry = engine.process_bgr_frame(frame, timestamp=1.0 + current_time, draw_skeleton=True)
+            draw_angle_arc(frame, telemetry.get("raw_landmarks"), evaluator)
 
             # Timeline event capture
             if evaluator.reps_count > prev_reps:

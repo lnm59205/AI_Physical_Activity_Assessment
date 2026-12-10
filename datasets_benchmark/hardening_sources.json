@@ -1,0 +1,172 @@
+{
+  "files": [
+    {
+      "path": "cfrep_sources/squat_diag_m1_6_7.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_diag_m1_6_7.mp4",
+      "size": 26412592,
+      "sha256": "a3cd5a56997c112e650bafde1d5cbec4b5a3266578a11cb1272218ea313313db"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_m1_6_7_res50_8xb64-20e_jhmdb-sub3-256x256.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_diag_m1_6_7/squat_diag_m1_6_7_res50_8xb64-20e_jhmdb-sub3-256x256.json",
+      "size": 1061278,
+      "sha256": "a5b4de15d06fe454fe34bd832c6c18e60e9cce4d54c75faa28b197def8885f3e"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_m3_12_0.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_diag_m3_12_0.mp4",
+      "size": 21514578,
+      "sha256": "e9942471cb738ca8cbe0a25ac657c6d18a4cd7fde0c8d8fbb46580215aaa4157"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_m3_12_0_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_diag_m3_12_0/squat_diag_m3_12_0_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "size": 863866,
+      "sha256": "e93791210c1cae671eb63c893ff6900a1aae08969b0a73c9324f11443960546d"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_m4_5_7.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_diag_m4_5_7.mp4",
+      "size": 21542518,
+      "sha256": "4cd6d0e7bdd3a17034bc8c8cdc61d88ecc8113ef125e50a1aa251db92ab57ba8"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_m4_5_7_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_diag_m4_5_7/squat_diag_m4_5_7_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "size": 864115,
+      "sha256": "14b3be886bbfb4b794849ede17aec53a9ad4ba8e64136474b58b1b5d724839f8"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_w1_9_3.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_diag_w1_9_3.mp4",
+      "size": 19256406,
+      "sha256": "9aadd9be9d6e21ced39bf3898602cc821f2461cb33a08721387ffdb38bdf020d"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_w1_9_3_res50_8xb64-20e_jhmdb-sub3-256x256.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_diag_w1_9_3/squat_diag_w1_9_3_res50_8xb64-20e_jhmdb-sub3-256x256.json",
+      "size": 818141,
+      "sha256": "faf4e4b237a6042265028b80c8ab56605bd70fc04abca94cf60045ece3dab6db"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_w2_5_7.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_diag_w2_5_7.mp4",
+      "size": 20399658,
+      "sha256": "e8e586f0bedd5f5da1e4c14ed2c9b6d5d807f24715e9b074350551f7207133c5"
+    },
+    {
+      "path": "cfrep_sources/squat_diag_w2_5_7_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_diag_w2_5_7/squat_diag_w2_5_7_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "size": 818582,
+      "sha256": "af7c75f6b9043af4ca1c501beaa6b9e120282ba8d82763de01596501a6e81a19"
+    },
+    {
+      "path": "cfrep_sources/squat_front_m1_9_4.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_front_m1_9_4.mp4",
+      "size": 25456430,
+      "sha256": "fc1c4da0da466d63e91beb97cc6294ddef6e41d26d34d771189107d0adeebb9a"
+    },
+    {
+      "path": "cfrep_sources/squat_front_m1_9_4_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_front_m1_9_4/squat_front_m1_9_4_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "size": 1021152,
+      "sha256": "d94306d9ad12e0eb3a1b5ff5334a233bcd133afa21ada75fed6ebe015fcc55bc"
+    },
+    {
+      "path": "cfrep_sources/squat_front_m3_9_3.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_front_m3_9_3.mp4",
+      "size": 21202453,
+      "sha256": "f393d8c320ee052dac929dd1dbee03c3099aa5817cfd366fc96f5386ca6d6743"
+    },
+    {
+      "path": "cfrep_sources/squat_front_m3_9_3_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_front_m3_9_3/squat_front_m3_9_3_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "size": 850742,
+      "sha256": "35e733c9d469b6e1bf8572ef117ebe69ccc0c281b91b1e729f75c1838bad4a05"
+    },
+    {
+      "path": "cfrep_sources/squat_front_m4_6_6.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_front_m4_6_6.mp4",
+      "size": 22712819,
+      "sha256": "5632acc7bd6880c1d50433a2f0012b0d7f42b4362a6a3a6df2a5395921b0face"
+    },
+    {
+      "path": "cfrep_sources/squat_front_m4_6_6_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_front_m4_6_6/squat_front_m4_6_6_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "size": 927329,
+      "sha256": "6179c5617c0c53ff2f5bcf5a6440e81a1d26b0d981ce29d8c82cf85f0136fada"
+    },
+    {
+      "path": "cfrep_sources/squat_front_w1_9_3.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_front_w1_9_3.mp4",
+      "size": 18837728,
+      "sha256": "fe6d50c0075a4e00e5a818a88d4c066ffcfa4e6601cae7a7ed729b45b99445f9"
+    },
+    {
+      "path": "cfrep_sources/squat_front_w1_9_3_res50_8xb64-20e_jhmdb-sub3-256x256.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_front_w1_9_3/squat_front_w1_9_3_res50_8xb64-20e_jhmdb-sub3-256x256.json",
+      "size": 799549,
+      "sha256": "7b1f1f56ff33f5a254eb32e7598142006d6f86a0c27c8d7b25141fc59df96d4d"
+    },
+    {
+      "path": "cfrep_sources/squat_front_w2_9_3.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_front_w2_9_3.mp4",
+      "size": 21296567,
+      "sha256": "6896b22c640468309a485d751042d3f52c9ef1a0f310fcfc3a1ad1d1e650e8ef"
+    },
+    {
+      "path": "cfrep_sources/squat_front_w2_9_3_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_front_w2_9_3/squat_front_w2_9_3_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "size": 859034,
+      "sha256": "d464d882ea62833588d904801e16b326031f01f6ff0586fbe7536e90be3fd8aa"
+    },
+    {
+      "path": "cfrep_sources/squat_side_m32_9_3.mp4",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/squat_side_m32_9_3.mp4",
+      "size": 20312297,
+      "sha256": "72070ac070bef5ead67f3093904212c11891ece0f5d74761e46e75cc516d09dd"
+    },
+    {
+      "path": "cfrep_sources/squat_side_m32_9_3_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "url": "https://raw.githubusercontent.com/lc-leonardo/CFRep/da6cc27faad9abb49134bd5ae0e7c96915b76f8e/CFRep/json_keypoints/squat/squat_side_m32_9_3/squat_side_m32_9_3_hrnet-w32_8xb64-210e_aic-256x192.json",
+      "size": 815561,
+      "sha256": "c82bf31f1f562b88aec2a0bbe1dfa07b51ca7e61134049d21a06262bcfca364e"
+    },
+    {
+      "path": "pushupbench_sources/14c2c3f4_0447_push up toe tap_[14-13-15].mp4",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/14c2c3f4_0447_push%20up%20toe%20tap_%5B14-13-15%5D.mp4",
+      "size": 7303842,
+      "sha256": "af86cee009f58b5ac39fb3fc53cb0c2e0a368555c3fff24ee697ad3b3afa270b"
+    },
+    {
+      "path": "pushupbench_sources/36f0d07e_0716_box push-ups_[11].mp4",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/36f0d07e_0716_box%20push-ups_%5B11%5D.mp4",
+      "size": 5101469,
+      "sha256": "b90cd5f4a3d06e677ab339712faf26a9dc82cc38fcda6351f9b0d08d48005d73"
+    },
+    {
+      "path": "pushupbench_sources/5e3a8d78_0514_push up (on knees)_[12].mp4",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/5e3a8d78_0514_push%20up%20%28on%20knees%29_%5B12%5D.mp4",
+      "size": 3713099,
+      "sha256": "a06c7b0f9703f5d1617a2271d30a0ee5f29ff87190190a299a4b0ca6ff0c3338"
+    },
+    {
+      "path": "pushupbench_sources/04996ace_0016_reverse lunges challenge_[50].mp4",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/04996ace_0016_reverse%20lunges%20challenge_%5B50%5D.mp4",
+      "size": 14698574,
+      "sha256": "abd3932ae444b12a0786a0ceda801341c8d6564deecd00d51a655d324da1e8c1"
+    },
+    {
+      "path": "pushupbench_sources/01e83deb_0015_c-curl twist_[13].mp4",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/01e83deb_0015_c-curl%20twist_%5B13%5D.mp4",
+      "size": 4725504,
+      "sha256": "5e352dc6fb8d697e100312ada061a9897ecad881246e469a2b883d270320984b"
+    },
+    {
+      "path": "pushupbench_sources/0a9a588e_0039_donkey kick + cross_[16].mp4",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/0a9a588e_0039_donkey%20kick%20%2B%20cross_%5B16%5D.mp4",
+      "size": 4877262,
+      "sha256": "1f11cadce3c6a4c172c244d25b2071f948bec436d99a7504900a8a6dd3f27026"
+    }
+  ]
+}
