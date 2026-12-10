@@ -3614,6 +3614,12 @@ function ensureStreakFitCoreInitialized() {
     }
   });
 
+  engine.on('rep', (snap) => {
+    if (snap && snap.last_rep_detail) {
+      appendLiveRepCard(snap.last_rep_detail, snap.exercise || currentExercise);
+    }
+  });
+
   engine.on('stateChange', (evt) => {
     isStreaming = Boolean(engine.isStreaming);
     webcamStream = engine.webcamStream || null;
@@ -3625,6 +3631,7 @@ function ensureStreakFitCoreInitialized() {
       lastSpokenRepCount = 0;
       lastSpokenInvalidCount = 0;
       wsSyncedRepsCount = 0;
+      resetLiveRepList();
       refreshCameraDevicesList();
     } else if (evt.type === 'exerciseChanged') {
       currentExercise = evt.exercise || currentExercise;
@@ -3633,6 +3640,7 @@ function ensureStreakFitCoreInitialized() {
       prevInvalidCount = 0;
       lastSpokenRepCount = 0;
       lastSpokenInvalidCount = 0;
+      resetLiveRepList();
     }
   });
 
@@ -4104,6 +4112,208 @@ async function triggerBenchmarkUpload() {
   }
 }
 
+const REP_ERROR_LABELS_VN = {
+  NONE: 'Đạt chuẩn kỹ thuật',
+  SHALLOW_DEPTH: 'Chưa đủ độ sâu',
+  TORSO_LEAN: 'Đổ lưng quá mức (> 52,0°)',
+  KNEE_VALGUS: 'Chụm gối vào trong (Valgus)',
+  HEEL_RISE: 'Nhấc gót chân (≥ 18°)',
+  HIP_SAG: 'Võng lưng / sụp hông (< 150°)',
+  KNEE_FLEXION: 'Chống đẩy quỳ / gập gối',
+  UNNATURAL_ANGLE: 'Góc khớp bất thường',
+  OCCLUSION: 'Che khuất khớp'
+};
+
+function createExpandableRepCard(rep, exerciseType, options = {}) {
+  const isSuccess = rep.result === 'PASS';
+  const errCode = rep.error_code || 'NONE';
+  const errLabel = REP_ERROR_LABELS_VN[errCode] || errCode;
+  const repNum = rep.rep_num || rep.rep || 1;
+  const quality = rep.quality !== undefined ? Number(rep.quality).toFixed(1) : '--';
+  const duration = rep.duration_sec !== undefined ? rep.duration_sec : rep.durationSec;
+  const durStr = duration !== undefined ? `${Number(duration).toFixed(2)}s` : '--';
+
+  const tSec = Number(rep.time_stamp || 0);
+  const mins = Math.floor(tSec / 60);
+  const secs = Math.floor(tSec % 60);
+  const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+  // Infer exercise reliably from rep fields first, then fallback to exerciseType string
+  let ex = String(exerciseType || '').toLowerCase();
+  if (rep.min_elbow_angle !== undefined || rep.min_body_angle !== undefined || rep.minBodyAngle !== undefined || rep.posture_error_ratio !== undefined) {
+    ex = 'pushup';
+  } else if (rep.min_knee_angle !== undefined || rep.max_torso_angle !== undefined || rep.technique !== undefined) {
+    ex = 'squat';
+  } else if (ex.includes('push')) {
+    ex = 'pushup';
+  } else {
+    ex = 'squat';
+  }
+
+  const rows = [];
+  if (ex === 'pushup') {
+    const elbow = rep.min_elbow_angle ?? rep.minAngle;
+    const body = rep.min_body_angle ?? rep.minBodyAngle ?? rep.minBody;
+    const sagPct = rep.posture_error_ratio !== undefined ? (Number(rep.posture_error_ratio) * 100) : null;
+    const obsSec = rep.posture_observed_sec;
+    const assessStatus = rep.assessment_status;
+    rows.push({
+      label: 'Góc khuỷu min',
+      val: elbow !== undefined ? `${Number(elbow).toFixed(1)}°` : '--',
+      ref: 'Chuẩn ≤ 98,5°',
+      bad: elbow !== undefined && Number(elbow) > 98.5
+    });
+    rows.push({
+      label: 'Trục thân min',
+      val: body !== undefined ? `${Number(body).toFixed(1)}°` : '--',
+      ref: assessStatus === 'unassessed' ? 'Góc chính diện (chưa đủ trục)' : 'Chuẩn ≥ 150,0°',
+      bad: assessStatus !== 'unassessed' && body !== undefined && Number(body) < 150.0
+    });
+    rows.push({
+      label: 'Tỷ lệ TG võng lưng',
+      val: sagPct !== null ? `${sagPct.toFixed(1)}%` : '--',
+      ref: 'Giới hạn ≤ 25,0%',
+      bad: sagPct !== null && sagPct > 25.0
+    });
+    rows.push({
+      label: 'TG quan sát trục thân',
+      val: obsSec !== undefined ? `${Number(obsSec).toFixed(2)}s` : (assessStatus === 'assessed' ? 'Đủ góc' : 'Hạn chế'),
+      ref: assessStatus === 'unassessed' ? 'Thiếu cổ chân/chính diện' : 'Đủ Vai-Hông-Chân',
+      bad: false
+    });
+    rows.push({ label: 'Thời lượng rep', val: durStr, ref: options.showTime ? `Mốc ${timeStr}` : 'Live 60 FPS', bad: false });
+    rows.push({ label: 'Điểm & Kết luận', val: `${quality}% (${isSuccess ? 'ĐẠT' : errCode})`, ref: rep.reason || errLabel, bad: !isSuccess });
+  } else {
+    const knee = rep.min_knee_angle ?? rep.minAngle;
+    const torso = rep.max_torso_angle ?? rep.maxTorso;
+    const tech = rep.technique || {};
+    const heelDeg = tech.heel_max_change_deg;
+    const heelSec = tech.heel_rise_sec;
+    const hipBottom = tech.hip_bottom_deg;
+    const hipKneeRatio = tech.hip_below_knee_leg_ratio;
+    const descentSec = tech.descent_sec;
+    const ascentSec = tech.ascent_to_count_sec;
+    rows.push({
+      label: 'Góc gối min',
+      val: knee !== undefined ? `${Number(knee).toFixed(1)}°` : '--',
+      ref: '2D ≤ 98,5° | 3D ≤ 90°',
+      bad: errCode === 'SHALLOW_DEPTH'
+    });
+    rows.push({
+      label: 'Nghiêng thân max',
+      val: torso !== undefined ? `${Number(torso).toFixed(1)}°` : '--',
+      ref: 'Nhắc >45° | Lỗi >52°',
+      bad: errCode === 'TORSO_LEAN'
+    });
+    rows.push({
+      label: 'Nhấc gót chân',
+      val: heelDeg !== undefined && heelDeg !== null ? `+${Number(heelDeg).toFixed(1)}° (${Number(heelSec || 0).toFixed(2)}s)` : 'Không đủ góc',
+      ref: 'Ngưỡng ≥ 18°',
+      bad: errCode === 'HEEL_RISE'
+    });
+    rows.push({
+      label: 'Góc hông đáy / Hông-Gối',
+      val: hipBottom !== undefined && hipBottom !== null
+        ? `${Number(hipBottom).toFixed(1)}° (${hipKneeRatio !== undefined && hipKneeRatio !== null ? `${(Number(hipKneeRatio) * 100).toFixed(1)}%` : '--'})`
+        : '--',
+      ref: 'Chênh hông–gối theo chân',
+      bad: false
+    });
+    rows.push({
+      label: 'Nhịp hạ / đẩy lên',
+      val: (descentSec !== undefined && ascentSec !== undefined)
+        ? `${Number(descentSec).toFixed(2)}s / ${Number(ascentSec).toFixed(2)}s`
+        : durStr,
+      ref: `Tổng ${durStr} · Mốc ${timeStr}`,
+      bad: false
+    });
+    rows.push({ label: 'Điểm & Kết luận', val: `${quality}% (${isSuccess ? 'ĐẠT' : errCode})`, ref: rep.reason || errLabel, bad: !isSuccess });
+  }
+
+  const card = document.createElement('div');
+  card.className = `rounded-xl border transition-all ${
+    isSuccess
+      ? 'bg-[var(--panel-2)] border-[var(--line)]'
+      : 'bg-red-500/5 border-red-500/30'
+  }`;
+
+  const headerBtn = document.createElement('div');
+  headerBtn.className = 'p-2.5 flex items-center justify-between gap-2 cursor-pointer select-none';
+  headerBtn.innerHTML = `
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${
+        isSuccess ? 'bg-[var(--lime)]/15 text-[var(--lime)]' : 'bg-red-500/15 text-red-400'
+      }">#${repNum}${options.showTime ? ` · ${timeStr}` : ''}</span>
+      <span class="text-xs font-semibold truncate text-[var(--ink)]">${errLabel}</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="font-mono text-xs font-bold ${isSuccess ? 'text-[var(--lime)]' : 'text-red-400'}">${quality}%</span>
+      <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+        isSuccess ? 'bg-[var(--lime)]/20 text-[var(--lime)]' : 'bg-red-500/20 text-red-400'
+      }">${isSuccess ? 'ĐẠT' : 'LỖI'}</span>
+      <button type="button" class="rep-expand-btn w-6 h-6 rounded-md bg-[var(--panel)] border border-[var(--line)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] transition-transform" aria-expanded="false" title="Xem chi tiết rep">
+        <svg class="w-3.5 h-3.5 transition-transform duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+    </div>
+  `;
+
+  const body = document.createElement('div');
+  body.className = 'hidden px-3 pb-3 pt-1.5 border-t border-[var(--line)]/60 grid grid-cols-2 gap-2 text-[11px]';
+  body.innerHTML = rows.map(r => `
+    <div class="p-2 rounded-lg bg-[var(--panel)] border border-[var(--line)]/50">
+      <span class="block text-[10px] text-[var(--muted)]">${r.label}</span>
+      <strong class="font-mono text-xs ${r.bad ? 'text-red-400' : 'text-[var(--ink)]'}">${r.val}</strong>
+      <span class="block text-[10px] text-[var(--muted)] mt-0.5">${r.ref}</span>
+    </div>
+  `).join('');
+
+  const expandBtn = headerBtn.querySelector('.rep-expand-btn');
+  const arrowSvg = expandBtn.querySelector('svg');
+  const toggleExpand = () => {
+    const open = body.classList.toggle('hidden') === false;
+    expandBtn.setAttribute('aria-expanded', String(open));
+    arrowSvg.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+  };
+
+  expandBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleExpand();
+  });
+  headerBtn.addEventListener('click', () => {
+    if (typeof options.onSeek === 'function') {
+      options.onSeek(tSec);
+    }
+    toggleExpand();
+  });
+
+  card.appendChild(headerBtn);
+  card.appendChild(body);
+  return card;
+}
+
+function resetLiveRepList() {
+  const list = document.getElementById('studio-rep-list');
+  const cnt = document.getElementById('studio-rep-log-count');
+  if (cnt) cnt.innerText = '0 rep';
+  if (list) {
+    list.innerHTML = `<div class="text-xs text-[var(--muted)] text-center py-3">Chưa có rep hoàn tất. Hãy bắt đầu tập!</div>`;
+  }
+}
+
+function appendLiveRepCard(repDetail, exerciseType) {
+  const list = document.getElementById('studio-rep-list');
+  const cnt = document.getElementById('studio-rep-log-count');
+  if (!list) return;
+  if (list.children.length === 1 && list.firstElementChild && !list.firstElementChild.querySelector('.rep-expand-btn')) {
+    list.innerHTML = '';
+  }
+  const card = createExpandableRepCard(repDetail, exerciseType, { showTime: false });
+  list.prepend(card);
+  if (cnt) {
+    cnt.innerText = `${list.children.length} rep`;
+  }
+}
+
 function displayBenchmarkResults(data) {
   const resultsCard = document.getElementById('bench-results-card');
   if (!resultsCard) return;
@@ -4130,46 +4340,33 @@ function displayBenchmarkResults(data) {
 
   // Summary Metrics
   const s = data.summary || {};
+  const detectedExercise = data.exercise_type || s.exercise_name || 'squat';
+  if (tag) tag.innerText = `EXERCISE: ${String(detectedExercise).toUpperCase()}`;
   document.getElementById('bench-val-reps').innerText = s.valid_reps || 0;
   document.getElementById('bench-inval-reps').innerText = s.invalid_reps || 0;
   document.getElementById('bench-accuracy').innerText = `${s.form_score !== undefined ? s.form_score : (s.accuracy_percentage || 0)}%`;
   document.getElementById('bench-calories').innerText = `${s.calories_burned || 0} kcal`;
 
-  // Timeline Event List
+  // Expandable Rep Cards List
   const timeline = document.getElementById('bench-timeline-list');
   timeline.innerHTML = '';
 
-  if (data.timeline_events && data.timeline_events.length > 0) {
-    data.timeline_events.forEach(ev => {
-      const item = document.createElement('div');
-      const isSuccess = ev.type === 'REP_SUCCESS';
-
-      const mins = Math.floor(ev.time / 60);
-      const secs = Math.floor(ev.time % 60);
-      const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-      item.className = `p-2.5 rounded-lg bg-surface-container-high flex items-center justify-between text-body-sm cursor-pointer hover:bg-surface-bright transition-all border border-transparent hover:border-outline-variant/40`;
-      item.innerHTML = `
-        <div class="flex items-center gap-3">
-          <span class="font-mono text-primary font-bold text-xs bg-primary/10 px-2 py-0.5 rounded">[${timeStr}]</span>
-          <span class="text-on-surface font-medium">${ev.message}</span>
-        </div>
-        <span class="px-2.5 py-1 rounded font-mono text-xs font-bold ${isSuccess ? 'bg-primary/20 text-primary border border-primary/30' : 'bg-error/20 text-error border border-error/30'}">
-          ${isSuccess ? 'PASS' : 'FAIL'}
-        </span>
-      `;
-
-      item.onclick = () => {
-        if (player) {
-          player.currentTime = Math.max(0, ev.time - 0.5);
-          player.play();
+  const repDetails = s.rep_details || [];
+  if (repDetails.length > 0) {
+    repDetails.forEach(rep => {
+      const card = createExpandableRepCard(rep, detectedExercise, {
+        showTime: true,
+        onSeek: (sec) => {
+          if (player) {
+            player.currentTime = Math.max(0, sec - 0.5);
+            player.play();
+          }
         }
-      };
-
-      timeline.appendChild(item);
+      });
+      timeline.appendChild(card);
     });
   } else {
-    timeline.innerHTML = `<div class="text-on-surface-variant font-label-sm text-center py-4">No completed repetitions detected.</div>`;
+    timeline.innerHTML = `<div class="text-on-surface-variant font-label-sm text-center py-4">Chưa phát hiện rep hoàn tất nào.</div>`;
   }
 
   resultsCard.scrollIntoView({ behavior: 'smooth' });

@@ -79,3 +79,27 @@ python test_research.py
 ```
 
 Danh sách tải cố định bằng SHA-256 và kích thước. Tệp nhãn CFRep được ghim theo commit nguồn. Video nằm trong `research_data/` và có thể tải lại qua công cụ tái lập. Dữ liệu từng lần lặp, sai số đếm và đường góc theo thời gian nằm trong kết quả JSON.
+
+---
+
+## Cập nhật thực nghiệm & nâng cấp mở rộng (09–10/12/2026)
+
+### 1. Đối chứng nhánh Học máy Kaggle v2 & Kiểm chứng ngoài miền (*Out-of-Domain*)
+- **Trong miền CFRep (233 rep: 177 đúng / 56 sai, 7 người LOSO nested CV):** Mô hình `logistic_with_finish` (14 đặc trưng gồm 7 đặc trưng 2D + 3 đặc trưng 3D + 4 đặc trưng duỗi gối/hông trong `0,35s` cuối rep, ngưỡng bỏ ngỏ `[0,55; 0,80]`) đạt **`passes_promotion_gate = true`**, giảm rep sai bị chấm nhầm đạt **−81,5%** (`27/56 → 5/56`), `invalid_f1` tăng từ `0,3048 → 0,5440` (bản hiệu chỉnh cuối `0,6000`), giữ `135/177` rep đúng. Xem chi tiết tại [KAGGLE_CORE_RUN.md](KAGGLE_CORE_RUN.md) và [summary.json](../research_data/kaggle_squat_rep_v2_kaggle/summary.json).
+- **Ngoài miền trên 12 video Mendeley v3 độc lập (50 rep: 22 `good` / 28 `bad`):** Cả `logistic_with_finish` lẫn `random_forest_with_finish` train chỉ trên 7 người CFRep đều bị *domain shift* (`0/22` rep `good` đạt), trong khi **Lõi Sinh cơ học** giữ được **`18/22`** rep `good` đạt (`11/28` `bad` bắt lỗi). Kết quả này xác nhận quyết định giữ **Lõi Sinh cơ học** làm bộ máy chính trên camera thật và giữ nhánh ML ở chế độ thực nghiệm (`ket-qua-so-sanh-12-video.json`).
+
+### 2. Nâng cấp ổn định Camera thật & Tự thích ứng 2D/3D
+- **Lọc khung xương ma (`Ghost-Skeleton Gate`) & Khóa thân người (`Auto Torso-Lock`):** Triển khai đồng bộ tại [pose_detector.py](../core_ai/pose_detector.py) và [pose_engine.js](../public/core/pose_engine.js) (hỗ trợ cả chống đẩy góc chính diện với ngưỡng `span >= 0,012`). Kiểm chứng trên video phòng tập đông người `subject_022_squat_good_side.mp4` (`gym_bystanders`, 423 khung hình): giữ khóa chính xác **`421/423`** khung và chặn **`2`** lần nhảy khung xương sang người đi ngang, đếm chuẩn **`14` Đạt / `0` Lỗi**.
+- **Tự thích ứng không gian đo (`depth_mode = "auto"`):** Tự ước lượng góc quay theo tỷ lệ vai/thân để dùng **2D đẳng hướng** ở góc ngang (`side`) và tự chuyển sang **3D World** (`poseWorldLandmarks`) ở góc chính diện/chéo (`front`/`diagonal`), kèm vẽ cung góc & nhãn trạng thái trực tiếp trên khung hình. Kiểm chứng trên clip QEVD mới tải `0011.mp4` (`675/675` khung góc chính diện): tự chuyển `world_3d`, ghi nhận `6` Đạt / `2` Lỗi `SHALLOW_DEPTH` (`81,9%`).
+
+### 3. Hiệu chuẩn 3 ngưỡng sinh cơ học & Đối chứng Trước → Sau
+| Hạng mục | Ngưỡng cũ | Ngưỡng mới | Kết quả đối chứng trên video thật |
+| :--- | :--- | :--- | :--- |
+| Push-up võng lưng (`HIP_SAG`) | `< 145,0°` (`> 35%`) | **`< 150,0°` (`> 25%`)** | `subject_006_pushup_bad_side`: `1/7 → 0/8` (hết lọt Rep 7); `subject_010_pushup_good_side`: giữ `20/0` (`99,2%`). |
+| Squat đổ lưng (`TORSO_LEAN`) | Cắt cứng `> 45,0°` | **`45°–52°` nhắc nhẹ, `> 52°` lỗi** | `squat_side_m1_12_0`: `4/8 → 12/0` (`95,1%`, khớp 100% nhãn trọng tài). |
+| Squat độ sâu `world_3d` | Dùng chung `98,5°` | **`≤ 90,0°`** (mục tiêu `85,0°`) | `squat_diag_m3_12_0`: giữ `12/0` (`97,4%`); `squat_diag_m4_5_7`: `1/7 → 5/3` (khớp 5 rep đạt). |
+
+### 4. Kiểm chứng đồng nhất Python ↔ Web API & Giao diện phân tích
+- **Đối chứng Python độc lập vs. Web API thật (`/api/upload-video`):** PASS **3/3 video (100% `exact_rep_details=True`)** trên `qevd_0165_pushup_new.mp4` (`2/0`, `98,8%`), `subject_006_pushup_bad_side.mp4` (`0/8`, `0,0%`) và `squat_diag_m3_12_0.mp4` (`12/0`, `97,4%`).
+- **Kiểm thử tự động:** `test_pipeline.py` (11/11), `test_parity_py_js.py` (11/11), `test_pose_target.py` (3/3), `test_core_form.py` (3/3), `test_research.py` (11/11), `test_server_security.py` (100%) và `node --check` cho `pose_engine.js` / `app.js` đều đạt.
+- **Nâng cấp UI & Video HUD:** Sửa HUD video dọc trên web ([video_processor.py](../server/video_processor.py)) hết đè chữ và vẽ cung góc trực tiếp; bổ sung thẻ từng rep mở rộng đủ 6 chỉ số cho cả **Upload Video** và **Live Camera** trong [index.html](../public/index.html) và [app.js](../public/app.js).

@@ -1,0 +1,3215 @@
+{
+  "external_dataset_used_to_fit_or_select": false,
+  "label_unit": "clip",
+  "test_group_scheme": "mendeley-v3-side-form-v1/",
+  "held_out_participants": [
+    "subject_005",
+    "subject_011",
+    "subject_012",
+    "subject_019",
+    "subject_020",
+    "subject_021"
+  ],
+  "dataset": {
+    "source": "https://data.mendeley.com/datasets/kgbb3yn47p/3",
+    "license": "CC BY 4.0",
+    "archive_sha256_provider_metadata": "6f6bfda33f094ba13e8509b1cd9a5c1e479062fd0e7749f6b6713db7d588ef84",
+    "centered_window_max_sec": 12.0,
+    "excluded": [
+      {
+        "id": "mendeley_subject_005_squat_bad_side",
+        "reason": "same file listed more than once"
+      },
+      {
+        "id": "mendeley_subject_006_squat_bad_side",
+        "reason": "same file listed more than once"
+      },
+      {
+        "id": "mendeley_subject_005_squat_good_side",
+        "reason": "same file listed more than once"
+      },
+      {
+        "id": "mendeley_subject_006_squat_good_side",
+        "reason": "same file listed more than once"
+      },
+      {
+        "id": "mendeley_subject_010_pushup_good_side",
+        "reason": "same file listed more than once"
+      },
+      {
+        "id": "mendeley_subject_013_pushup_good_side",
+        "reason": "same file listed more than once"
+      },
+      {
+        "id": "mendeley_subject_014_pushup_bad_side",
+        "reason": "same file listed more than once"
+      },
+      {
+        "id": "mendeley_subject_020_pushup_bad_side",
+        "reason": "same file listed more than once"
+      },
+      {
+        "id": "mendeley_subject_015_squat_good_side",
+        "reason": "same file with conflicting labels"
+      },
+      {
+        "id": "mendeley_subject_026_squat_bad_side",
+        "reason": "same file with conflicting labels"
+      },
+      {
+        "id": "mendeley_subject_019_pushup_bad_side",
+        "reason": "same file with conflicting labels"
+      },
+      {
+        "id": "mendeley_subject_019_pushup_good_side",
+        "reason": "same file with conflicting labels"
+      },
+      {
+        "id": "mendeley_subject_023_squat_bad_side",
+        "reason": "same file with conflicting labels"
+      },
+      {
+        "id": "mendeley_subject_023_squat_good_side",
+        "reason": "same file with conflicting labels"
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.12.10",
+    "feature_extraction_mediapipe": "0.10.21",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1"
+  },
+  "exercises": {
+    "pushup": {
+      "training_participants": [
+        "subject_001",
+        "subject_002",
+        "subject_003",
+        "subject_004",
+        "subject_006",
+        "subject_007",
+        "subject_008",
+        "subject_009",
+        "subject_010",
+        "subject_013",
+        "subject_014",
+        "subject_015",
+        "subject_016",
+        "subject_017",
+        "subject_018",
+        "subject_022",
+        "subject_023",
+        "subject_024"
+      ],
+      "training_label_counts": {
+        "bad": 17,
+        "good": 16
+      },
+      "feature_selection": {
+        "chosen": "alignment",
+        "leave_one_subject_out": {
+          "all": {
+            "clips": 33,
+            "coverage": 0.9697,
+            "agreement_all_clips": 0.697,
+            "agreement_decided": 0.7188,
+            "balanced_agreement": 0.6985,
+            "bad_accepted_rate": 0.2941,
+            "confusion": {
+              "good": {
+                "good": 12,
+                "bad": 4,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 5,
+                "bad": 11,
+                "unassessed": 1
+              }
+            }
+          },
+          "depth": {
+            "clips": 33,
+            "coverage": 0.9697,
+            "agreement_all_clips": 0.3939,
+            "agreement_decided": 0.4062,
+            "balanced_agreement": 0.3934,
+            "bad_accepted_rate": 0.5294,
+            "confusion": {
+              "good": {
+                "good": 6,
+                "bad": 10,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 9,
+                "bad": 7,
+                "unassessed": 1
+              }
+            }
+          },
+          "alignment": {
+            "clips": 33,
+            "coverage": 0.9697,
+            "agreement_all_clips": 0.7576,
+            "agreement_decided": 0.7812,
+            "balanced_agreement": 0.761,
+            "bad_accepted_rate": 0.2941,
+            "confusion": {
+              "good": {
+                "good": 14,
+                "bad": 2,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 5,
+                "bad": 11,
+                "unassessed": 1
+              }
+            }
+          }
+        }
+      },
+      "evaluations": {
+        "development_leave_one_subject_out": {
+          "legacy": {
+            "clips": 33,
+            "coverage": 0.7273,
+            "agreement_all_clips": 0.3333,
+            "agreement_decided": 0.4583,
+            "balanced_agreement": 0.3382,
+            "bad_accepted_rate": 0.5294,
+            "confusion": {
+              "good": {
+                "good": 8,
+                "bad": 4,
+                "unassessed": 4
+              },
+              "bad": {
+                "good": 9,
+                "bad": 3,
+                "unassessed": 5
+              }
+            }
+          },
+          "learned": {
+            "clips": 33,
+            "coverage": 0.9697,
+            "agreement_all_clips": 0.7576,
+            "agreement_decided": 0.7812,
+            "balanced_agreement": 0.761,
+            "bad_accepted_rate": 0.2941,
+            "confusion": {
+              "good": {
+                "good": 14,
+                "bad": 2,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 5,
+                "bad": 11,
+                "unassessed": 1
+              }
+            }
+          },
+          "learned_margin": {
+            "clips": 33,
+            "coverage": 0.4242,
+            "agreement_all_clips": 0.2727,
+            "agreement_decided": 0.6429,
+            "balanced_agreement": 0.2721,
+            "bad_accepted_rate": 0.1765,
+            "confusion": {
+              "good": {
+                "good": 4,
+                "bad": 2,
+                "unassessed": 10
+              },
+              "bad": {
+                "good": 3,
+                "bad": 5,
+                "unassessed": 9
+              }
+            }
+          },
+          "clips": [
+            {
+              "id": "mendeley_subject_001_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_001",
+              "legacy": null,
+              "score": 0.40691,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_001_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_001",
+              "legacy": false,
+              "score": 0.10637,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_002_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_002",
+              "legacy": true,
+              "score": 0.20253,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_002_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_002",
+              "legacy": true,
+              "score": 0.527,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_003_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_003",
+              "legacy": null,
+              "score": 0.24439,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_003_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_003",
+              "legacy": false,
+              "score": 0.51867,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_004_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_004",
+              "legacy": false,
+              "score": 0.27842,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_004_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_004",
+              "legacy": false,
+              "score": 0.20564,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_006_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_006",
+              "legacy": false,
+              "score": 0.14413,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_006_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_006",
+              "legacy": true,
+              "score": 0.66668,
+              "learned": true,
+              "learned_margin": true
+            },
+            {
+              "id": "mendeley_subject_007_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_007",
+              "legacy": true,
+              "score": 0.45904,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_007_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_007",
+              "legacy": null,
+              "score": 0.5963,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_008_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_008",
+              "legacy": true,
+              "score": 0.67866,
+              "learned": true,
+              "learned_margin": true
+            },
+            {
+              "id": "mendeley_subject_008_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_008",
+              "legacy": true,
+              "score": 0.60099,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_009_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_009",
+              "legacy": null,
+              "score": 0.38421,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_009_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_009",
+              "legacy": true,
+              "score": 0.61401,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_010_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_010",
+              "legacy": true,
+              "score": 0.4491,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_013_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_013",
+              "legacy": true,
+              "score": 0.50155,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_014_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_014",
+              "legacy": true,
+              "score": 0.79008,
+              "learned": true,
+              "learned_margin": true
+            },
+            {
+              "id": "mendeley_subject_015_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_015",
+              "legacy": true,
+              "score": 0.3732,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_015_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_015",
+              "legacy": true,
+              "score": 0.63055,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_016_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_016",
+              "legacy": null,
+              "score": null,
+              "learned": null,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_016_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_016",
+              "legacy": null,
+              "score": 0.60341,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_017_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_017",
+              "legacy": true,
+              "score": 0.72287,
+              "learned": true,
+              "learned_margin": true
+            },
+            {
+              "id": "mendeley_subject_017_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_017",
+              "legacy": null,
+              "score": 0.62094,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_018_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_018",
+              "legacy": true,
+              "score": 0.26466,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_018_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_018",
+              "legacy": true,
+              "score": 0.72106,
+              "learned": true,
+              "learned_margin": true
+            },
+            {
+              "id": "mendeley_subject_022_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_022",
+              "legacy": false,
+              "score": 0.45103,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_022_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_022",
+              "legacy": false,
+              "score": 0.66531,
+              "learned": true,
+              "learned_margin": true
+            },
+            {
+              "id": "mendeley_subject_023_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_023",
+              "legacy": true,
+              "score": 0.74284,
+              "learned": true,
+              "learned_margin": true
+            },
+            {
+              "id": "mendeley_subject_023_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_023",
+              "legacy": null,
+              "score": 0.61553,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_024_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_024",
+              "legacy": null,
+              "score": 0.53108,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_024_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_024",
+              "legacy": true,
+              "score": 0.58297,
+              "learned": true,
+              "learned_margin": null
+            }
+          ]
+        },
+        "held_out_participants": {
+          "legacy": {
+            "clips": 9,
+            "coverage": 0.6667,
+            "agreement_all_clips": 0.4444,
+            "agreement_decided": 0.6667,
+            "balanced_agreement": 0.4,
+            "bad_accepted_rate": 0.5,
+            "confusion": {
+              "good": {
+                "good": 4,
+                "bad": 0,
+                "unassessed": 1
+              },
+              "bad": {
+                "good": 2,
+                "bad": 0,
+                "unassessed": 2
+              }
+            }
+          },
+          "learned": {
+            "clips": 9,
+            "coverage": 1.0,
+            "agreement_all_clips": 0.4444,
+            "agreement_decided": 0.4444,
+            "balanced_agreement": 0.475,
+            "bad_accepted_rate": 0.25,
+            "confusion": {
+              "good": {
+                "good": 1,
+                "bad": 4,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 1,
+                "bad": 3,
+                "unassessed": 0
+              }
+            }
+          },
+          "learned_margin": {
+            "clips": 9,
+            "coverage": 0.4444,
+            "agreement_all_clips": 0.4444,
+            "agreement_decided": 1.0,
+            "balanced_agreement": 0.475,
+            "bad_accepted_rate": 0.0,
+            "confusion": {
+              "good": {
+                "good": 1,
+                "bad": 0,
+                "unassessed": 4
+              },
+              "bad": {
+                "good": 0,
+                "bad": 3,
+                "unassessed": 1
+              }
+            }
+          },
+          "learned_stable": {
+            "clips": 9,
+            "coverage": 0.6667,
+            "agreement_all_clips": 0.4444,
+            "agreement_decided": 0.6667,
+            "balanced_agreement": 0.475,
+            "bad_accepted_rate": 0.0,
+            "confusion": {
+              "good": {
+                "good": 1,
+                "bad": 2,
+                "unassessed": 2
+              },
+              "bad": {
+                "good": 0,
+                "bad": 3,
+                "unassessed": 1
+              }
+            }
+          },
+          "clips": [
+            {
+              "id": "mendeley_subject_005_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_005",
+              "legacy": null,
+              "score": 0.21345,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.15854,
+              "stability_high": 0.26616
+            },
+            {
+              "id": "mendeley_subject_005_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_005",
+              "legacy": true,
+              "score": 0.45416,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.39332,
+              "stability_high": 0.49265
+            },
+            {
+              "id": "mendeley_subject_011_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_011",
+              "legacy": true,
+              "score": 0.5324,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.48643,
+              "stability_high": 0.54852
+            },
+            {
+              "id": "mendeley_subject_011_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_011",
+              "legacy": true,
+              "score": 0.48057,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.45481,
+              "stability_high": 0.53119
+            },
+            {
+              "id": "mendeley_subject_012_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_012",
+              "legacy": true,
+              "score": 0.21976,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.09619,
+              "stability_high": 0.26577
+            },
+            {
+              "id": "mendeley_subject_012_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_012",
+              "legacy": true,
+              "score": 0.68188,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.65363,
+              "stability_high": 0.7625
+            },
+            {
+              "id": "mendeley_subject_020_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_020",
+              "legacy": null,
+              "score": 0.48359,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.37897,
+              "stability_high": 0.55167
+            },
+            {
+              "id": "mendeley_subject_021_pushup_bad_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_021",
+              "legacy": null,
+              "score": 0.3283,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.26123,
+              "stability_high": 0.34711
+            },
+            {
+              "id": "mendeley_subject_021_pushup_good_side",
+              "exercise": "pushup",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_021",
+              "legacy": true,
+              "score": 0.39711,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.343,
+              "stability_high": 0.42774
+            }
+          ]
+        },
+        "external_kaggle": {
+          "legacy": {
+            "clips": 100,
+            "coverage": 0.89,
+            "agreement_all_clips": 0.47,
+            "agreement_decided": 0.5281,
+            "balanced_agreement": 0.47,
+            "bad_accepted_rate": 0.84,
+            "confusion": {
+              "good": {
+                "good": 45,
+                "bad": 0,
+                "unassessed": 5
+              },
+              "bad": {
+                "good": 42,
+                "bad": 2,
+                "unassessed": 6
+              }
+            }
+          },
+          "learned": {
+            "clips": 100,
+            "coverage": 1.0,
+            "agreement_all_clips": 0.91,
+            "agreement_decided": 0.91,
+            "balanced_agreement": 0.91,
+            "bad_accepted_rate": 0.08,
+            "confusion": {
+              "good": {
+                "good": 45,
+                "bad": 5,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 4,
+                "bad": 46,
+                "unassessed": 0
+              }
+            }
+          },
+          "learned_margin": {
+            "clips": 100,
+            "coverage": 0.45,
+            "agreement_all_clips": 0.44,
+            "agreement_decided": 0.9778,
+            "balanced_agreement": 0.44,
+            "bad_accepted_rate": 0.0,
+            "confusion": {
+              "good": {
+                "good": 16,
+                "bad": 1,
+                "unassessed": 33
+              },
+              "bad": {
+                "good": 0,
+                "bad": 28,
+                "unassessed": 22
+              }
+            }
+          },
+          "learned_stable": {
+            "clips": 100,
+            "coverage": 0.88,
+            "agreement_all_clips": 0.84,
+            "agreement_decided": 0.9545,
+            "balanced_agreement": 0.84,
+            "bad_accepted_rate": 0.02,
+            "confusion": {
+              "good": {
+                "good": 41,
+                "bad": 3,
+                "unassessed": 6
+              },
+              "bad": {
+                "good": 1,
+                "bad": 43,
+                "unassessed": 6
+              }
+            }
+          },
+          "clips": [
+            {
+              "id": "kaggle_correct_copy_of_push_up_1",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": null,
+              "score": 0.17283,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.1069,
+              "stability_high": 0.22307
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_100",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.49757,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.41637,
+              "stability_high": 0.5292
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_101",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.58658,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.53392,
+              "stability_high": 0.67083
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_102",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.56263,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.50004,
+              "stability_high": 0.62603
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_113",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.61905,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.57957,
+              "stability_high": 0.70981
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_114",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.57579,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.51609,
+              "stability_high": 0.64794
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_115",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.47661,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.40571,
+              "stability_high": 0.53334
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_116",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.39552,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.33577,
+              "stability_high": 0.43263
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_127",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.63966,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.61729,
+              "stability_high": 0.68596
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_129",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.66067,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.63808,
+              "stability_high": 0.71636
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_131",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.8263,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.77878,
+              "stability_high": 0.88294
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_132",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.82729,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.78058,
+              "stability_high": 0.88374
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_133",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.81477,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.76486,
+              "stability_high": 0.8747
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_134",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.81471,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.76334,
+              "stability_high": 0.87747
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_135",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.811,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.76815,
+              "stability_high": 0.86651
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_136",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.86216,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.81092,
+              "stability_high": 0.91855
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_137",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.84396,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.79875,
+              "stability_high": 0.89864
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_138",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.848,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.79965,
+              "stability_high": 0.90362
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_140",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.82914,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.77671,
+              "stability_high": 0.89133
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_141",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.81724,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.76471,
+              "stability_high": 0.88028
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_142",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.85199,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.80044,
+              "stability_high": 0.90896
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_144",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.83311,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.77863,
+              "stability_high": 0.89597
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_146",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.65,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.61404,
+              "stability_high": 0.72693
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_147",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.64587,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.60977,
+              "stability_high": 0.73102
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_148",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.67466,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.63882,
+              "stability_high": 0.76362
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_162",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.60105,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.5524,
+              "stability_high": 0.65489
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_163",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.56599,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.50824,
+              "stability_high": 0.61399
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_164",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.60465,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.55824,
+              "stability_high": 0.66566
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_165",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.59986,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.54896,
+              "stability_high": 0.65541
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_173",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.62971,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.60545,
+              "stability_high": 0.67263
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_174",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.55475,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.52644,
+              "stability_high": 0.5792
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_175",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.5186,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.4826,
+              "stability_high": 0.55114
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_177",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.57257,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.53824,
+              "stability_high": 0.60951
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_178",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.57036,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.53574,
+              "stability_high": 0.59792
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_186",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.6446,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.60469,
+              "stability_high": 0.71492
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_187",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.67093,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.63041,
+              "stability_high": 0.74846
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_188",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.72455,
+              "learned": true,
+              "learned_margin": true,
+              "learned_stable": true,
+              "stability_low": 0.69486,
+              "stability_high": 0.80274
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_197",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.6034,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.57855,
+              "stability_high": 0.63251
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_2",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.51852,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.44188,
+              "stability_high": 0.57447
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_3",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": null,
+              "score": 0.52959,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.45097,
+              "stability_high": 0.59117
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_4",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.53862,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.46507,
+              "stability_high": 0.58887
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_47",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.40058,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.34185,
+              "stability_high": 0.44827
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_5",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": null,
+              "score": 0.62772,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.58082,
+              "stability_high": 0.71688
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_6",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.62636,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.57956,
+              "stability_high": 0.70519
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_7",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": null,
+              "score": 0.61366,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.56688,
+              "stability_high": 0.69756
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_78",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": null,
+              "score": 0.60795,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.57954,
+              "stability_high": 0.67607
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_79",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.61356,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.57895,
+              "stability_high": 0.67159
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_80",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.61093,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.59104,
+              "stability_high": 0.68257
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_83",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.6496,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.61219,
+              "stability_high": 0.72425
+            },
+            {
+              "id": "kaggle_correct_copy_of_push_up_85",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": true,
+              "participant": null,
+              "legacy": true,
+              "score": 0.58114,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.51767,
+              "stability_high": 0.62643
+            },
+            {
+              "id": "kaggle_wrong_1",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.25715,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.16548,
+              "stability_high": 0.3333
+            },
+            {
+              "id": "kaggle_wrong_10",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.45594,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.38181,
+              "stability_high": 0.4844
+            },
+            {
+              "id": "kaggle_wrong_11",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.27925,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.23217,
+              "stability_high": 0.30932
+            },
+            {
+              "id": "kaggle_wrong_12",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.50057,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.4406,
+              "stability_high": 0.56724
+            },
+            {
+              "id": "kaggle_wrong_13",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": null,
+              "score": 0.42446,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.3415,
+              "stability_high": 0.46296
+            },
+            {
+              "id": "kaggle_wrong_14",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.15907,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.08284,
+              "stability_high": 0.20015
+            },
+            {
+              "id": "kaggle_wrong_15",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.16841,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.09295,
+              "stability_high": 0.2009
+            },
+            {
+              "id": "kaggle_wrong_16",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.32104,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.18531,
+              "stability_high": 0.38494
+            },
+            {
+              "id": "kaggle_wrong_17",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.28069,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.1908,
+              "stability_high": 0.38131
+            },
+            {
+              "id": "kaggle_wrong_18",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.32053,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.2239,
+              "stability_high": 0.43741
+            },
+            {
+              "id": "kaggle_wrong_19",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.15431,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.08181,
+              "stability_high": 0.19438
+            },
+            {
+              "id": "kaggle_wrong_2",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.3262,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.19511,
+              "stability_high": 0.40066
+            },
+            {
+              "id": "kaggle_wrong_20",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.18705,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.10298,
+              "stability_high": 0.22482
+            },
+            {
+              "id": "kaggle_wrong_21",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.35487,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.20904,
+              "stability_high": 0.43142
+            },
+            {
+              "id": "kaggle_wrong_22",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.26036,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.16778,
+              "stability_high": 0.3533
+            },
+            {
+              "id": "kaggle_wrong_23",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": null,
+              "score": 0.34014,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.24623,
+              "stability_high": 0.4613
+            },
+            {
+              "id": "kaggle_wrong_3",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.20661,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.1185,
+              "stability_high": 0.26338
+            },
+            {
+              "id": "kaggle_wrong_4",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.46765,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.42222,
+              "stability_high": 0.49317
+            },
+            {
+              "id": "kaggle_wrong_5",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.2225,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.15045,
+              "stability_high": 0.27296
+            },
+            {
+              "id": "kaggle_wrong_6",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.18188,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.09757,
+              "stability_high": 0.237
+            },
+            {
+              "id": "kaggle_wrong_7",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.16969,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.09955,
+              "stability_high": 0.20529
+            },
+            {
+              "id": "kaggle_wrong_8",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.43292,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.3768,
+              "stability_high": 0.46669
+            },
+            {
+              "id": "kaggle_wrong_9",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.48064,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.42693,
+              "stability_high": 0.51065
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_104",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": null,
+              "score": 0.35434,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.26192,
+              "stability_high": 0.3951
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_105",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.36137,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.26776,
+              "stability_high": 0.39709
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_107",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.41867,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.23804,
+              "stability_high": 0.46353
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_108",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.39706,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.30261,
+              "stability_high": 0.43167
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_110",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.37475,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.27787,
+              "stability_high": 0.41146
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_149",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.42199,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.31724,
+              "stability_high": 0.45891
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_150",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.16136,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.0899,
+              "stability_high": 0.19803
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_151",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.20516,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.11811,
+              "stability_high": 0.25035
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_152",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.17995,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.11125,
+              "stability_high": 0.20581
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_153",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": null,
+              "score": 0.12162,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.06387,
+              "stability_high": 0.15209
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_155",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.10787,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.06052,
+              "stability_high": 0.15242
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_156",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.14001,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.09018,
+              "stability_high": 0.18995
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_166",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.10534,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.06964,
+              "stability_high": 0.15365
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_167",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.18371,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.14225,
+              "stability_high": 0.24083
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_168",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": false,
+              "score": 0.14806,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.11029,
+              "stability_high": 0.20156
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_171",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": null,
+              "score": 0.50379,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.27628,
+              "stability_high": 0.65982
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_198",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": null,
+              "score": 0.2606,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.18205,
+              "stability_high": 0.32966
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_36",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.29757,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.19579,
+              "stability_high": 0.34992
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_37",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.48407,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.41829,
+              "stability_high": 0.53487
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_42",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.56426,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.53316,
+              "stability_high": 0.64821
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_44",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.44304,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.38823,
+              "stability_high": 0.498
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_46",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.37543,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.3069,
+              "stability_high": 0.4182
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_55",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.37516,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.31664,
+              "stability_high": 0.45214
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_56",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.35285,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.3159,
+              "stability_high": 0.46386
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_57",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.5377,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.48068,
+              "stability_high": 0.59667
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_58",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": true,
+              "score": 0.47239,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": 0.41082,
+              "stability_high": 0.51075
+            },
+            {
+              "id": "kaggle_wrong_copy_of_push_up_81",
+              "exercise": "pushup",
+              "source": "KagglePushup",
+              "view": "source_unstandardized",
+              "expected_form_correct": false,
+              "participant": null,
+              "legacy": false,
+              "score": 0.14398,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.05122,
+              "stability_high": 0.26212
+            }
+          ]
+        }
+      }
+    },
+    "squat": {
+      "training_participants": [
+        "subject_001",
+        "subject_002",
+        "subject_003",
+        "subject_004",
+        "subject_007",
+        "subject_008",
+        "subject_009",
+        "subject_010",
+        "subject_013",
+        "subject_014",
+        "subject_015",
+        "subject_016",
+        "subject_017",
+        "subject_018",
+        "subject_022",
+        "subject_024",
+        "subject_026"
+      ],
+      "training_label_counts": {
+        "bad": 16,
+        "good": 16
+      },
+      "feature_selection": {
+        "chosen": "alignment",
+        "leave_one_subject_out": {
+          "all": {
+            "clips": 32,
+            "coverage": 1.0,
+            "agreement_all_clips": 0.5312,
+            "agreement_decided": 0.5312,
+            "balanced_agreement": 0.5312,
+            "bad_accepted_rate": 0.4375,
+            "confusion": {
+              "good": {
+                "good": 8,
+                "bad": 8,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 7,
+                "bad": 9,
+                "unassessed": 0
+              }
+            }
+          },
+          "depth": {
+            "clips": 32,
+            "coverage": 1.0,
+            "agreement_all_clips": 0.5938,
+            "agreement_decided": 0.5938,
+            "balanced_agreement": 0.5938,
+            "bad_accepted_rate": 0.4375,
+            "confusion": {
+              "good": {
+                "good": 10,
+                "bad": 6,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 7,
+                "bad": 9,
+                "unassessed": 0
+              }
+            }
+          },
+          "alignment": {
+            "clips": 32,
+            "coverage": 1.0,
+            "agreement_all_clips": 0.5938,
+            "agreement_decided": 0.5938,
+            "balanced_agreement": 0.5938,
+            "bad_accepted_rate": 0.375,
+            "confusion": {
+              "good": {
+                "good": 9,
+                "bad": 7,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 6,
+                "bad": 10,
+                "unassessed": 0
+              }
+            }
+          }
+        }
+      },
+      "evaluations": {
+        "development_leave_one_subject_out": {
+          "legacy": {
+            "clips": 32,
+            "coverage": 0.9375,
+            "agreement_all_clips": 0.5938,
+            "agreement_decided": 0.6333,
+            "balanced_agreement": 0.5938,
+            "bad_accepted_rate": 0.625,
+            "confusion": {
+              "good": {
+                "good": 14,
+                "bad": 1,
+                "unassessed": 1
+              },
+              "bad": {
+                "good": 10,
+                "bad": 5,
+                "unassessed": 1
+              }
+            }
+          },
+          "learned": {
+            "clips": 32,
+            "coverage": 1.0,
+            "agreement_all_clips": 0.5938,
+            "agreement_decided": 0.5938,
+            "balanced_agreement": 0.5938,
+            "bad_accepted_rate": 0.375,
+            "confusion": {
+              "good": {
+                "good": 9,
+                "bad": 7,
+                "unassessed": 0
+              },
+              "bad": {
+                "good": 6,
+                "bad": 10,
+                "unassessed": 0
+              }
+            }
+          },
+          "learned_margin": {
+            "clips": 32,
+            "coverage": 0.0938,
+            "agreement_all_clips": 0.0312,
+            "agreement_decided": 0.3333,
+            "balanced_agreement": 0.0312,
+            "bad_accepted_rate": 0.0,
+            "confusion": {
+              "good": {
+                "good": 0,
+                "bad": 2,
+                "unassessed": 14
+              },
+              "bad": {
+                "good": 0,
+                "bad": 1,
+                "unassessed": 15
+              }
+            }
+          },
+          "clips": [
+            {
+              "id": "mendeley_subject_001_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_001",
+              "legacy": true,
+              "score": 0.46342,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_001_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_001",
+              "legacy": null,
+              "score": 0.58805,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_002_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_002",
+              "legacy": false,
+              "score": 0.46662,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_002_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_002",
+              "legacy": true,
+              "score": 0.59375,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_003_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_003",
+              "legacy": true,
+              "score": 0.5819,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_003_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_003",
+              "legacy": true,
+              "score": 0.54911,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_004_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_004",
+              "legacy": true,
+              "score": 0.41595,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_004_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_004",
+              "legacy": true,
+              "score": 0.49749,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_007_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_007",
+              "legacy": false,
+              "score": 0.63314,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_007_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_007",
+              "legacy": true,
+              "score": 0.5693,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_008_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_008",
+              "legacy": false,
+              "score": 0.55724,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_008_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_008",
+              "legacy": false,
+              "score": 0.6007,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_009_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_009",
+              "legacy": false,
+              "score": 0.43391,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_009_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_009",
+              "legacy": true,
+              "score": 0.47347,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_010_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_010",
+              "legacy": false,
+              "score": 0.62643,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_010_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_010",
+              "legacy": true,
+              "score": 0.51525,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_013_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_013",
+              "legacy": true,
+              "score": 0.30321,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_013_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_013",
+              "legacy": true,
+              "score": 0.29794,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_014_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_014",
+              "legacy": true,
+              "score": 0.45229,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_014_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_014",
+              "legacy": true,
+              "score": 0.49414,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_015_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_015",
+              "legacy": true,
+              "score": 0.45791,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_016_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_016",
+              "legacy": true,
+              "score": 0.39155,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_016_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_016",
+              "legacy": true,
+              "score": 0.51972,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_017_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_017",
+              "legacy": true,
+              "score": 0.37846,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_017_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_017",
+              "legacy": true,
+              "score": 0.29445,
+              "learned": false,
+              "learned_margin": false
+            },
+            {
+              "id": "mendeley_subject_018_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_018",
+              "legacy": true,
+              "score": 0.46936,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_018_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_018",
+              "legacy": true,
+              "score": 0.46775,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_022_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_022",
+              "legacy": true,
+              "score": 0.53662,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_022_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_022",
+              "legacy": true,
+              "score": 0.45576,
+              "learned": false,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_024_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_024",
+              "legacy": null,
+              "score": 0.64042,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_024_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_024",
+              "legacy": true,
+              "score": 0.52791,
+              "learned": true,
+              "learned_margin": null
+            },
+            {
+              "id": "mendeley_subject_026_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_026",
+              "legacy": true,
+              "score": 0.57161,
+              "learned": true,
+              "learned_margin": null
+            }
+          ]
+        },
+        "held_out_participants": {
+          "legacy": {
+            "clips": 10,
+            "coverage": 0.8,
+            "agreement_all_clips": 0.4,
+            "agreement_decided": 0.5,
+            "balanced_agreement": 0.4,
+            "bad_accepted_rate": 0.8,
+            "confusion": {
+              "good": {
+                "good": 3,
+                "bad": 0,
+                "unassessed": 2
+              },
+              "bad": {
+                "good": 4,
+                "bad": 1,
+                "unassessed": 0
+              }
+            }
+          },
+          "learned": {
+            "clips": 10,
+            "coverage": 0.9,
+            "agreement_all_clips": 0.5,
+            "agreement_decided": 0.5556,
+            "balanced_agreement": 0.5,
+            "bad_accepted_rate": 0.2,
+            "confusion": {
+              "good": {
+                "good": 1,
+                "bad": 3,
+                "unassessed": 1
+              },
+              "bad": {
+                "good": 1,
+                "bad": 4,
+                "unassessed": 0
+              }
+            }
+          },
+          "learned_margin": {
+            "clips": 10,
+            "coverage": 0.1,
+            "agreement_all_clips": 0.1,
+            "agreement_decided": 1.0,
+            "balanced_agreement": 0.1,
+            "bad_accepted_rate": 0.0,
+            "confusion": {
+              "good": {
+                "good": 0,
+                "bad": 0,
+                "unassessed": 5
+              },
+              "bad": {
+                "good": 0,
+                "bad": 1,
+                "unassessed": 4
+              }
+            }
+          },
+          "learned_stable": {
+            "clips": 10,
+            "coverage": 0.9,
+            "agreement_all_clips": 0.5,
+            "agreement_decided": 0.5556,
+            "balanced_agreement": 0.5,
+            "bad_accepted_rate": 0.2,
+            "confusion": {
+              "good": {
+                "good": 1,
+                "bad": 3,
+                "unassessed": 1
+              },
+              "bad": {
+                "good": 1,
+                "bad": 4,
+                "unassessed": 0
+              }
+            }
+          },
+          "clips": [
+            {
+              "id": "mendeley_subject_011_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_011",
+              "legacy": true,
+              "score": 0.41583,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.34135,
+              "stability_high": 0.46466
+            },
+            {
+              "id": "mendeley_subject_011_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_011",
+              "legacy": null,
+              "score": 0.37755,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.30656,
+              "stability_high": 0.41251
+            },
+            {
+              "id": "mendeley_subject_012_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_012",
+              "legacy": false,
+              "score": 0.4511,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.40419,
+              "stability_high": 0.4997
+            },
+            {
+              "id": "mendeley_subject_012_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_012",
+              "legacy": true,
+              "score": 0.4396,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.41144,
+              "stability_high": 0.47242
+            },
+            {
+              "id": "mendeley_subject_019_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_019",
+              "legacy": true,
+              "score": 0.61047,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.55884,
+              "stability_high": 0.64942
+            },
+            {
+              "id": "mendeley_subject_019_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_019",
+              "legacy": true,
+              "score": 0.56738,
+              "learned": true,
+              "learned_margin": null,
+              "learned_stable": true,
+              "stability_low": 0.55308,
+              "stability_high": 0.58286
+            },
+            {
+              "id": "mendeley_subject_020_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_020",
+              "legacy": true,
+              "score": 0.42134,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.39214,
+              "stability_high": 0.43414
+            },
+            {
+              "id": "mendeley_subject_020_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_020",
+              "legacy": true,
+              "score": 0.37669,
+              "learned": false,
+              "learned_margin": null,
+              "learned_stable": false,
+              "stability_low": 0.33907,
+              "stability_high": 0.41668
+            },
+            {
+              "id": "mendeley_subject_021_squat_bad_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": false,
+              "participant": "subject_021",
+              "legacy": true,
+              "score": 0.32413,
+              "learned": false,
+              "learned_margin": false,
+              "learned_stable": false,
+              "stability_low": 0.23489,
+              "stability_high": 0.37155
+            },
+            {
+              "id": "mendeley_subject_021_squat_good_side",
+              "exercise": "squat",
+              "source": "MendeleyFitnessV3",
+              "view": "side",
+              "expected_form_correct": true,
+              "participant": "subject_021",
+              "legacy": null,
+              "score": null,
+              "learned": null,
+              "learned_margin": null,
+              "learned_stable": null,
+              "stability_low": null,
+              "stability_high": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,6 @@
 """Paired, timestamp-level exercise benchmark for annotated real video."""
 import argparse
 from collections import Counter
-from functools import lru_cache
 import json
 from pathlib import Path
 import platform
@@ -12,34 +11,9 @@ import cv2
 import mediapipe
 
 from core_ai.engine import BiomechanicsEngine
+from core_ai.event_scoring import event_scores, match_events
 from exercises.pushup import PushupEvaluator
 from exercises.squat import SquatEvaluator
-
-
-def match_events(expected, predicted, tolerance):
-    """Maximize one-to-one chronological matches, then minimize timing error."""
-    @lru_cache(None)
-    def align(i, j):
-        if i == len(expected) or j == len(predicted):
-            return 0, 0.0, ()
-        options = [align(i + 1, j), align(i, j + 1)]
-        delta = abs(expected[i]["time_sec"] - predicted[j]["time_sec"])
-        if delta <= tolerance:
-            count, cost, pairs = align(i + 1, j + 1)
-            options.append((count + 1, cost + delta, ((i, j),) + pairs))
-        return max(options, key=lambda result: (result[0], -result[1]))
-
-    return align(0, 0)[2]
-
-
-def event_scores(totals):
-    tp, fp, fn = (totals.get(key, 0) for key in ("tp", "fp", "fn"))
-    return {
-        "tp": tp, "fp": fp, "fn": fn,
-        "precision": round(tp / (tp + fp), 4) if tp + fp else None,
-        "recall": round(tp / (tp + fn), 4) if tp + fn else None,
-        "f1": round(2 * tp / (2 * tp + fp + fn), 4) if tp + fp + fn else None,
-    }
 
 
 def summarize(expected, predicted, tolerance):
@@ -79,15 +53,20 @@ def summarize(expected, predicted, tolerance):
     }
 
 
-def variants_for(exercise):
+def variants_for(exercise, wrist_ablation=False):
     if exercise == "squat":
         return {mode: SquatEvaluator(fusion_mode=mode) for mode in ("legacy", "softmax", "guarded")}
     if exercise == "pushup":
+        if wrist_ablation:
+            return {
+                "legacy_wrist": PushupEvaluator(scaled_wrist_guard=False),
+                "elapsed": PushupEvaluator(),
+            }
         return {mode: PushupEvaluator(posture_mode=mode) for mode in ("frames", "elapsed")}
     raise ValueError(f"Unsupported exercise: {exercise}")
 
 
-def analyze_clip(clip, source_root, tolerance):
+def analyze_clip(clip, source_root, tolerance, wrist_ablation=False):
     path = source_root / clip["file"]
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -103,7 +82,7 @@ def analyze_clip(clip, source_root, tolerance):
         raise ValueError(f"Invalid segment bounds for {path}: {start}, {end}")
     cap.set(cv2.CAP_PROP_POS_FRAMES, start)
     engine = BiomechanicsEngine(exercise_type=clip["exercise"])
-    variants = variants_for(clip["exercise"])
+    variants = variants_for(clip["exercise"], wrist_ablation)
     trace = []
     timings_ms = []
     try:
@@ -194,6 +173,7 @@ def main():
     ap.add_argument("--output", type=Path, default=Path("docs/RESEARCH_RESULTS.json"))
     ap.add_argument("--tolerance-sec", type=float, default=0.45)
     ap.add_argument("--clip", action="append", help="Optional clip ID. May be supplied several times.")
+    ap.add_argument("--wrist-ablation", action="store_true", help="Compare elapsed push-up evaluation with the wrist upgrade off/on.")
     args = ap.parse_args()
     if args.tolerance_sec <= 0:
         ap.error("--tolerance-sec must be positive")
@@ -210,7 +190,7 @@ def main():
             ap.error(f"{clip['id']}: timestamp order must be strictly increasing")
     results = []
     for clip in selected_clips:
-        row = analyze_clip(clip, args.manifest.parent, args.tolerance_sec)
+        row = analyze_clip(clip, args.manifest.parent, args.tolerance_sec, args.wrist_ablation)
         results.append(row)
         print(row["id"], len(row["reference_events"]), {name: (r["predicted_count"], r["detection"]["f1"]) for name, r in row["results"].items()}, flush=True)
     payload = {

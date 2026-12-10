@@ -3,6 +3,16 @@
 
 **Bản thực nghiệm v2.2.** Xem [báo cáo đối chứng và phân tích lỗi](docs/BAO_CAO_THUC_NGHIEM_V22.md). Mục tiêu 60 FPS phụ thuộc thiết bị và chế độ xử lý. Dùng kết quả đo đi kèm để trình bày hiệu năng thực tế.
 
+**Cải tiến lõi và gán nhãn độc lập.** Xem [đối chứng neo cổ tay và quy trình xác thực từng lỗi](docs/XAC_THUC_CORE.md).
+
+**Kiểm chứng mở rộng trên video công khai.** Xem [kết quả theo bài tập và góc quay](docs/CORE_READINESS.md).
+
+**Huấn luyện lõi độc lập.** Xem [dữ liệu, đối chứng theo người tập và lệnh chấm video](docs/CORE_FORM_TRAINING.md).
+
+**Chấm squat theo rep.** Xem [đối chứng CFRep và notebook tái lập trên Colab hoặc Kaggle](docs/CORE_REP_TRAINING.md).
+
+**So sánh mô hình trên Kaggle.** Xem [gói dữ liệu, notebook và hướng dẫn gửi lại kết quả](docs/KAGGLE_CORE_RUN.md).
+
 - **Đề án tốt nghiệp ngành:** Công nghệ thông tin
 - **Sinh viên thực hiện:** Lê Ngọc Minh — Lớp CNTT 17-02 (MSSV: 1771020471)
 - **Giảng viên hướng dẫn:** Thầy Lê Trung Hiếu
@@ -89,3 +99,17 @@ python render_research_figures.py
 ```bash
 node measure_browser.mjs research_data/cfrep_sources/squat_side_m1_12_0.mp4
 ```
+
+### Tái lập đối chứng mở rộng
+
+```bash
+python datasets_benchmark/fetch_research_data.py
+python datasets_benchmark/fetch_research_data.py --lock datasets_benchmark/hardening_sources.json
+python datasets_benchmark/fetch_research_data.py --lock datasets_benchmark/kaggle_pushup_source.json
+python -m zipfile -e research_data/kaggle_pushup.zip research_data/kaggle_pushup_sources
+python build_validation_manifest.py
+python cache_validation_poses.py --workers 2
+python evaluate_cached_validation.py
+```
+
+Mỗi phương án xử lý cùng tập điểm khớp đã lưu và cùng mốc thời gian. Báo cáo tách phép đo phát hiện rep, nhãn đúng/sai của trọng tài và nhãn ở cấp clip. Các nhãn ở cấp clip không được dùng làm mốc cho từng rep.

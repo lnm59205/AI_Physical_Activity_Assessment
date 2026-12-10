@@ -185,9 +185,9 @@ def test_squat_simultaneous_torso_and_valgus():
     }
     evaluator.evaluate(stand, img_shape, current_time=1.0)
     assert evaluator.has_standing_baseline
-    # Descending with BOTH excessive torso lean (>45°) AND knee valgus (knee_span < 0.72 * ankle_span, knee_angle < 120°)
+    # Descending with BOTH excessive torso lean (>52°) AND knee valgus (knee_span < 0.72 * ankle_span, knee_angle < 120°)
     bad_down = {
-        11: {'x': 740, 'y': 280, 'vis': 0.95}, 12: {'x': 920, 'y': 280, 'vis': 0.95},
+        11: {'x': 800, 'y': 280, 'vis': 0.95}, 12: {'x': 980, 'y': 280, 'vis': 0.95},
         23: {'x': 560, 'y': 450, 'vis': 0.95}, 24: {'x': 720, 'y': 450, 'vis': 0.95},
         25: {'x': 630, 'y': 520, 'vis': 0.95}, 26: {'x': 650, 'y': 520, 'vis': 0.95},
         27: {'x': 560, 'y': 640, 'vis': 0.95}, 28: {'x': 720, 'y': 640, 'vis': 0.95},

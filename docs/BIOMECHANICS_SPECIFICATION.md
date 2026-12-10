@@ -1,4 +1,4 @@
-# ĐẶC TẢ KHOA HỌC & THÔNG SỐ SINH CƠ HỌC HỆ THỐNG STREAK.FIT (v5.1)
+# ĐẶC TẢ KHOA HỌC & THÔNG SỐ SINH CƠ HỌC HỆ THỐNG STREAK.FIT (v5.2)
 
 Tài liệu này tổng hợp toàn bộ cơ sở lý thuyết từ các công trình nghiên cứu khoa học đã công bố, hệ phương trình hình học – lọc tín hiệu, ngưỡng góc khớp sinh cơ học của Máy trạng thái hữu hạn 5 pha (5-State Hysteresis FSM) và danh mục thông số hiển thị trên giao diện thời gian thực (60 FPS WebGL GPU & Backend Python).
 
@@ -11,7 +11,7 @@ Tài liệu này tổng hợp toàn bộ cơ sở lý thuyết từ các công t
 | **Trích xuất 33 khớp cơ thể** | *Bazarevsky et al. (Google Research, CVPRW 2020)* — **BlazePose** | Trích xuất tọa độ chuẩn hóa `(x, y, z, visibility)` của 33 mốc giải phẫu thời gian thực trên GPU/CPU. |
 | **Lọc tín hiệu thích nghi vận tốc** | *Casiez, Roussel & Vogel (CHI 2012)* — **1€ Filter** | Khử >83% rung giật khi giữ tĩnh nhưng mở rộng băng thông kịp thời khi hạ/đẩy nhanh trên thang tọa độ chuẩn hóa `[0, 1]` (`min_cutoff = 1.35 Hz`, `beta = 6.0`, `d_cutoff = 1.0 Hz`). |
 | **Đánh giá tư thế bằng Vector hình học** | *Chen & Yang (Stanford University, 2020)* — **Pose Trainer** | Chuẩn hóa vector xương theo chiều dài thân người (`L_torso`) bất biến với khoảng cách đứng xa/gần camera. |
-| **Sinh cơ học bài tập Squat** | *Escamilla (2001, Medicine & Science in Sports & Exercise)*; **NSCA** (*Essentials of Strength Training, 4th Ed.*); **IPF Technical Rules** | Xác định góc trong khớp gối khi đùi song song sàn ($\le 95^\circ$, dung sai camera đơn mục $98.5^\circ$), độ nghiêng thân trên $\le 45^\circ$, phát hiện lỗi chụm gối (*Dynamic Knee Valgus*). |
+| **Sinh cơ học bài tập Squat** | [Straub & Powers, 2024](https://doi.org/10.26603/001c.94600), [Myer và cộng sự, 2014](https://doi.org/10.1519/SSC.0000000000000103), [CrossFit Air Squat](https://www.crossfit.com/essentials/essential-air-squat) | Xác định đại lượng quan sát cho squat hai chân không tạ gồm hông, gối, thân, bàn chân và pha chuyển động. Các ngưỡng của phần mềm được hiệu chỉnh cho góc chiếu ảnh. |
 | **Sinh cơ học bài tập Push-up** | **ACSM** (*Guidelines for Exercise Testing and Prescription, 11th Ed.*) | Xác định biên độ hạ ngực góc khuỷu $\le 95^\circ$ (dung sai $98.5^\circ$), khóa thẳng tay $\ge 142^\circ$, giữ thẳng trục cứng Vai–Hông–Cổ chân $\ge 145^\circ$. |
 | **Tiêu hao năng lượng (Calories)** | *Ainsworth et al. (2011)* — **Compendium of Physical Activities** | Quy đổi theo chỉ số **METs** chuẩn thực tế (Squat `MET = 5.5` $\rightarrow$ `0.35 kcal/rep`; Push-up `MET = 8.0` $\rightarrow$ `0.42 kcal/rep`). |
 | **Phân loại thể trạng BMI** | **WHO** (*World Health Organization Adult BMI Cutoffs*) | Ngưỡng chuẩn quốc tế: `< 18.5` Thiếu cân, `18.5 – 24.9` Bình thường, `25.0 – 29.9` Thừa cân, `>= 30.0` Béo phì. |
@@ -53,19 +53,23 @@ $$f_c = f_{c,\min} + \beta \cdot |\dot{\hat{x}}|, \qquad \alpha = \frac{1}{1 + \
 ## 3. Bảng Thông Số Sinh Cơ Học & Máy Trạng Thái 5 Pha (FSM)
 
 ### 3.1. Bài tập Squat Kỹ Thuật (`SquatEvaluator` / `SquatBiomechanicsEvaluator`)
-- **Các mốc giải phẫu sử dụng:** Vai (`11, 12`), Hông (`23, 24`), Đầu gối (`25, 26`), Cổ chân (`27, 28`).
+- **Các mốc giải phẫu sử dụng** gồm vai (`11, 12`), hông (`23, 24`), gối (`25, 26`), cổ chân (`27, 28`), gót (`29, 30`) và mốc đầu bàn chân (`31, 32`).
 - **Hợp nhất song phương mượt Softmax (`fuse_bilateral_angle`):** Trọng số liên tục $w_L = \sigma(12 \cdot (v_L - v_R)), \; w_R = 1 - w_L$ kết hợp hạ trọng số bên xung nhiễu đột ngột (triệt tiêu nhảy bậc gián đoạn ở góc quay nghiêng/chéo `45°`), đồng thời chấm độ đối xứng `Symmetry = 100 - |θ_trái - θ_phải| × 1.8`.
 
 | Tham số / Pha chuyển động | Ngưỡng toán học chính xác | Cơ sở thực tiễn & Chống gian lận |
 | :--- | :--- | :--- |
 | **Khóa chuẩn đứng thẳng ban đầu (`READY` Baseline)** | `θ_gối ≥ 152°`, `φ_lưng ≤ 35°`, `Δy_đùi / L_thân ≥ 0.45`, cổ chân thấp hơn gối | Bắt buộc đứng thẳng người thật sự trước khi cho phép đếm; chặn triệt để hành vi ngồi ghế sẵn. |
 | **Bắt đầu hạ trọng tâm (`READY -> DOWN`)** | `θ_gối < 138°` và cách rep trước `≥ 0.35s – 0.42s` | Tạo dải trễ Hysteresis `14°` (`152°` xuống `138°`) chống rung số đếm khi đứng nghỉ. |
-| **Độ sâu đạt chuẩn (`DOWN -> BOTTOM`)** | `15.0° ≤ min(θ_gối) ≤ 98.5°` (Mục tiêu huấn luyện: `≤ 95°`) | Chuẩn đùi song song sàn NSCA/IPF (`90°–95°`) cộng `3.5°` dung sai góc chiếu nghiêng của camera đơn mục. |
+| **Nhận diện pha đáy (`DOWN -> BOTTOM`)** | `15.0° ≤ min(θ_gối) ≤ 98.5°` | Dải góc gối chiếu 2D dùng trong bộ đếm. Chênh cao điểm hông–gối được xuất riêng để đối chiếu độ sâu. |
 | **Chuyển pha đẩy lên (`BOTTOM -> UP`)** | `θ_gối > max(102°, min_θ + 10°)` | Xác nhận người tập đã thoát khỏi đáy Squat và đang đạp lên. |
-| **Khóa khớp hoàn tất Rep (`UP -> READY`)** | `θ_gối ≥ 145.0°`, thời lượng rep `≥ 0.35s – 0.42s`, `min_θ < 126°–128°` | Loại bỏ nhún gối nhẹ không phải Squat thật. |
-| **Lỗi gập lưng quá mức (`Excessive Torso Lean`)** | `φ_lưng > 45.0°` kéo dài `> 40%` số frame pha hạ | Bảo vệ cột sống thắt lưng theo khuyến nghị *Escamilla (2001)*. |
-| **Lỗi chụm gối (`Frontal Knee Valgus`)** | Góc trực diện (`sh_span > 0.5·L_thân`), `θ_gối < 120°–125°`, `knee_span < 0.72 · ankle_span` trong `> 45%` pha hạ | Ngăn ngừa chấn thương dây chằng chéo trước (ACL). |
+| **Chốt đếm rep (`UP -> READY`)** | `θ_gối ≥ 145°`, thời lượng rep `≥ 0.35s`, `min_θ < 128°` | Thời điểm phát sự kiện đếm. Góc hông và gối tại đây được so với mốc đứng khi đủ dữ liệu. |
+| **Thân nghiêng quá mức** | `φ_thân > 45°` trong hơn 40% khung được đo ở pha hạ và đáy | Cảnh báo theo ngưỡng nội bộ từ trục vai–hông. |
+| **Dấu hiệu chụm gối** | Góc gần chính diện, `θ_gối < 120°`, `knee_span < 0.72 · ankle_span` trong hơn 45% khung được đo ở pha hạ và đáy | Chỉ báo hình học 2D từ khoảng cách hai bên. |
 | **Bảo vệ khuất khớp chân (`Occlusion Guard`)** | `min(θ_gối) < 12.0°` | Bác bỏ nhiễu gập giả khi ống chân khuất khỏi mép dưới camera. |
+
+Mỗi rep xuất `technique` với thời điểm bắt đầu, đáy và chốt đếm. Chênh cao hông–gối tại đáy chuẩn hóa theo chiều dài chân trên ảnh. Giá trị dương cho biết điểm hông thấp hơn điểm gối. Kết quả về tư thế đứng được ghi riêng tại thời điểm chốt, dựa trên chênh lệch với góc hông và gối lúc đứng.
+
+Cảnh báo nhấc gót so sánh góc trục gót–đầu bàn chân với mốc đứng của cùng bên. Bản này yêu cầu góc tăng ít nhất 18° liên tục 0,12 giây với điểm mốc đủ rõ. Ngưỡng được hiệu chỉnh trên ca phát triển và cần đối chiếu tiếp với nhãn nhấc gót ở cấp rep. Khi thiếu góc nhìn hoặc chân bị che, trạng thái bàn chân là `unassessed`. Đây là dấu hiệu chuyển động trên ảnh 2D. Áp lực dưới chân cần thiết bị đo riêng.
 
 ### 3.2. Bài tập Hít Đất Chuẩn (`PushupEvaluator` / `PushupBiomechanicsEvaluator`)
 - **Các mốc giải phẫu sử dụng:** Mũi (`0`), Vai (`11, 12`), Khuỷu tay (`13, 14`), Cổ tay (`15, 16`), Hông (`23, 24`), Gối (`25, 26`), Cổ chân (`27, 28`).
@@ -73,7 +77,7 @@ $$f_c = f_{c,\min} + \beta \cdot |\dot{\hat{x}}|, \qquad \alpha = \frac{1}{1 + \
 | Tham số / Pha chuyển động | Ngưỡng toán học chính xác | Cơ sở thực tiễn & Chống gian lận |
 | :--- | :--- | :--- |
 | **Chặn ngồi ghế / đứng vẫy tay (Anti-Cheat tầng 1)** | Góc ngang: `φ_thân < 36°` bị bác bỏ. Góc trực diện: bác bỏ nếu cổ tay cao hơn vai hoặc thân dựng đứng | Triệt tiêu 100% lỗi ngồi trước bàn làm việc giơ tay lên xuống hoặc lắc tay ra ngoài màn hình. |
-| **Neo bàn tay cố định trên sàn (Wrist Floor-Anchor)** | Độ trôi cổ tay `hypot(Δx_norm, Δy_norm) ≤ 0.16 – 0.18` trong suốt pha `DOWN/BOTTOM/UP` | Bàn tay chống sàn thực tế phải đứng yên; vẫy tay trong không trung sẽ hủy Rep tức thì. |
+| **Theo dõi cổ tay chống sàn** | Chỉ dùng cổ tay có `visibility ≥ 0.65` khi đặt mốc và khi đo dịch chuyển. Cần ít nhất một chuỗi vai–khuỷu–cổ tay đủ rõ để đo góc khuỷu. | Hạn chế hủy nhầm rep do cổ tay phía xa bị che. |
 | **Khóa tư thế Plank ban đầu (`hasPlankBaseline`)** | `θ_khuỷu ≥ 140°` (giữ ổn định 3 frame trên WebGL 60 FPS) | Xác lập mặt phẳng tham chiếu Plank chuẩn trước hiệp tập. |
 | **Bắt đầu hạ ngực (`READY -> DOWN`)** | `θ_khuỷu < 126.0°` | Dải trễ Hysteresis `16°` (`142°` xuống `126°`). |
 | **Độ sâu chuẩn ACSM (`DOWN -> BOTTOM`)** | `38.0° ≤ min(θ_khuỷu) ≤ 98.5°` (Mục tiêu huấn luyện: `≤ 95°`) | Cánh tay trên song song mặt sàn theo chuẩn ACSM; chặn góc nhiễu `< 38°`. |
@@ -82,6 +86,24 @@ $$f_c = f_{c,\min} + \beta \cdot |\dot{\hat{x}}|, \qquad \alpha = \frac{1}{1 + \
 | **Lỗi võng lưng / nhô mông (`Plank Alignment`)** | Góc `Vai–Hông–Chân < 145.0°` kéo dài `> 35%` số frame pha hạ | Đồng bộ 100% với tiêu chí hiển thị `Trục Plank ≥ 145°`. |
 
 ---
+
+### 3.3. Giao thức kiểm chứng theo người tập và từng lỗi
+
+Phạm vi đối chiếu gồm chống đẩy chuẩn trên sàn và squat hai chân không tạ. Hai góc đo chính là góc trong vai–khuỷu–cổ tay và hông–gối–cổ chân. Góc trong gần 180° biểu diễn đoạn chi gần thẳng. Với bài đo dùng quy ước gập từ tư thế duỗi, góc gập bằng 180° trừ góc trong.
+
+| Bài | Mốc kỹ thuật tham chiếu | Bằng chứng cần ghi |
+| --- | --- | --- |
+| Chống đẩy | Khuỷu đạt 90° ở đáy trong bài 90° Push-Up. Tay duỗi lại ở trên và thân giữ thẳng trong chu kỳ. Nếu dùng riêng tiêu chí kỹ thuật, ghi rõ nhịp ba giây của bài kiểm tra FitnessGram chỉ được áp dụng khi thực hiện toàn bộ giao thức. | Góc khuỷu ở đáy, mốc duỗi và trục vai–hông–chân. Lỗi độ rộng tay cần số đo vị trí cổ tay so với vai ở khung nhìn phù hợp. [FitnessGram, The Cooper Institute](https://d16k74nzx9emoe.cloudfront.net/ed993262-c7ef-49df-90c4-2e4714f11ae7/Push%20Up%20Instructions.pdf) |
+| Squat | Nếp hông xuống dưới đỉnh gối ở đáy. Hông và gối trở về tư thế duỗi khi lên, gối đi theo hướng mũi chân. | Chênh cao hông–gối tại đáy, góc gối, mốc đứng, bàn chân ổn định và hướng gối. Điểm hông/gối do MediaPipe ước lượng chỉ xấp xỉ nếp hông và đỉnh gối. [CrossFit, The Essential Air Squat](https://www.crossfit.com/essentials/essential-air-squat) |
+
+Hiệu chuẩn sai số góc theo bài và hướng camera bằng đối chiếu khung hình với người đo hoặc phép đo tham chiếu. Báo *chưa đủ dữ liệu chấm* khi phần sai số quanh ngưỡng cắt chưa được giải quyết, khớp bị che hoặc góc quay không phù hợp. Hiển thị nguồn đo, khớp, pha và thời điểm cùng với kết quả. [Dill và cộng sự, 2023](https://doi.org/10.1515/cdbme-2023-1141)
+
+Trong thử nghiệm theo dõi nhiều người, người tập được chọn ở khung hình đầu. Chỉ ghép ứng viên gần vị trí và kích thước thân vừa theo dõi. Nếu hai ứng viên gần như ngang nhau, hoặc mất mục tiêu quá thời gian cho phép, yêu cầu chọn lại và hủy rep đang dang dở. Ghi số lần đổi nhầm người và số khung dừng chấm trên các tình huống có người đi ngang, đứng cạnh, che khuất và thay vị trí. Khóa người hiện được thử trong phân tích video ngoại tuyến. [Google MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker)
+
+Mỗi mục kiểm chứng lưu video, góc quay, người tập, mốc thời gian gốc, mốc rep, tiêu chí, nhãn tham chiếu và bằng chứng đo của lõi. Tách dữ liệu hiệu chỉnh theo người khỏi tập kiểm tra cuối.
+
+- **Đoạn được gắn nhãn đúng.** Đối chiếu khả năng chấp nhận rep đạt và ghi lỗi báo nhầm. Dùng CFRep cho nhãn từng rep squat và kiểm tra lại bằng mắt nếu tiêu chí nguồn khác tiêu chí đang dùng. Dùng Mendeley để chọn clip ứng viên, sau đó xác minh từng rep trước khi coi là nhãn tham chiếu. [CFRep](https://github.com/lc-leonardo/CFRep) · [Mendeley Fitness V3](https://data.mendeley.com/datasets/kgbb3yn47p/3)
+- **Đoạn được gắn nhãn lỗi.** So đúng loại lỗi, đúng người, đúng rep và thời gian. FitAQA có mô tả và khoảng thời gian lỗi trên clip cắt, nên đối chiếu thời gian cắt với video QEVD gốc trước khi tính kết quả. Đo độ rộng tay cho nhãn sai vị trí tay và độ rộng chân cho nhãn chân mở quá rộng. [FitAQA](https://huggingface.co/datasets/Kelly0510/FitAQA) · [QEVD](https://www.qualcomm.com/developer/software/qevd-dataset)
 
 ## 4. Công Thức Chấm Điểm Kỹ Thuật & Năng Lượng Tiêu Hao
 
@@ -99,6 +121,8 @@ $$f_c = f_{c,\min} + \beta \cdot |\dot{\hat{x}}|, \qquad \alpha = \frac{1}{1 + \
 ---
 
 ## 5. Kết Quả Kiểm Chứng Thực Nghiệm Trên 7 Video Chuẩn
+
+Bảng này ghi kết quả các clip minh họa ở phiên bản trước. `Form Score` là điểm kỹ thuật tính theo công thức ở mục 4. Độ chính xác cần được đo riêng bằng cách so từng sự kiện với nhãn tham chiếu.
 
 | Video kiểm thử thực tế | Số Rep Hợp Lệ | Số Rep Lỗi | Chu kỳ phát hiện | Điểm Kỹ Thuật (`Form Score`) | Đánh giá thực tế |
 | :--- | :---: | :---: | :---: | :---: | :--- |

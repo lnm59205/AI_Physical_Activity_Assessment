@@ -1,0 +1,11 @@
+{
+  "license": "CC BY-NC-SA 4.0",
+  "files": [
+    {
+      "path": "kaggle_pushup.zip",
+      "url": "https://www.kaggle.com/api/v1/datasets/download/mohamadashrafsalama/pushup",
+      "sha256": "723e61fd54cca9f354ab88b4dd9d32ebf7037e9018c1148333d9ec84abed852a",
+      "size": 18757791
+    }
+  ]
+}

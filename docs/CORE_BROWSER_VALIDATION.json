@@ -1,0 +1,193 @@
+{
+  "input": "squat_side_m1_12_0.mp4",
+  "camera_source": "30 FPS recorded video through Chrome fake camera",
+  "upload_excerpt_sec": 4,
+  "api_exercises_status": 200,
+  "upload_status": 200,
+  "upload_success": true,
+  "upload_summary": {
+    "exercise_name": "Squat",
+    "total_reps": 2,
+    "valid_reps": 0,
+    "invalid_reps": 2,
+    "accuracy_percentage": 0,
+    "form_score": 0,
+    "calories_burned": 0,
+    "errors_summary": [
+      "Excessive torso lean"
+    ],
+    "rep_details": [
+      {
+        "rep_num": 1,
+        "result": "FAIL",
+        "error_code": "TORSO_LEAN",
+        "reason": "Excessive torso lean (52.4° > 45.0°)",
+        "min_knee_angle": 59.4,
+        "max_torso_angle": 52.4,
+        "quality": 82.3,
+        "duration_sec": 1.03,
+        "time_stamp": 1.5
+      },
+      {
+        "rep_num": 2,
+        "result": "FAIL",
+        "error_code": "TORSO_LEAN",
+        "reason": "Excessive torso lean (48.1° > 45.0°)",
+        "min_knee_angle": 56.2,
+        "max_torso_angle": 48.1,
+        "quality": 85.3,
+        "duration_sec": 0.97,
+        "time_stamp": 2.9
+      }
+    ]
+  },
+  "browser": {
+    "started": true,
+    "beforeStart": {
+      "engine": "websocket_fallback",
+      "resolution": "0x0",
+      "sample_scope": "websocket_jpeg_roundtrip",
+      "local_pose_error": null,
+      "sample_count": 0,
+      "fps_window_count": 0,
+      "mean_fps": null,
+      "latency_p50_ms": null,
+      "latency_p95_ms": null
+    },
+    "camera_error": null,
+    "view_feedback": {
+      "limitedSquat": true,
+      "limitedPushup": true,
+      "clearView": true
+    },
+    "engine": "webgl_gpu",
+    "resolution": "640x360",
+    "sample_scope": "local_pose_send",
+    "local_pose_error": null,
+    "sample_count": 282,
+    "fps_window_count": 23,
+    "mean_fps": 23.6,
+    "latency_p50_ms": 37.5,
+    "latency_p95_ms": 53.18,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "warmup_seconds": 14.1,
+    "warmup": {
+      "engine": "webgl_gpu",
+      "resolution": "640x360",
+      "sample_scope": "local_pose_send",
+      "local_pose_error": null,
+      "sample_count": 12,
+      "fps_window_count": 2,
+      "mean_fps": 6.5,
+      "latency_p50_ms": 41.55,
+      "latency_p95_ms": 6115.9
+    },
+    "measurement_seconds": 12.02,
+    "webgl_renderer": "ANGLE (Intel, Intel(R) UHD Graphics 610 (0x00009BA8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "track_settings": {
+      "width": 640,
+      "height": 360,
+      "frameRate": 30
+    },
+    "session": {
+      "exercise": "squat",
+      "exerciseName": "Squat Kỹ Thuật",
+      "reps": 9,
+      "invalidReps": 1,
+      "targetReps": 15,
+      "formScore": 89,
+      "calories": 3.2,
+      "durationSec": 18,
+      "eloGain": 21,
+      "repDetails": [
+        {
+          "rep_num": 3,
+          "result": "PASS",
+          "error_code": "NONE",
+          "repNum": 3,
+          "minAngle": 55,
+          "maxTorso": 45,
+          "durationSec": 1,
+          "time_stamp": 17.12,
+          "quality": 87.5
+        },
+        {
+          "rep_num": 4,
+          "result": "PASS",
+          "error_code": "NONE",
+          "repNum": 4,
+          "minAngle": 71.5,
+          "maxTorso": 45.1,
+          "durationSec": 0.45,
+          "time_stamp": 18,
+          "quality": 87.4
+        },
+        {
+          "rep_num": 5,
+          "result": "FAIL",
+          "error_code": "TORSO_LEAN",
+          "reason": "Torso lean",
+          "minAngle": 60.8,
+          "quality": 83.4,
+          "durationSec": 0.99,
+          "time_stamp": 19.37
+        },
+        {
+          "rep_num": 6,
+          "result": "PASS",
+          "error_code": "NONE",
+          "repNum": 5,
+          "minAngle": 56.9,
+          "maxTorso": 47.4,
+          "durationSec": 1.07,
+          "time_stamp": 20.86,
+          "quality": 85.8
+        },
+        {
+          "rep_num": 7,
+          "result": "PASS",
+          "error_code": "NONE",
+          "repNum": 6,
+          "minAngle": 55.2,
+          "maxTorso": 43.6,
+          "durationSec": 1,
+          "time_stamp": 22.27,
+          "quality": 88.4
+        },
+        {
+          "rep_num": 8,
+          "result": "PASS",
+          "error_code": "NONE",
+          "repNum": 7,
+          "minAngle": 55.8,
+          "maxTorso": 43.4,
+          "durationSec": 1,
+          "time_stamp": 23.75,
+          "quality": 88.6
+        },
+        {
+          "rep_num": 9,
+          "result": "PASS",
+          "error_code": "NONE",
+          "repNum": 8,
+          "minAngle": 54.5,
+          "maxTorso": 45.5,
+          "durationSec": 0.98,
+          "time_stamp": 25.19,
+          "quality": 87.1
+        },
+        {
+          "rep_num": 10,
+          "result": "PASS",
+          "error_code": "NONE",
+          "repNum": 9,
+          "minAngle": 72.3,
+          "maxTorso": 44.9,
+          "durationSec": 0.46,
+          "time_stamp": 26.13,
+          "quality": 87.6
+        }
+      ]
+    }
+  }
+}

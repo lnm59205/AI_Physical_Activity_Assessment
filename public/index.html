@@ -1995,7 +1995,7 @@
                 <div class="mt-3 pt-3 border-t border-[var(--line)]">
                   <span id="studio-exercise-step" class="text-[10px] font-mono text-[var(--muted)]" data-i18n="step_one_of_two">BƯỚC 1/2</span>
                   <h3 id="studio-exercise-name" class="font-bold text-base mt-0.5" data-i18n="squat_technique_title">Squat Kỹ Thuật</h3>
-                  <p id="studio-exercise-criteria" class="text-xs text-[var(--muted)] mt-1" data-i18n="squat_criteria">Góc gối ≤ 95° · Lưng nghiêng ≤ 45° · Khóa khớp ≥ 145°</p>
+                  <p id="studio-exercise-criteria" class="text-xs text-[var(--muted)] mt-1" data-i18n="squat_criteria">Độ sâu · Độ nghiêng thân · Độ ổn định bàn chân</p>
                 </div>
                 <div class="mt-3">
                   <div class="flex justify-between items-center text-xs">
@@ -2073,6 +2073,20 @@
                   <svg class="icon w-3.5 h-3.5"><use href="#i-lock"/></svg>
                   <span data-i18n="privacy_gpu_note">Video được phân tích trực tiếp trên GPU máy bạn, không tải lên server.</span>
                 </p>
+              </article>
+
+              <!-- Live Expandable Rep Breakdown -->
+              <article class="card">
+                <div class="card-head mb-2">
+                  <div>
+                    <h2>Chi tiết từng rep (Live)</h2>
+                    <p>Bấm mũi tên để xem góc &amp; ngưỡng</p>
+                  </div>
+                  <span id="studio-rep-log-count" class="font-mono text-xs text-[var(--muted)]">0 rep</span>
+                </div>
+                <div id="studio-rep-list" class="space-y-2 max-h-64 overflow-y-auto">
+                  <div class="text-xs text-[var(--muted)] text-center py-3">Chưa có rep hoàn tất. Hãy bắt đầu tập!</div>
+                </div>
               </article>
             </aside>
           </div>
@@ -2241,7 +2255,7 @@
               <!-- Timeline Breakdown List -->
               <div>
                 <h4 class="font-bold text-xs mb-2" data-i18n="timeline_details_title">Chi tiết từng rep theo thời gian:</h4>
-                <div id="bench-timeline-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                <div id="bench-timeline-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
               </div>
             </div>
           </article>
@@ -3413,8 +3427,8 @@
   <script src="/static/mediapipe/pose.js"></script>
 
   <!-- Application Logic & Translations -->
-  <script src="/static/core/pose_engine.js?v=5.1.0"></script>
-  <script src="/static/core/ui_adapter.js?v=5.1.0"></script>
+  <script src="/static/core/pose_engine.js?v=5.2.0"></script>
+  <script src="/static/core/ui_adapter.js?v=5.2.0"></script>
   <script src="/static/i18n.js?v=5.1.0"></script>
   <script src="/static/app.js?v=5.1.0"></script>
 

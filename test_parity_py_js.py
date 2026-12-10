@@ -74,23 +74,39 @@ const out = { config: SF.BIOMECHANICS_CONFIG, scenarios: {} };
 for (const [sc, info] of Object.entries(data)) {
   const bank = new SF.LandmarkFilterBank();
   const ev = info.exercise === 'squat' ? new SF.SquatBiomechanicsEvaluator() : new SF.PushupBiomechanicsEvaluator();
+  let limitedDepth = false;
   info.frames.forEach((raw, idx) => {
     const ts = 1.0 + idx / 30.0;
     const lm = bank.filterLandmarks(raw, ts, 1280 / 720);
-    ev.evaluate(lm, ts, false);
+    const packet = ev.evaluate(lm, ts, false);
+    if (packet.depth_view_limited && packet.is_valid_depth) throw new Error('Unverifiable squat depth was marked valid');
+    limitedDepth ||= Boolean(packet.depth_view_limited);
   });
   out.scenarios[sc] = {
     valid_reps: ev.repsCount,
     invalid_reps: ev.invalidRepsCount,
     form_score: ev.formScore,
+    limited_depth: limitedDepth,
     error_codes: ev.repDetails.map(d => d.error_code)
   };
 }
+const frame = { ...data.pushup_clean_side.frames[0] };
+const pushup = new SF.PushupBiomechanicsEvaluator();
+const bank = new SF.LandmarkFilterBank();
+const observe = (pose, time) => pushup.evaluate(bank.filterLandmarks(pose, time, 1280 / 720), time, false);
+const clear = observe(frame, 1);
+delete frame['27'];
+delete frame['28'];
+const hidden = observe(frame, 1.04);
+const lost = pushup.evaluate(null, 1.08, false);
+out.pushup_view = [clear.form_view_limited, hidden.form_view_limited, lost.form_view_limited];
 process.stdout.write(JSON.stringify(out));
 """
     proc = subprocess.run(["node", "-e", js_script], input=json.dumps(js_payload), text=True, capture_output=True)
     assert proc.returncode == 0, f"Node runner failed: {proc.stderr}"
     js_out = json.loads(proc.stdout)
+    assert js_out["scenarios"]["squat_valgus"]["limited_depth"]
+    assert js_out["pushup_view"] == [False, True, False]
 
     # 1. Config equality check
     assert js_out["config"] == BIOMECHANICS_CONFIG, (
