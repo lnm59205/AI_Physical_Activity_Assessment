@@ -28,7 +28,7 @@ class PoseDetector:
 
     def __init__(self, mode=False, complexity=1, smooth=True,
                  enable_segmentation=False, detection_con=0.55, track_con=0.60,
-                 use_filter=True, min_cutoff=None, beta=None, enable_target_lock=True):
+                 use_filter=True, min_cutoff=None, beta=None, enable_target_lock=True, require_target_relock=False):
         fcfg = BIOMECHANICS_CONFIG["filter"]
         self.mode = mode
         self.complexity = complexity
@@ -38,6 +38,7 @@ class PoseDetector:
         self.track_con = track_con
         self.use_filter = use_filter
         self.enable_target_lock = enable_target_lock
+        self.require_target_relock = require_target_relock
         self.min_cutoff = float(fcfg["min_cutoff"] if min_cutoff is None else min_cutoff)
         self.beta = float(fcfg["beta"] if beta is None else beta)
         self.vis_reset_thresh = float(fcfg["vis_reset_thresh"])
@@ -69,11 +70,14 @@ class PoseDetector:
 
     def reset_filters(self):
         """Đặt lại toàn bộ trạng thái bộ lọc 1€ và khóa mục tiêu cho phiên tập mới."""
-        for flt in self.filters.values():
-            flt.reset()
+        self._reset_smoothing()
         self._locked_torso = None
         self._lock_last_seen = 0.0
         self.target_status = "searching"
+
+    def _reset_smoothing(self):
+        for flt in self.filters.values():
+            flt.reset()
 
     @staticmethod
     def _extract_torso(raw_lms, aspect):
@@ -114,37 +118,41 @@ class PoseDetector:
         Trích xuất danh sách 33 landmarks đã khử nhiễu (kèm 3D world landmarks nếu có).
         Trả về dict { id: { 'x': px, 'y': py, 'norm_x': x, 'norm_y': y, 'z': z, 'vis': vis, 'world': (wx,wy,wz), 'world_vis': wv } }
         """
-        if not self.results or not self.results.pose_landmarks:
+        now = timestamp if timestamp is not None else time.time()
+        expired = self._locked_torso is not None and now - self._lock_last_seen >= 1.0
+        if expired and self.require_target_relock:
+            self._reset_smoothing()
+            self.target_status = "relock_required"
+            return None
+        if expired:
             self.reset_filters()
+
+        if not self.results or not self.results.pose_landmarks:
+            self._reset_smoothing()
+            self.target_status = "searching"
             return None
 
         h, w = img_shape[:2]
-        aspect = (float(w) / float(h)) if h > 0 else (16.0 / 9.0)
-        now = timestamp if timestamp is not None else time.time()
+        aspect = float(w) / h if h > 0 else 16.0 / 9.0
         raw_lms = self.results.pose_landmarks.landmark
 
-        # 1. Ghost-Skeleton Gate: require visible core torso + >=4 athletic joints
         athletic_vis = sum(1 for idx in self.ATHLETIC_IDS if float(raw_lms[idx].visibility) >= 0.35)
         torso = self._extract_torso(raw_lms, aspect)
         if torso is None or athletic_vis < 4:
-            if self._locked_torso is not None and (now - self._lock_last_seen) > 1.0:
-                self.reset_filters()
-            else:
-                self.target_status = "searching"
+            self._reset_smoothing()
+            self.target_status = "searching"
             return None
 
-        # 2. Auto Torso-Lock: prevent sudden jump to bystanders walking past
         if self.enable_target_lock:
-            if self._locked_torso is None or (now - self._lock_last_seen) > 1.0:
+            if self._locked_torso is None:
                 self._locked_torso = torso
-                self._lock_last_seen = now
-                self.target_status = "locked"
             else:
                 px, py, pscale = self._locked_torso
                 cx, cy, cscale = torso
                 displacement = math.hypot(cx - px, cy - py) / max(pscale, 0.08)
                 scale_change = cscale / max(pscale, 0.08)
                 if displacement > 0.55 or not (0.65 <= scale_change <= 1.54):
+                    self._reset_smoothing()
                     self.target_status = "rejected_jump"
                     return None
                 self._locked_torso = (
@@ -152,8 +160,8 @@ class PoseDetector:
                     0.7 * cy + 0.3 * py,
                     0.7 * cscale + 0.3 * pscale,
                 )
-                self._lock_last_seen = now
-                self.target_status = "locked"
+            self._lock_last_seen = now
+        self.target_status = "locked"
 
         world_lms = (
             self.results.pose_world_landmarks.landmark

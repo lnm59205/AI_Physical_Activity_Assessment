@@ -64,6 +64,12 @@ class PushupEvaluator(BaseExercise):
         self._front_wrist_span_px = 0.0
         self._scaled_drift_sample = None
 
+    def interrupt_tracking(self):
+        self._abort_active_rep()
+        self.prev_filtered_elbow = None
+        self.last_valid_pose_time = 0.0
+        self.has_plank_baseline = False
+
     def _abort_active_rep(self):
         if self.state in ("DOWN", "BOTTOM", "UP"):
             self.state = "READY"
@@ -77,6 +83,7 @@ class PushupEvaluator(BaseExercise):
         self.down_frames = 0
         self.posture_error_frames = 0
         self.posture_observed_sec = 0.0
+        self.posture_last_sec = 0.0
         self.posture_error_sec = 0.0
         self._posture_sample = None
         self._knee_flexion_sample = None
@@ -84,6 +91,7 @@ class PushupEvaluator(BaseExercise):
 
     def _observe_posture(self, timestamp, angle):
         self.down_frames += 1
+        self.posture_last_sec = timestamp
         if angle is None:
             self._posture_sample = None
             return
@@ -500,14 +508,15 @@ class PushupEvaluator(BaseExercise):
                     and rep_duration >= cfg["min_rep_duration_sec"]
                 ):
                     self.last_rep_time = now
-                    posture_failed = (
-                        not self.is_front_view
-                        and has_full_plank_chain
-                        and self._posture_ratio() > cfg["plank_fail_ratio"]
+                    posture_window_sec = max(0.0, self.posture_last_sec - self.rep_start_time)
+                    posture_assessed = (
+                        self.posture_observed_sec > 0.0
+                        and self.posture_observed_sec >= cfg["posture_min_coverage"] * posture_window_sec
                     )
+                    posture_failed = posture_assessed and self._posture_ratio() > cfg["plank_fail_ratio"]
                     unnatural_angle = self.min_elbow_angle < cfg["valid_depth_min"]
                     shallow_depth = self.min_elbow_angle > cfg["valid_depth_max"]
-                    rep_num = self.reps_count + self.invalid_reps + 1
+                    rep_num = len(self.rep_details) + 1
 
                     depth_score = (
                         max(30.0, 100.0 - (self.min_elbow_angle - cfg["target_depth_angle"]) * 2.4)
@@ -521,21 +530,20 @@ class PushupEvaluator(BaseExercise):
                     )
                     rep_quality = round(0.55 * depth_score + 0.30 * plank_score + 0.15 * self.symmetry_score, 1)
 
-                    if unnatural_angle:
-                        self.invalid_reps += 1
-                        self.all_errors_history.append("Unnatural arm flexion")
-                        self.feedback_message = "Góc tay không tự nhiên (<38°), hãy giữ cẳng tay vuông góc sàn."
-                        self.hud_message = f"Rep {rep_num} FAIL: Unnatural angle (<38 deg)"
-                        self.feedback_code = "FORM_WARN"
+                    if unnatural_angle or not (shallow_depth or posture_failed or self.knee_flexion_detected or posture_assessed):
+                        self.unassessed_reps += 1
+                        self.feedback_message = (
+                            "Góc khuỷu đo chưa ổn định. Giữ cánh tay trong khung hình."
+                            if unnatural_angle else "Chưa thấy đủ trục vai–hông–cổ chân. Hãy quay ngang."
+                        )
+                        self.hud_message = f"Rep {rep_num}: Not enough visible landmarks"
+                        self.feedback_code = "REP_UNASSESSED"
                         self.is_form_correct = False
                         detail = {
-                            "rep_num": rep_num,
-                            "result": "FAIL",
-                            "error_code": "UNNATURAL_ANGLE",
-                            "reason": f"Unnatural arm flexion ({self.min_elbow_angle:.1f}° < {cfg['valid_depth_min']}°)",
+                            "rep_num": rep_num, "result": "UNASSESSED",
+                            "error_code": "UNNATURAL_ANGLE" if unnatural_angle else "OCCLUSION",
+                            "reason": self.feedback_message,
                             "min_elbow_angle": round(self.min_elbow_angle, 1),
-                            "min_body_angle": round(self.min_body_angle, 1),
-                            "quality": 40.0,
                             "duration_sec": round(rep_duration, 2),
                             "time_stamp": round(now, 2),
                         }
@@ -603,13 +611,8 @@ class PushupEvaluator(BaseExercise):
 
                     detail["posture_error_ratio"] = round(self._posture_ratio(), 4)
                     detail["posture_observed_sec"] = round(self.posture_observed_sec, 3)
-                    detail["assessment_status"] = (
-                        "unassessed" if unnatural_angle or (self.form_view_limited and detail["result"] == "PASS")
-                        else "assessed"
-                    )
-                    if detail["assessment_status"] == "unassessed":
-                        self.feedback_message = "Đã ghi nhận nhịp. Chưa đủ dữ liệu để chấm kỹ thuật."
-                        self.feedback_code = "REP_UNASSESSED"
+                    detail["assessment_status"] = "unassessed" if detail["result"] == "UNASSESSED" else "assessed"
+                    detail["feedback"] = self.feedback_message
                     self.rep_details.append(detail)
                     self.last_rep_detail = detail
                     self.rep_just_completed = True

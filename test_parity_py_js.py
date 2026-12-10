@@ -35,23 +35,34 @@ def test_config_and_cross_engine_parity():
 
     py_results = {}
     js_payload = {}
-    for sc in SCENARIOS:
-        frames, expected_reps, is_ac, ex, _ = _generate_synthetic_sequence(sc, jitter_px=2.0, seed=42)
+    scenarios = [*SCENARIOS, "pushup_ankles_occluded"]
+    for sc in scenarios:
+        source = "pushup_clean_side" if sc == "pushup_ankles_occluded" else sc
+        frames, expected_reps, _, ex, _ = _generate_synthetic_sequence(source, jitter_px=2.0, seed=42)
+        if sc != source:
+            frames = [{k: v for k, v in frame.items() if k not in (27, 28)} for frame in frames]
+            expected_reps = [{"result": "UNASSESSED", "error_code": "OCCLUSION"} for _ in expected_reps]
         res = _evaluate_synthetic_clip(frames, ex, filter_mode="one_euro")
         exp_v = sum(1 for r in expected_reps if r["result"] == "PASS")
         exp_i = sum(1 for r in expected_reps if r["result"] == "FAIL")
+        exp_u = sum(1 for r in expected_reps if r["result"] == "UNASSESSED")
         exp_codes = [r["error_code"] for r in expected_reps]
         py_codes = [d.get("error_code", "NONE") for d in res["rep_details"]]
 
         assert res["valid_reps"] == exp_v and res["invalid_reps"] == exp_i, (
             f"[PY FAIL] {sc}: expected {exp_v}/{exp_i}, got {res['valid_reps']}/{res['invalid_reps']}"
         )
+        unknown = sum(d["result"] == "UNASSESSED" for d in res["rep_details"])
+        assert unknown == exp_u
+        assert [d["rep_num"] for d in res["rep_details"]] == list(range(1, res["total_reps"] + 1))
+        assert all("quality" not in d for d in res["rep_details"] if d["result"] == "UNASSESSED")
         assert py_codes == exp_codes, f"[PY ERR_CODE FAIL] {sc}: expected {exp_codes}, got {py_codes}"
 
         py_results[sc] = {
             "valid_reps": res["valid_reps"],
             "invalid_reps": res["invalid_reps"],
             "form_score": res["form_score"],
+            "unassessed_reps": unknown,
             "error_codes": py_codes,
         }
         js_payload[sc] = {
@@ -87,6 +98,7 @@ for (const [sc, info] of Object.entries(data)) {
     invalid_reps: ev.invalidRepsCount,
     form_score: ev.formScore,
     limited_depth: limitedDepth,
+    unassessed_reps: ev.unassessedReps,
     error_codes: ev.repDetails.map(d => d.error_code)
   };
 }
@@ -100,6 +112,28 @@ delete frame['28'];
 const hidden = observe(frame, 1.04);
 const lost = pushup.evaluate(null, 1.08, false);
 out.pushup_view = [clear.form_view_limited, hidden.form_view_limited, lost.form_view_limited];
+const live = new SF.StreakFitEngine();
+const torso = (x) => ({
+  11: { x, y: 0.25, vis: 0.95 },
+  12: { x: x + 0.03, y: 0.25, vis: 0.95 },
+  23: { x, y: 0.45, vis: 0.95 },
+  24: { x: x + 0.03, y: 0.45, vis: 0.95 },
+});
+const attempt = (pose, time) => live._checkTargetLock(pose, time, 16 / 9);
+out.targetLock = [
+  attempt(torso(0.20), 1),
+  attempt({}, 1.03),
+  attempt(torso(0.70), 1.06),
+  attempt(torso(0.20), 1.09),
+  attempt(torso(0.70), 2.15)
+];
+if (live.targetLockStatus !== 'relock_required') throw new Error(live.targetLockStatus);
+const liveEv = live.getActiveEvaluator();
+liveEv.repsCount = 4;
+liveEv.state = 'DOWN';
+live.relockTarget();
+if (liveEv.repsCount !== 4 || liveEv.state !== 'READY') throw new Error('Re-lock must preserve completed reps');
+out.targetLock.push(attempt(torso(0.70), 2.2));
 process.stdout.write(JSON.stringify(out));
 """
     proc = subprocess.run(["node", "-e", js_script], input=json.dumps(js_payload), text=True, capture_output=True)
@@ -107,6 +141,7 @@ process.stdout.write(JSON.stringify(out));
     js_out = json.loads(proc.stdout)
     assert js_out["scenarios"]["squat_valgus"]["limited_depth"]
     assert js_out["pushup_view"] == [False, True, False]
+    assert js_out["targetLock"] == [True, False, False, True, False, True]
 
     # 1. Config equality check
     assert js_out["config"] == BIOMECHANICS_CONFIG, (
@@ -116,11 +151,12 @@ process.stdout.write(JSON.stringify(out));
 
     # 2. Scenario-by-scenario exact output parity
     print("2. Đối chiếu từng kịch bản mô phỏng (cùng chuỗi landmark nhiễu chuẩn hóa [0,1]):")
-    for sc in SCENARIOS:
+    for sc in scenarios:
         py = py_results[sc]
         js = js_out["scenarios"][sc]
         assert py["valid_reps"] == js["valid_reps"], f"{sc} valid mismatch: PY={py['valid_reps']} vs JS={js['valid_reps']}"
         assert py["invalid_reps"] == js["invalid_reps"], f"{sc} invalid mismatch: PY={py['invalid_reps']} vs JS={js['invalid_reps']}"
+        assert py["unassessed_reps"] == js["unassessed_reps"], sc
         assert py["error_codes"] == js["error_codes"], f"{sc} error_codes mismatch: PY={py['error_codes']} vs JS={js['error_codes']}"
         assert abs(py["form_score"] - js["form_score"]) <= 0.2, (
             f"{sc} form_score drift: PY={py['form_score']} vs JS={js['form_score']}"
@@ -130,7 +166,7 @@ process.stdout.write(JSON.stringify(out));
             f"== JS={js['valid_reps']}/{js['invalid_reps']} ({js['form_score']:5.1f}%) | errors={py['error_codes']}"
         )
 
-    print("\n=== ĐỒNG NHẤT LÕI PYTHON ↔ JAVASCRIPT ĐẠT 11/11 (100.0%)! ===")
+    print(f"\n=== ĐỒNG NHẤT LÕI PYTHON ↔ JAVASCRIPT ĐẠT {len(scenarios)}/{len(scenarios)} ===")
 
 
 if __name__ == "__main__":

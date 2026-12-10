@@ -9,15 +9,17 @@
 
 **Huấn luyện lõi độc lập.** Xem [dữ liệu, đối chứng theo người tập và lệnh chấm video](docs/CORE_FORM_TRAINING.md).
 
-**Chấm squat theo rep.** Xem [đối chứng CFRep và notebook tái lập trên Colab hoặc Kaggle](docs/CORE_REP_TRAINING.md).
-
-**So sánh mô hình trên Kaggle.** Xem [gói dữ liệu, notebook và hướng dẫn gửi lại kết quả](docs/KAGGLE_CORE_RUN.md).
+**Kiểm chứng theo rep.** Xem [đánh giá góc quay, sai số đếm và các trường hợp chưa đủ dữ liệu](docs/CORE_READINESS.md).
 
 - **Đề án tốt nghiệp ngành:** Công nghệ thông tin
 - **Sinh viên thực hiện:** Lê Ngọc Minh — Lớp CNTT 17-02 (MSSV: 1771020471)
 - **Giảng viên hướng dẫn:** Thầy Lê Trung Hiếu
 
 ---
+
+## Phân tích trực tiếp qua webcam
+
+Chạy `python run_server.py` để mở bản demo tại [localhost:8000/demo](http://localhost:8000/demo). Chọn **Squat** hoặc **Hít đất** và bật camera. Đặt một người trong khung hình, ưu tiên góc ngang và giữ những khớp cần chấm trong ảnh. Studio vẽ khung xương, hiển thị số rep đạt, rep lỗi kèm lý do và rep chưa đủ dữ liệu để chấm. Khi mất dấu, đưa người tập vào khung và bấm **Chọn lại người tập** để tiếp tục với số rep đã hoàn tất. Mở **Video kiểm thử** để tải một clip, xem video gắn khung xương và đối chiếu lỗi theo từng lần lặp.
 
 ## 1. Điểm Nổi Bật Của Kiến Trúc Hệ Thống (v5.1)
 

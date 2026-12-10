@@ -16,8 +16,11 @@ if (typeof window.t !== 'function') {
   };
 }
 
+const isDemo = document.documentElement.hasAttribute('data-demo');
+
 // ================= AUTH TOKEN FETCH INTERCEPTOR =================
 (function initAuthFetch() {
+  if (isDemo) return;
   const origFetch = window.fetch.bind(window);
   window.fetch = async function(input, init = {}) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -806,7 +809,8 @@ function logoutUser() {
  * ========================================================================= */
 
 function switchView(viewName) {
-  if (!currentUser && viewName !== 'auth') {
+  if (isDemo && !['studio', 'benchmarks'].includes(viewName)) return;
+  if (!isDemo && !currentUser && viewName !== 'auth') {
     showAuthGateway('signin');
     return;
   }
@@ -822,6 +826,9 @@ function switchView(viewName) {
     }
   }
 
+  if (isDemo && viewName === 'benchmarks' && window.streakFitEngine?.isStreaming) {
+    window.streakFitEngine.stop();
+  }
   currentView = viewName;
 
   // Toggle view sections inside main
@@ -837,7 +844,12 @@ function switchView(viewName) {
     }
   });
 
-  if (!isAdmin) {
+  if (isDemo) {
+    document.querySelectorAll('[data-demo-view]').forEach(button => {
+      if (button.dataset.demoView === viewName) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  } else if (!isAdmin) {
     // Update Athlete Sidebar Nav Styling
     const navIds = ['nav-dashboard', 'nav-studio', 'nav-benchmarks', 'nav-ghost', 'nav-leaderboard', 'nav-settings'];
     navIds.forEach(id => {
@@ -3019,11 +3031,15 @@ function promptEndWorkoutModal() {
   }
   if (validRepsEl) validRepsEl.innerText = reps;
   if (targetRepsEl) targetRepsEl.innerText = `/ ${target} reps`;
-  if (invalidRepsEl) invalidRepsEl.innerText = `${invalidReps} rep lỗi kỹ thuật`;
-  if (formScoreEl) formScoreEl.innerText = `${formScore}%`;
+  const unassessedReps = engineSummary?.unassessedReps || 0;
+  if (invalidRepsEl) invalidRepsEl.innerText = `${invalidReps} lỗi · ${unassessedReps} chưa chấm`;
+  if (formScoreEl) formScoreEl.innerText = totalAttempts ? `${formScore}%` : '—';
   if (formStatusEl) {
-    if (formScore >= 90) {
-      formStatusEl.innerText = 'Xuất Sắc (Chuẩn MediaPipe)';
+    if (!totalAttempts) {
+      formStatusEl.innerText = 'Chưa có rep được chấm';
+      formStatusEl.className = 'text-[11px] text-[var(--muted)] mt-0.5';
+    } else if (formScore >= 90) {
+      formStatusEl.innerText = 'Điểm kỹ thuật cao';
       formStatusEl.className = 'text-[11px] text-primary font-bold mt-0.5';
     } else if (formScore >= 75) {
       formStatusEl.innerText = 'Đạt Chuẩn Luyện Tập';
@@ -3046,7 +3062,9 @@ function promptEndWorkoutModal() {
     }
   }
   if (feedbackDetailEl) {
-    if (reps === 0) {
+    if (!totalAttempts && unassessedReps) {
+      feedbackDetailEl.innerText = 'Camera đã ghi nhận chu kỳ nhưng thiếu điểm khớp để chấm. Hãy lùi lại và ưu tiên góc ngang.';
+    } else if (reps === 0) {
       feedbackDetailEl.innerText = 'Hệ thống chưa ghi nhận rep hợp lệ nào trong buổi tập này. Hãy mở camera và thực hiện đúng biên độ góc khớp để tích lũy ELO!';
     } else if (formScore >= 90) {
       feedbackDetailEl.innerText = 'Kỹ thuật xuất sắc! Trục cột sống và góc gập khớp hoàn toàn chuẩn xác. Độ ổn định tư thế đạt mức thi đấu chuyên nghiệp.';
@@ -3594,6 +3612,7 @@ function ensureStreakFitCoreInitialized() {
     wsPath: '/ws/live',
     initialExercise: currentExercise || 'squat',
     calibrationSeconds: 3,
+    syncWorkout: !isDemo,
     getTargetReps: () => getStudioTargetReps(),
     calcEloGain: (reps, invalids, ex) => calcWorkoutEloGain(reps, invalids, ex)
   });
@@ -4121,15 +4140,21 @@ const REP_ERROR_LABELS_VN = {
   HIP_SAG: 'Võng lưng / sụp hông (< 150°)',
   KNEE_FLEXION: 'Chống đẩy quỳ / gập gối',
   UNNATURAL_ANGLE: 'Góc khớp bất thường',
-  OCCLUSION: 'Che khuất khớp'
+  OCCLUSION: 'Thiếu điểm khớp để chấm',
+  DEPTH_UNCERTAIN: 'Chưa đo ổn định độ sâu'
 };
 
 function createExpandableRepCard(rep, exerciseType, options = {}) {
-  const isSuccess = rep.result === 'PASS';
+  const isUnassessed = rep.result === 'UNASSESSED' || rep.assessment_status === 'unassessed';
+  const isSuccess = !isUnassessed && rep.result === 'PASS';
+  const badge = isUnassessed
+    ? 'bg-amber-500/15 text-amber-300'
+    : (isSuccess ? 'bg-[var(--lime)]/15 text-[var(--lime)]' : 'bg-red-500/15 text-red-400');
   const errCode = rep.error_code || 'NONE';
-  const errLabel = REP_ERROR_LABELS_VN[errCode] || errCode;
+  const errLabel = isUnassessed && errCode === 'NONE'
+    ? 'Thiếu điểm khớp để chấm' : (REP_ERROR_LABELS_VN[errCode] || errCode);
   const repNum = rep.rep_num || rep.rep || 1;
-  const quality = rep.quality !== undefined ? Number(rep.quality).toFixed(1) : '--';
+  const quality = !isUnassessed && rep.quality != null ? `${Number(rep.quality).toFixed(1)}%` : '—';
   const duration = rep.duration_sec !== undefined ? rep.duration_sec : rep.durationSec;
   const durStr = duration !== undefined ? `${Number(duration).toFixed(2)}s` : '--';
 
@@ -4232,25 +4257,20 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
 
   const card = document.createElement('div');
   card.className = `rounded-xl border transition-all ${
-    isSuccess
-      ? 'bg-[var(--panel-2)] border-[var(--line)]'
-      : 'bg-red-500/5 border-red-500/30'
+    isUnassessed ? 'bg-amber-500/5 border-amber-500/30' :
+      (isSuccess ? 'bg-[var(--panel-2)] border-[var(--line)]' : 'bg-red-500/5 border-red-500/30')
   }`;
 
   const headerBtn = document.createElement('div');
   headerBtn.className = 'p-2.5 flex items-center justify-between gap-2 cursor-pointer select-none';
   headerBtn.innerHTML = `
     <div class="flex items-center gap-2 min-w-0">
-      <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${
-        isSuccess ? 'bg-[var(--lime)]/15 text-[var(--lime)]' : 'bg-red-500/15 text-red-400'
-      }">#${repNum}${options.showTime ? ` · ${timeStr}` : ''}</span>
+      <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${badge}">#${repNum}${options.showTime ? ` · ${timeStr}` : ''}</span>
       <span class="text-xs font-semibold truncate text-[var(--ink)]">${errLabel}</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <span class="font-mono text-xs font-bold ${isSuccess ? 'text-[var(--lime)]' : 'text-red-400'}">${quality}%</span>
-      <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
-        isSuccess ? 'bg-[var(--lime)]/20 text-[var(--lime)]' : 'bg-red-500/20 text-red-400'
-      }">${isSuccess ? 'ĐẠT' : 'LỖI'}</span>
+      <span class="font-mono text-xs font-bold ${isUnassessed ? 'text-amber-300' : (isSuccess ? 'text-[var(--lime)]' : 'text-red-400')}">${quality}</span>
+      <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${badge}">${isUnassessed ? 'CHƯA CHẤM' : (isSuccess ? 'ĐẠT' : 'LỖI')}</span>
       <button type="button" class="rep-expand-btn w-6 h-6 rounded-md bg-[var(--panel)] border border-[var(--line)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] transition-transform" aria-expanded="false" title="Xem chi tiết rep">
         <svg class="w-3.5 h-3.5 transition-transform duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
       </button>
@@ -4266,6 +4286,13 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
       <span class="block text-[10px] text-[var(--muted)] mt-0.5">${r.ref}</span>
     </div>
   `).join('');
+
+  if (!isSuccess && rep.feedback) {
+    const feedback = document.createElement('p');
+    feedback.className = 'col-span-2 text-[var(--ink)]';
+    feedback.textContent = rep.feedback;
+    body.prepend(feedback);
+  }
 
   const expandBtn = headerBtn.querySelector('.rep-expand-btn');
   const arrowSvg = expandBtn.querySelector('svg');
@@ -4344,7 +4371,9 @@ function displayBenchmarkResults(data) {
   if (tag) tag.innerText = `EXERCISE: ${String(detectedExercise).toUpperCase()}`;
   document.getElementById('bench-val-reps').innerText = s.valid_reps || 0;
   document.getElementById('bench-inval-reps').innerText = s.invalid_reps || 0;
-  document.getElementById('bench-accuracy').innerText = `${s.form_score !== undefined ? s.form_score : (s.accuracy_percentage || 0)}%`;
+  const assessed = Number(s.valid_reps || 0) + Number(s.invalid_reps || 0);
+  document.getElementById('bench-accuracy').innerText = assessed ? `${s.form_score ?? s.accuracy_percentage ?? 0}%` : '—';
+  document.getElementById('bench-unknown-reps').innerText = s.unassessed_reps ?? 0;
   document.getElementById('bench-calories').innerText = `${s.calories_burned || 0} kcal`;
 
   // Expandable Rep Cards List
@@ -4468,6 +4497,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Apply stored language translations
   if (typeof applyTranslations === 'function') {
     applyTranslations(currentLang || 'vi');
+  }
+
+  if (isDemo) {
+    switchView('studio');
+    ensureStreakFitCoreInitialized();
+    return;
   }
 
   // Pre-fetch rank tiers roadmap

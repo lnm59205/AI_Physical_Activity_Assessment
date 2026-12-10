@@ -37,6 +37,8 @@
 
     reps: ['[data-sf-bind="reps"]', '#studio-rep-counter'],
     repsSlash: ['[data-sf-bind="reps_slash"]', '#studio-rep-target-slash'],
+    repVerdicts: ['[data-sf-bind="rep_verdicts"]'],
+    relockTarget: ['[data-sf-relock]'],
     repsCompleted: ['[data-sf-bind="reps_completed"]', '#studio-completed-label'],
     repsLeft: ['[data-sf-bind="reps_left"]', '#studio-reps-left'],
     targetLabel: ['[data-sf-bind="target_label"]', '#studio-target-label'],
@@ -391,6 +393,8 @@
       this._setText('reps', '0');
       this._setText('repsSlash', `/ ${target}`);
       this._setText('repsCompleted', `Đã hoàn thành: 0/${target}`);
+      this._setText('repVerdicts', '0 lỗi · 0 chưa chấm');
+      this._forEachSlot('relockTarget', (btn) => btn.classList.add('hidden'));
       this._setText('repsLeft', `${target} lần còn lại`);
       this._setText('progressPct', '0%');
       this._setText('formScorePct', '--%');
@@ -514,6 +518,9 @@
       this._setText('reps', snap.reps_count);
       this._setText('repsSlash', `/ ${snap.target_reps}`);
       this._setText('repsCompleted', `Đã hoàn thành: ${snap.reps_count}/${snap.target_reps}`);
+      const unknown = Number(snap.unassessed_reps) || 0;
+      this._setText('repVerdicts', `${snap.invalid_reps_count || 0} lỗi · ${unknown} chưa chấm`);
+      this._forEachSlot('relockTarget', (btn) => btn.classList.toggle('hidden', !snap.is_streaming));
       this._setText('repsLeft', `${snap.reps_remaining} lần còn lại`);
       this._setText('targetLabel', `Mục tiêu: ${snap.target_reps}`);
       this._setText('progressPct', `${snap.progress_pct}%`);
@@ -533,10 +540,6 @@
       let displayFormScore = null;
       if (totalAttempts > 0) {
         displayFormScore = Math.round(Number(snap.form_score ?? 100));
-      } else if (snap.is_streaming && snap.has_person && pAngle > 0) {
-        const posturePart = snap.is_form_correct ? 100 : 70;
-        const symPart = Number(snap.symmetry_score ?? 98);
-        displayFormScore = Math.round(0.75 * posturePart + 0.25 * symPart);
       }
 
       if (limitedDepth || limitedPosture) {
@@ -551,8 +554,8 @@
         this._setText(
           'scoreDesc',
           isPushup
-            ? 'Hạ ngực đạt góc khuỷu ≤ 95°, giữ trục Vai – Hông – Chân ≥ 145° và hai tay cố định sàn.'
-            : 'Hạ hông đạt góc gối ≤ 95°, giữ lưng nghiêng ≤ 45° và đầu gối hướng theo mũi chân.'
+            ? 'Giữ vai, hông, cổ chân và ít nhất một cánh tay trong khung hình.'
+            : 'Giữ hông, gối và bàn chân trong khung hình. Ưu tiên góc quay ngang.'
         );
       } else {
         const ringColor = displayFormScore >= 85
@@ -628,7 +631,7 @@
       } else if (limitedPosture) {
         this._stylePillBadge('chkPlankBadge', 'CHƯA XÁC NHẬN TRỤC PLANK', 'warn');
       } else if (snap.is_form_correct) {
-        this._stylePillBadge('chkPlankBadge', isPushup ? 'PLANK CHUẨN ≥145°' : 'LƯNG CHUẨN ≤45°', 'valid');
+        this._stylePillBadge('chkPlankBadge', isPushup ? 'TRỤC PLANK ỔN ĐỊNH' : 'TRỤC THÂN ỔN ĐỊNH', 'valid');
       } else {
         this._stylePillBadge('chkPlankBadge', isPushup ? 'CẢNH BÁO VÕNG LƯNG' : 'CẢNH BÁO ĐỔ LƯNG', 'warn');
       }

@@ -88,6 +88,7 @@ app.mount("/processed", StaticFiles(directory=PROCESSED_DIR), name="processed")
 app.mount("/benchmarks", StaticFiles(directory=BENCHMARK_DIR), name="benchmarks")
 
 @app.get("/")
+@app.get("/demo", include_in_schema=False)
 async def serve_index():
     index_path = os.path.join(PUBLIC_DIR, "index.html")
     if os.path.exists(index_path):
@@ -867,7 +868,8 @@ async def live_analysis_websocket(websocket: WebSocket, token: Optional[str] = N
     ws_user_id = int(payload["uid"]) if (payload and payload.get("uid")) else None
     safe_complexity = 1 if complexity not in (0, 1) else complexity
 
-    engine = BiomechanicsEngine(exercise_type="squat", complexity=safe_complexity, use_filter=True)
+    engine = BiomechanicsEngine(exercise_type="squat", complexity=safe_complexity, use_filter=True,
+                                require_target_relock=True)
     current_exercise_type = engine.current_exercise
 
     last_logged_reps = 0
@@ -910,6 +912,10 @@ async def live_analysis_websocket(websocket: WebSocket, token: Optional[str] = N
                         "type": "reset_completed",
                         "exercise": current_exercise_type
                     })
+                    continue
+
+                elif action == "relock_target":
+                    engine.relock_target()
                     continue
 
                 elif action == "set_depth_mode":

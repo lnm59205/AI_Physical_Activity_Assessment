@@ -111,6 +111,12 @@ class SquatEvaluator(BaseExercise):
             packet["feedback_code"] = "SQUAT_VIEW_LIMITED"
         return packet
 
+    def interrupt_tracking(self):
+        self._abort_active_rep()
+        self.prev_filtered_knee = None
+        self.last_valid_pose_time = 0.0
+        self.has_standing_baseline = False
+
     def _abort_active_rep(self, msg="Stand tall to start.", hud_msg="Rep timed out - Reset to READY"):
         if self.state in ("DOWN", "BOTTOM", "UP"):
             self.technique.clear_rep()
@@ -357,6 +363,8 @@ class SquatEvaluator(BaseExercise):
                     self.is_form_correct = True
                 elif (now - self.last_rep_time) >= cfg["rep_cooldown_sec"]:
                     self.state = "DOWN"
+                    self.rep_depth_source = self.depth_source
+                    self.rep_depth_uncertain = False
                     self.technique.clear_rep()
                     self.technique.observe(now, knee_angle, body, feet)
                     self.rep_start_time = now
@@ -372,6 +380,7 @@ class SquatEvaluator(BaseExercise):
                     self.feedback_code = "DESCENDING"
 
         elif self.state == "DOWN":
+            self.rep_depth_uncertain |= self.depth_source != self.rep_depth_source
             valid_depth_max, _ = self._active_depth_limits()
             self.down_frames += 1
             if knee_angle < self.min_knee_angle:
@@ -417,6 +426,7 @@ class SquatEvaluator(BaseExercise):
                 self.feedback_code = "ASCENDING"
 
         elif self.state == "BOTTOM":
+            self.rep_depth_uncertain |= self.depth_source != self.rep_depth_source
             self.down_frames += 1
             if knee_angle < self.min_knee_angle:
                 self.min_knee_angle = knee_angle
@@ -434,6 +444,7 @@ class SquatEvaluator(BaseExercise):
                 self.feedback_code = "ASCENDING"
 
         elif self.state == "UP":
+            self.rep_depth_uncertain |= self.depth_source != self.rep_depth_source
             if knee_angle < self.min_knee_angle:
                 self.min_knee_angle = knee_angle
 
@@ -446,7 +457,7 @@ class SquatEvaluator(BaseExercise):
                     valgus_failed = (self.down_frames > 0 and (self.valgus_frames / self.down_frames) > cfg["valgus_fail_ratio"])
                     unnatural_depth = self.min_knee_angle < cfg["min_valid_angle"]
                     depth_failed = self.min_knee_angle > valid_depth_max
-                    rep_num = self.reps_count + self.invalid_reps + 1
+                    rep_num = len(self.rep_details) + 1
                     technique = self.technique.detail(self.rep_start_time, now, knee_angle, body)
 
                     depth_score = (
@@ -457,21 +468,17 @@ class SquatEvaluator(BaseExercise):
                     spine_score = max(25.0, 100.0 - max(0.0, self.max_torso_angle - 28.0) * 2.0)
                     rep_quality = round(0.50 * depth_score + 0.35 * spine_score + 0.15 * self.symmetry_score, 1)
 
-                    if unnatural_depth:
-                        self.invalid_reps += 1
-                        self.all_errors_history.append("Leg occlusion")
-                        self.feedback_message = f"Rep {rep_num} FAILED: Khop chan bi khuat (<12 deg)."
-                        self.hud_message = f"Rep {rep_num} FAIL: Leg occlusion (<12 deg)"
-                        self.feedback_code = "FORM_WARN"
+                    if unnatural_depth or self.rep_depth_uncertain:
+                        self.unassessed_reps += 1
+                        self.feedback_message = "Chưa đo ổn định độ sâu. Giữ hông, gối và cổ chân trong khung, ưu tiên góc ngang."
+                        self.hud_message = f"Rep {rep_num}: Depth observation incomplete"
+                        self.feedback_code = "REP_UNASSESSED"
                         self.is_form_correct = False
                         detail = {
-                            "rep_num": rep_num,
-                            "result": "FAIL",
-                            "error_code": "OCCLUSION",
-                            "reason": f"Leg occlusion ({self.min_knee_angle:.1f}° < 12°)",
+                            "rep_num": rep_num, "result": "UNASSESSED",
+                            "error_code": "OCCLUSION" if unnatural_depth else "DEPTH_UNCERTAIN",
+                            "reason": self.feedback_message,
                             "min_knee_angle": round(self.min_knee_angle, 1),
-                            "max_torso_angle": round(self.max_torso_angle, 1),
-                            "quality": 40.0,
                             "duration_sec": round(rep_duration, 2),
                             "time_stamp": round(now, 2),
                         }
@@ -566,6 +573,7 @@ class SquatEvaluator(BaseExercise):
                         }
 
                     detail["technique"] = technique
+                    detail["feedback"] = self.feedback_message
                     self.rep_details.append(detail)
                     self.last_rep_detail = detail
                     self.rep_just_completed = True

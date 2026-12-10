@@ -167,9 +167,30 @@ def test_independent_annotations_keep_unknowns_separate():
     assert len(report["requires_adjudication_or_better_view"]) == 1
 
 
+def test_squat_does_not_change_verdict_when_world_points_drop_at_lockout():
+    frames, *_ = _generate_synthetic_sequence("squat_shallow")
+    stable = SquatEvaluator(depth_mode="world_3d")
+    interrupted = SquatEvaluator(depth_mode="world_3d")
+    shape = (720, 1280, 3)
+    for index, frame in enumerate(frames):
+        points = {k: {**v, "world": (v["x"] / 720, v["y"] / 720, 0), "world_vis": v["vis"]}
+                  for k, v in frame.items()}
+        timestamp = 1 + index / 30
+        stable.evaluate(points, shape, timestamp)
+        interrupted.evaluate(frame if stable.rep_just_completed else points, shape, timestamp)
+        if stable.rep_just_completed:
+            assert stable.last_rep_detail["error_code"] == "SHALLOW_DEPTH"
+            assert interrupted.last_rep_detail["result"] == "UNASSESSED"
+            assert interrupted.last_rep_detail["error_code"] == "DEPTH_UNCERTAIN"
+            assert interrupted.reps_count == interrupted.invalid_reps == 0
+            return
+    raise AssertionError("No rep completed")
+
+
 if __name__ == "__main__":
     for test in (
-        test_timestamp_matching, test_posture_clock, test_sagging_at_multiple_rates,
+        test_timestamp_matching,
+        test_squat_does_not_change_verdict_when_world_points_drop_at_lockout, test_posture_clock, test_sagging_at_multiple_rates,
         test_view_advisory_keeps_valgus_results, test_pushup_view_advisory_when_ankles_are_hidden,
         test_world_squat_angle_obeys_visibility, test_scaled_wrist_requires_consecutive_evidence,
         test_research_knee_guard_requires_sustained_visible_flexion,
