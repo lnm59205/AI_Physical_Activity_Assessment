@@ -112,8 +112,8 @@ class BiomechanicsEngine:
                     nx = lm["norm_x"] if "norm_x" in lm else (lm["x"] / w)
                     ny = lm["norm_y"] if "norm_y" in lm else (lm["y"] / h)
                     client_landmarks[idx] = {
-                        "x": round(float(nx), 4),
-                        "y": round(float(ny), 4),
+                        "x": round(float(lm.get("draw_x", nx)), 4),
+                        "y": round(float(lm.get("draw_y", ny)), 4),
                         "vis": round(float(lm.get("vis", 1.0)), 2),
                     }
 
@@ -133,8 +133,24 @@ class BiomechanicsEngine:
 
         now = timestamp if timestamp is not None else time.time()
         self.detector.process_frame(frame_bgr)
-        landmarks = self.detector.get_landmarks(frame_bgr.shape, timestamp=now)
+        detector = self.detector
+        if (not detector.require_target_relock and detector._locked_torso is not None
+                and now - detector._lock_last_seen >= 1.0):
+            self.active_evaluator.interrupt_tracking()
+        landmarks = detector.get_landmarks(frame_bgr.shape, timestamp=now)
         telemetry = self.evaluate_landmarks(landmarks, frame_bgr.shape, timestamp=now)
+        # Keep partial observations for display only, never feed them into scoring.
+        telemetry["person_visible"] = False
+        if detector.results and detector.results.pose_landmarks:
+            points = detector.results.pose_landmarks.landmark
+            visible = {i: {"x": float(points[i].x), "y": float(points[i].y), "vis": float(points[i].visibility)}
+                       for i, pt in enumerate(points)
+                       if pt.visibility >= 0.35 and 0 <= pt.x <= 1 and 0 <= pt.y <= 1}
+            telemetry["person_visible"] = len(visible) >= 2
+            if telemetry["person_visible"] and not landmarks and not detector.require_target_relock:
+                telemetry["landmarks"] = visible
+                telemetry["target_lock_status"] = "partial"
+                telemetry["feedback"] = "Đang theo dõi. Giữ vai, hông và bàn chân trong khung để chấm."
 
         if draw_skeleton and landmarks:
             self.detector.draw_skeleton(frame_bgr, landmarks, is_correct=telemetry["is_form_correct"])

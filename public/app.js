@@ -60,9 +60,9 @@ let workoutTimerInterval = null;
 let workoutSeconds = 0;
 
 let voiceEnabled = true;
-let voiceLanguage = 'en-US';
+let voiceLanguage = 'vi-VN';
 let lastSpeechTime = 0;
-let lastSpokenMsg = '';
+let lastLiveCue = '';
 let prevRepsCount = 0;
 let wsSyncedRepsCount = 0;
 let prevInvalidCount = 0;
@@ -1729,7 +1729,7 @@ function renderUserState(state) {
     }
     if (!recs.length) {
       recs = [
-        'Hạ hông đùi song song với mặt sàn (góc khớp gối đạt 90°-100°) để tối ưu kích hoạt cơ đùi và mông.',
+        'Quay ngang để camera so sánh độ cao của hông và gối.',
         'Giữ cột sống trung tính, siết cơ bụng khi hạ người để giải phóng áp lực đĩa đệm thắt lưng.',
         'Duy trì nhịp thở: Hít sâu bằng mũi khi hạ người, thở mạnh bằng miệng khi phát lực đẩy lên.'
       ];
@@ -2293,7 +2293,7 @@ function renderCircuitSteps(circuit) {
 
   if (!steps.length) {
     const defaultSteps = [
-      { id: 1, exercise: 'squat', title: '15x Bodyweight Squats (Độ Sâu Chuẩn ≤ 95°)', target: 15, status: 'in_progress', completed: 0, form_score: 0 },
+      { id: 1, exercise: 'squat', title: '15x Bodyweight Squats (Hông ngang hoặc thấp hơn gối)', target: 15, status: 'in_progress', completed: 0, form_score: 0 },
       { id: 2, exercise: 'pushup', title: '12x Push-ups (Khóa Trục Cột Sống)', target: 12, status: 'upcoming', completed: 0, form_score: 0 },
       { id: 3, exercise: 'rest', title: '60s Nghỉ Phục Hồi & Bù Nước', duration_sec: 60, status: 'upcoming' },
       { id: 4, exercise: 'squat', title: '10x Squats Giữ Nhịp Điệu (Tempo Squat)', target: 10, status: 'upcoming', completed: 0, form_score: 0 }
@@ -2415,7 +2415,7 @@ function configureStudioForStep(step) {
   if (stepEl) stepEl.innerText = `BƯỚC ${idx >= 0 ? idx + 1 : 1}/${total}`;
   if (nameEl) nameEl.innerText = step.title || step.exercise.toUpperCase();
   if (criteriaEl) {
-    criteriaEl.innerText = (step.exercise === 'squat') ? 'Độ Sâu Gối ≤ 95°' : 'Khóa Trục Plank ≥ 145°';
+    criteriaEl.innerText = (step.exercise === 'squat') ? 'Hông ngang hoặc thấp hơn gối' : 'Trục plank ≥ 145°';
   }
   if (targetLabel) targetLabel.innerText = `MỤC TIÊU: ${step.target} REPS`;
   if (targetSlash) targetSlash.innerText = `/ ${step.target}`;
@@ -3213,7 +3213,7 @@ function loadSettingsFields() {
   const voiceToggle = document.getElementById('settings-voice-toggle');
   const voiceLangSelect = document.getElementById('settings-voice-lang');
   if (voiceToggle && u.voice_enabled !== undefined) voiceToggle.checked = Boolean(u.voice_enabled);
-  if (voiceLangSelect && u.voice_lang) voiceLangSelect.value = u.voice_lang;
+  if (voiceLangSelect) voiceLangSelect.value = voiceLanguage;
 
   selectSettingsFocus(u.primary_focus || 'strength');
   loadSmtpSettings();
@@ -3573,8 +3573,45 @@ window.sendTestSmtpEmail = sendTestSmtpEmail;
 
 let availableCameraDevices = [];
 let selectedCameraDeviceId = localStorage.getItem('streakfit_camera_device_id') || '';
-let lastSpokenRepCount = 0;
-let lastSpokenInvalidCount = 0;
+function installAbsencePrompt(engine) {
+  const dialog = document.getElementById('studio-absence');
+  let missingSince = null;
+  let lastSample = null;
+  function reset() {
+    missingSince = lastSample = null;
+    if (dialog.open) dialog.close();
+  }
+  function resume() {
+    reset();
+  }
+  document.getElementById('absence-continue').onclick = resume;
+  dialog.oncancel = event => {
+    event.preventDefault();
+    resume();
+  };
+  document.getElementById('absence-end').onclick = () => {
+    reset();
+    if (!engine.isStreaming) return;
+    engine.stop();
+    window.speechSynthesis?.cancel();
+    if (!isDemo) promptEndWorkoutModal();
+  };
+  engine.on('stateChange', ({type}) => {
+    if (['cameraStarted', 'cameraStopped', 'exerciseChanged'].includes(type)) reset();
+  });
+  engine.on('telemetry', snap => {
+    // A partial pose is enough to cancel the absence timer, even without a score.
+    if (!engine.isStreaming || engine.isCalibrating || snap.person_visible !== false) {
+      reset();
+      return;
+    }
+    const now = performance.now();
+    if (lastSample === null || now - lastSample > 2000) missingSince = now;
+    lastSample = now;
+    if (!dialog.open && now - missingSince >= 15000) dialog.showModal();
+  });
+}
+
 
 function syncDailyGoalFromServerPayload(data) {
   if (!data || data.daily_completed === undefined) return;
@@ -3622,13 +3659,14 @@ function ensureStreakFitCoreInitialized() {
   }
 
   // Keep global session variables synchronized for modals, circuits, events & logout
+  installAbsencePrompt(engine);
   engine.on('telemetry', (snap) => {
     prevRepsCount = snap.reps_count || 0;
     prevInvalidCount = snap.invalid_reps_count || 0;
     currentExercise = snap.exercise || currentExercise;
     workoutSeconds = snap.workout_seconds || workoutSeconds;
 
-    if (!snap.is_form_correct && snap.has_person && snap.state !== 'READY') {
+    if (!snap.rep_just_completed && (snap.live_error || !snap.is_form_correct) && snap.has_person && (snap.state !== 'READY' || snap.feedback_code === 'WRIST_MOVED')) {
       triggerAudioCoach(snap);
     }
   });
@@ -3647,8 +3685,8 @@ function ensureStreakFitCoreInitialized() {
       workoutSeconds = evt.workoutSeconds;
     }
     if (evt.type === 'cameraStarted') {
-      lastSpokenRepCount = 0;
-      lastSpokenInvalidCount = 0;
+      lastSpeechTime = 0;
+      lastLiveCue = '';
       wsSyncedRepsCount = 0;
       resetLiveRepList();
       refreshCameraDevicesList();
@@ -3657,8 +3695,7 @@ function ensureStreakFitCoreInitialized() {
       prevRepsCount = 0;
       wsSyncedRepsCount = 0;
       prevInvalidCount = 0;
-      lastSpokenRepCount = 0;
-      lastSpokenInvalidCount = 0;
+      lastSpeechTime = 0;
       resetLiveRepList();
     }
   });
@@ -3678,6 +3715,12 @@ function ensureStreakFitCoreInitialized() {
     }
   });
 
+  engine.on('stateChange', (ev) => {
+    if (ev && ev.type === 'cameraStarted') {
+      refreshCameraDevicesList();
+    }
+  });
+
   window.streakFitEngine = engine;
   window.streakFitUIAdapter = adapter;
   return engine;
@@ -3688,28 +3731,40 @@ async function refreshCameraDevicesList() {
   try {
     const devices = await navigator.mediaDevices.enumerateDevices();
     availableCameraDevices = devices.filter(d => d.kind === 'videoinput');
-    const select = document.getElementById('studio-camera-device-select');
+    const selects = [
+      document.getElementById('studio-camera-device-select'),
+      document.getElementById('studio-inline-camera-select')
+    ].filter(Boolean);
     const badge = document.getElementById('phone-cam-detected-badge');
-    if (!select) return;
+    if (selects.length === 0) return;
 
-    select.innerHTML = '';
     let phoneFound = false;
 
-    availableCameraDevices.forEach((dev, idx) => {
-      const opt = document.createElement('option');
-      opt.value = dev.deviceId;
-      const label = dev.label || `Camera ${idx + 1}`;
-      const isPhoneCam = /iriun|droidcam|camo|epoccam|phone|virtual/i.test(label);
-      if (isPhoneCam) {
-        opt.innerText = `[PHONE] ${label} (Ưu tiên 60 FPS)`;
-        phoneFound = true;
-      } else {
-        opt.innerText = `[CAM] ${label}`;
-      }
-      if (dev.deviceId === selectedCameraDeviceId) {
-        opt.selected = true;
-      }
-      select.appendChild(opt);
+    selects.forEach(select => {
+      select.innerHTML = '';
+      const autoOpt = document.createElement('option');
+      autoOpt.value = '';
+      autoOpt.innerText = 'Tự động (Camera mặc định / Laptop)';
+      if (!selectedCameraDeviceId) autoOpt.selected = true;
+      select.appendChild(autoOpt);
+
+      availableCameraDevices.forEach((dev, idx) => {
+        if (!dev.deviceId) return;
+        const opt = document.createElement('option');
+        opt.value = dev.deviceId;
+        const label = dev.label || `Camera ${idx + 1}`;
+        const isPhoneCam = /iriun|droidcam|camo|epoccam|phone|virtual/i.test(label);
+        if (isPhoneCam) {
+          opt.innerText = `[Điện thoại] ${label} (Ưu tiên 60 FPS)`;
+          phoneFound = true;
+        } else {
+          opt.innerText = `[Laptop / USB] ${label}`;
+        }
+        if (dev.deviceId === selectedCameraDeviceId) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
     });
 
     if (badge) {
@@ -3734,10 +3789,23 @@ function closePhoneCamModal() {
 }
 
 function onCameraDeviceSelected(deviceId) {
-  selectedCameraDeviceId = deviceId;
-  localStorage.setItem('streakfit_camera_device_id', deviceId);
+  selectedCameraDeviceId = deviceId || '';
+  localStorage.setItem('streakfit_camera_device_id', selectedCameraDeviceId);
+  ['studio-camera-device-select', 'studio-inline-camera-select'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value !== selectedCameraDeviceId) el.value = selectedCameraDeviceId;
+  });
   const engine = ensureStreakFitCoreInitialized();
-  if (engine) engine.setCameraDevice(deviceId);
+  if (engine) engine.setCameraDevice(selectedCameraDeviceId);
+}
+
+function onInlineCameraSelected(deviceId) {
+  onCameraDeviceSelected(deviceId);
+  const engine = window.streakFitEngine;
+  if (engine && engine.isStreaming) {
+    engine.stop();
+    setTimeout(() => { engine.start(); }, 280);
+  }
 }
 
 async function applySelectedCameraAndStart() {
@@ -3784,8 +3852,6 @@ function resetStudioMetricsUI() {
   prevRepsCount = 0;
   wsSyncedRepsCount = 0;
   prevInvalidCount = 0;
-  lastSpokenRepCount = 0;
-  lastSpokenInvalidCount = 0;
   const engine = ensureStreakFitCoreInitialized();
   if (engine) {
     engine.resetMetrics();
@@ -3857,6 +3923,7 @@ window.applySelectedCameraAndStart = applySelectedCameraAndStart;
 
 function toggleAudioVoice() {
   voiceEnabled = !voiceEnabled;
+  if (!voiceEnabled) window.speechSynthesis?.cancel();
   const btn = document.getElementById('studio-voice-btn');
   if (btn) {
     if (voiceEnabled) {
@@ -3875,36 +3942,62 @@ window.toggleAudioVoice = toggleAudioVoice;
 function triggerAudioCoach(data) {
   if (!voiceEnabled || !('speechSynthesis' in window) || !data) return;
   const now = Date.now();
-  const validReps = Number(data.reps_count) || 0;
-  const invalidReps = Number(data.invalid_reps_count !== undefined ? data.invalid_reps_count : data.invalid_reps) || 0;
-
-  if (validReps > lastSpokenRepCount) {
-    lastSpokenRepCount = validReps;
-    speakVoice(`Rep ${validReps}, optimal depth!`);
-    return;
-  }
-
-  if (invalidReps > lastSpokenInvalidCount) {
-    lastSpokenInvalidCount = invalidReps;
-    speakVoice('Form check! Lock posture.');
-    return;
-  }
-
-  if (!data.is_form_correct && data.feedback && (now - lastSpeechTime > 4000)) {
-    if (data.feedback !== lastSpokenMsg) {
-      speakVoice(data.feedback);
-      lastSpeechTime = now;
-      lastSpokenMsg = data.feedback;
+  const detail = data.last_rep_detail;
+  const vi = voiceLanguage === 'vi-VN';
+  const cues = {
+    SHALLOW_DEPTH: data.exercise === 'squat' ? 'Hông còn cao.' : 'Hạ ngực thêm.',
+    HIP_SAG: 'Giữ hông thẳng.',
+    KNEE_FLEXION: 'Duỗi thẳng gối.',
+    WRIST_MOVED: 'Giữ tay cố định.',
+    TORSO_LEAN: 'Bớt chúi người.',
+    KNEE_VALGUS: 'Hướng gối theo mũi chân.',
+    HEEL_RISE: 'Giữ gót chạm sàn.',
+    DEPTH_UNCERTAIN: 'Chưa rõ độ sâu.',
+    OCCLUSION: 'Bị che khuất.',
+    UNNATURAL_ANGLE: 'Chưa rõ góc.'
+  };
+  if (data.rep_just_completed) {
+    // Avoid cutting off a correction already being spoken when the rep closes.
+    const justWarned = detail?.result === 'FAIL' && lastLiveCue && lastLiveCue === cues[detail.error_code]
+      && now - lastSpeechTime < 1400;
+    lastLiveCue = '';
+    lastSpeechTime = now;
+    if (justWarned) return;
+    if (detail?.result === 'PASS') return speakVoice(vi ? String(data.reps_count) : 'Rep ' + data.reps_count);
+    if (detail?.result === 'UNASSESSED') {
+      const issues = {
+        pose: 'Giữ người trong khung.', joints: 'Giữ rõ hông và gối.', ankles: 'Cho thấy cổ chân.',
+        disagree: 'Hai chân lệch số đo.', projection: 'Thử quay ngang.', world: 'Thiếu dữ liệu 3D.',
+        timing: 'Camera bị ngắt quãng.', single: 'Chưa thấy rõ một bên chân.',
+        source: 'Mất tín hiệu 3D.', front: 'Thử quay ngang.', legs: 'Giữ chân trong khung.',
+        brief: 'Chưa bắt rõ điểm thấp nhất.', gap: 'Mất dấu khi đo.', boundary: 'Hông gần ngang gối.',
+        occlusion: 'Kiểm tra góc quay.'
+      };
+      return speakVoice(vi ? issues[detail.depth_issue] || cues[detail.error_code] || 'Chưa đo được.' : 'Unclear view.');
     }
+    return speakVoice(vi ? cues[detail?.error_code] || 'Kiểm tra tư thế.' : 'Check form.');
   }
+  if (now - lastSpeechTime < 2400) return;
+  const cue = cues[data.live_error] || cues[data.feedback_code];
+  if (!cue) return;
+  lastLiveCue = cue;
+  lastSpeechTime = now;
+  speakVoice(vi ? cue : 'Check form.');
 }
 
 function speakVoice(text) {
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = voiceLanguage || 'en-US';
-    utterance.rate = 1.05;
+    utterance.lang = voiceLanguage || 'vi-VN';
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v => v.lang === utterance.lang) ||
+      voices.find(v => v.lang.split(/[-_]/)[0] === utterance.lang.slice(0, 2));
+    if (voice) utterance.voice = voice;
+    utterance.rate = 1.12;
+    utterance.onerror = e => {
+      if (!['canceled','interrupted'].includes(e.error)) console.warn('Coach audio:', e.error);
+    };
     window.speechSynthesis.speak(utterance);
   } catch (e) {
     console.warn("TTS Error:", e);
@@ -4134,14 +4227,14 @@ async function triggerBenchmarkUpload() {
 const REP_ERROR_LABELS_VN = {
   NONE: 'Đạt chuẩn kỹ thuật',
   SHALLOW_DEPTH: 'Chưa đủ độ sâu',
-  TORSO_LEAN: 'Đổ lưng quá mức (> 52,0°)',
+  TORSO_LEAN: 'Đổ lưng quá mức (> 45,0°)',
   KNEE_VALGUS: 'Chụm gối vào trong (Valgus)',
   HEEL_RISE: 'Nhấc gót chân (≥ 18°)',
-  HIP_SAG: 'Võng lưng / sụp hông (< 150°)',
-  KNEE_FLEXION: 'Chống đẩy quỳ / gập gối',
+  HIP_SAG: 'Võng lưng / sụp hông (< 145°)',
+  KNEE_FLEXION: 'Gập gối kéo dài',
   UNNATURAL_ANGLE: 'Góc khớp bất thường',
   OCCLUSION: 'Thiếu điểm khớp để chấm',
-  DEPTH_UNCERTAIN: 'Chưa đo ổn định độ sâu'
+  DEPTH_UNCERTAIN: 'Chưa xác nhận độ sâu'
 };
 
 function createExpandableRepCard(rep, exerciseType, options = {}) {
@@ -4154,7 +4247,7 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
   const errLabel = isUnassessed && errCode === 'NONE'
     ? 'Thiếu điểm khớp để chấm' : (REP_ERROR_LABELS_VN[errCode] || errCode);
   const repNum = rep.rep_num || rep.rep || 1;
-  const quality = !isUnassessed && rep.quality != null ? `${Number(rep.quality).toFixed(1)}%` : '—';
+  const quality = isSuccess && rep.quality != null ? `${Number(rep.quality).toFixed(1)}%` : '—';
   const duration = rep.duration_sec !== undefined ? rep.duration_sec : rep.durationSec;
   const durStr = duration !== undefined ? `${Number(duration).toFixed(2)}s` : '--';
 
@@ -4181,6 +4274,7 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
     const body = rep.min_body_angle ?? rep.minBodyAngle ?? rep.minBody;
     const sagPct = rep.posture_error_ratio !== undefined ? (Number(rep.posture_error_ratio) * 100) : null;
     const obsSec = rep.posture_observed_sec;
+    const plankKnown = rep.posture_assessed ?? (assessStatus !== 'unassessed');
     const assessStatus = rep.assessment_status;
     rows.push({
       label: 'Góc khuỷu min',
@@ -4191,27 +4285,41 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
     rows.push({
       label: 'Trục thân min',
       val: body !== undefined ? `${Number(body).toFixed(1)}°` : '--',
-      ref: assessStatus === 'unassessed' ? 'Góc chính diện (chưa đủ trục)' : 'Chuẩn ≥ 150,0°',
-      bad: assessStatus !== 'unassessed' && body !== undefined && Number(body) < 150.0
+      ref: !plankKnown ? 'Chưa đủ dữ liệu trục thân' : 'Chuẩn ≥ 145,0°',
+      bad: plankKnown && body !== undefined && Number(body) < 145.0
     });
     rows.push({
-      label: 'Tỷ lệ TG võng lưng',
-      val: sagPct !== null ? `${sagPct.toFixed(1)}%` : '--',
-      ref: 'Giới hạn ≤ 25,0%',
-      bad: sagPct !== null && sagPct > 25.0
+      label: 'Tỷ lệ lệch trục cao nhất',
+      val: (plankKnown || errCode === 'HIP_SAG') && sagPct !== null ? `${sagPct.toFixed(1)}%` : '--',
+      ref: 'Giới hạn ≤ 35,0%',
+      bad: sagPct !== null && sagPct > 35.0
     });
     rows.push({
       label: 'TG quan sát trục thân',
       val: obsSec !== undefined ? `${Number(obsSec).toFixed(2)}s` : (assessStatus === 'assessed' ? 'Đủ góc' : 'Hạn chế'),
-      ref: assessStatus === 'unassessed' ? 'Thiếu cổ chân/chính diện' : 'Đủ Vai-Hông-Chân',
+      ref: !plankKnown ? 'Thiếu cổ chân/chính diện' : 'Đủ Vai-Hông-Chân',
       bad: false
     });
-    rows.push({ label: 'Thời lượng rep', val: durStr, ref: options.showTime ? `Mốc ${timeStr}` : 'Live 60 FPS', bad: false });
-    rows.push({ label: 'Điểm & Kết luận', val: `${quality}% (${isSuccess ? 'ĐẠT' : errCode})`, ref: rep.reason || errLabel, bad: !isSuccess });
+    rows.push({ label: 'Thời lượng rep', val: durStr, ref: options.showTime ? `Mốc ${timeStr}` : 'Trực tiếp', bad: false });
+    rows.push({ label: 'Điểm & Kết luận', val: `${quality} (${isSuccess ? 'ĐẠT' : errLabel})`, ref: rep.feedback || rep.reason || errLabel, bad: !isSuccess && !isUnassessed });
   } else {
     const knee = rep.min_knee_angle ?? rep.minAngle;
     const torso = rep.max_torso_angle ?? rep.maxTorso;
     const tech = rep.technique || {};
+    if (tech.heel_checks) {
+      const status = {heel_rise:'Nhấc gót',no_sustained_rise:'Không thấy nhấc gót',unassessed:'Chưa đủ dữ liệu'};
+      for (const [side,label] of [['left','Gót trái'],['right','Gót phải']]) {
+        const check = tech.heel_checks[side];
+        rows.push({label, val:status[check], ref:'So với mốc đứng cùng bên', bad:check === 'heel_rise'});
+      }
+    }
+    const oneLeg = tech.single_leg_samples;
+    if (oneLeg && (oneLeg.left || oneLeg.right)) {
+      rows.push({label:'Mẫu 3D chỉ rõ một chân', val:'Trái ' + oneLeg.left + ' · Phải ' + oneLeg.right,
+        ref:'Cần 3 mẫu cùng bên để xác nhận độ sâu bằng một chân', bad:false});
+    }
+    if (tech.depth_bridged) rows.push({label:'Độ sâu quanh đáy',val:'Đã xác nhận',
+      ref:'Hai mẫu rõ trước và sau khoảng ngắt ngắn',bad:false});
     const heelDeg = tech.heel_max_change_deg;
     const heelSec = tech.heel_rise_sec;
     const hipBottom = tech.hip_bottom_deg;
@@ -4219,22 +4327,33 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
     const descentSec = tech.descent_sec;
     const ascentSec = tech.ascent_to_count_sec;
     rows.push({
-      label: 'Góc gối min',
+      label: tech.depth_method === 'front_3d' ? 'Độ sâu ước tính · Chính diện 3D' :
+        tech.depth_method === 'diagonal_3d' ? 'Độ sâu ước tính · Góc chéo 3D' : 'Độ sâu squat · 2D',
+      val: ({below: 'Hông ngang hoặc thấp hơn gối', above: 'Hông cao hơn gối'})[tech.depth_check] || 'Chưa xác nhận',
+      ref: tech.depth_supported_ratio == null || tech.depth_check === 'unassessed'
+        ? 'Mục tiêu là hông ngang hoặc thấp hơn gối'
+        : tech.depth_supported_ratio === 0 ? 'Hông ngang gối'
+        : 'Hông ' + (tech.depth_supported_ratio > 0 ? 'thấp' : 'cao') + ' hơn gối khoảng ' +
+          (Math.abs(tech.depth_supported_ratio) < .0005 ? 'dưới 0,1' : (100*Math.abs(tech.depth_supported_ratio)).toFixed(1).replace('.',',')) + '% chiều dài chân',
+      bad: tech.depth_check === 'above'
+    });
+    rows.push({
+      label: 'Góc gối nhỏ nhất',
       val: knee !== undefined ? `${Number(knee).toFixed(1)}°` : '--',
-      ref: '2D ≤ 98,5° | 3D ≤ 90°',
-      bad: errCode === 'SHALLOW_DEPTH'
+      ref: 'Dùng để theo dõi chuyển động',
+      bad: false
     });
     rows.push({
       label: 'Nghiêng thân max',
       val: torso !== undefined ? `${Number(torso).toFixed(1)}°` : '--',
-      ref: 'Nhắc >45° | Lỗi >52°',
+      ref: 'Trên 45° trong hơn 40% số mẫu của pha',
       bad: errCode === 'TORSO_LEAN'
     });
     rows.push({
-      label: 'Nhấc gót chân',
-      val: heelDeg !== undefined && heelDeg !== null ? `+${Number(heelDeg).toFixed(1)}° (${Number(heelSec || 0).toFixed(2)}s)` : 'Không đủ góc',
-      ref: 'Ngưỡng ≥ 18°',
-      bad: errCode === 'HEEL_RISE'
+      label: 'Đổi góc bàn chân' + (tech.heel_side === 'left' ? ' trái' : tech.heel_side === 'right' ? ' phải' : ''),
+      val: heelDeg != null && tech.heel_check !== 'unassessed' ? `+${Number(heelDeg).toFixed(1)}° (${Number(heelSec || 0).toFixed(2)}s)` : 'Chưa đủ dữ liệu',
+      ref: 'Tăng ≥ 18° trong ≥ 0,12 giây',
+      bad: tech.heel_check === 'heel_rise' || errCode === 'HEEL_RISE'
     });
     rows.push({
       label: 'Góc hông đáy / Hông-Gối',
@@ -4252,7 +4371,8 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
       ref: `Tổng ${durStr} · Mốc ${timeStr}`,
       bad: false
     });
-    rows.push({ label: 'Điểm & Kết luận', val: `${quality}% (${isSuccess ? 'ĐẠT' : errCode})`, ref: rep.reason || errLabel, bad: !isSuccess });
+    rows.push({ label: 'Điểm & Kết luận', val: isUnassessed ? 'Chưa chấm · Không tính lỗi' : `${quality} (${isSuccess ? 'ĐẠT' : errLabel})`,
+      ref: rep.feedback || rep.reason || errLabel, bad: !isSuccess && !isUnassessed });
   }
 
   const card = document.createElement('div');
@@ -4502,6 +4622,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (isDemo) {
     switchView('studio');
     ensureStreakFitCoreInitialized();
+    refreshCameraDevicesList();
     return;
   }
 
@@ -4519,6 +4640,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize Standalone Core Biomechanics SDK & Auto-Matching UI Adapter
   ensureStreakFitCoreInitialized();
+  refreshCameraDevicesList();
 
   // Preload benchmark repository
   loadBenchmarkSamples();

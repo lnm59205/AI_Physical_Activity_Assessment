@@ -38,7 +38,6 @@
     reps: ['[data-sf-bind="reps"]', '#studio-rep-counter'],
     repsSlash: ['[data-sf-bind="reps_slash"]', '#studio-rep-target-slash'],
     repVerdicts: ['[data-sf-bind="rep_verdicts"]'],
-    relockTarget: ['[data-sf-relock]'],
     repsCompleted: ['[data-sf-bind="reps_completed"]', '#studio-completed-label'],
     repsLeft: ['[data-sf-bind="reps_left"]', '#studio-reps-left'],
     targetLabel: ['[data-sf-bind="target_label"]', '#studio-target-label'],
@@ -195,6 +194,8 @@
         let relevant = false;
         for (const m of mutations) {
           if (m.type === 'childList' && (m.addedNodes.length > 0 || m.removedNodes.length > 0)) {
+            // Updating a numeric text node must not re-query and repaint the page.
+            if (![...m.addedNodes, ...m.removedNodes].some(n => n.nodeType === 1)) continue;
             // Ignore internal segment bar or icon SVG updates triggered by us
             if (m.target && (m.target.id === 'studio-segmented-bar' || m.target.id === 'studio-feedback-icon' || m.target.hasAttribute?.('data-sf-segments'))) {
               continue;
@@ -254,6 +255,7 @@
         if (evt.type === 'timerTick') {
           this._setText('timer', evt.formattedTime);
         } else if (evt.type === 'cameraStarted') {
+          this.renderResetState();
           this._updateCameraButtonUI(true);
           this._setRootAttr('data-sf-streaming', 'true');
         } else if (evt.type === 'cameraStopped') {
@@ -336,12 +338,12 @@
       this._setText('panelTorsoLabel', meta.secondaryJointLabel);
       this._setText('primaryBadgeLabel', meta.badgePrimary);
       this._setText('torsoBadgeLabel', meta.badgeSecondary);
-      this._setText('scoreTitle', isSquat ? 'Chuẩn kỹ thuật NSCA / IPF' : 'Chuẩn kỹ thuật ACSM');
+      this._setText('scoreTitle', 'Tiêu chí kỹ thuật của ứng dụng');
       this._setText(
         'scoreDesc',
         isSquat
-          ? 'Hạ hông đạt góc gối ≤ 95°, giữ lưng nghiêng ≤ 45° và đầu gối hướng theo mũi chân.'
-          : 'Hạ ngực đạt góc khuỷu ≤ 95°, giữ trục Vai – Hông – Chân ≥ 145° và hai tay cố định sàn.'
+          ? 'Quay ngang để so sánh độ cao của hông và gối.'
+          : meta.criteria
       );
       this._setRootAttr('data-sf-exercise', meta.id);
     }
@@ -394,7 +396,6 @@
       this._setText('repsSlash', `/ ${target}`);
       this._setText('repsCompleted', `Đã hoàn thành: 0/${target}`);
       this._setText('repVerdicts', '0 lỗi · 0 chưa chấm');
-      this._forEachSlot('relockTarget', (btn) => btn.classList.add('hidden'));
       this._setText('repsLeft', `${target} lần còn lại`);
       this._setText('progressPct', '0%');
       this._setText('formScorePct', '--%');
@@ -474,6 +475,9 @@
     _updateSegmentedBar(completed, target) {
       const count = Math.max(1, Math.min(40, parseInt(target, 10) || 12));
       this._forEachSlot('segmentedBar', (container) => {
+        const key = count + '/' + completed;
+        if (container.dataset.sfProgress === key && container.children.length === count) return;
+        container.dataset.sfProgress = key;
         const computed = global.getComputedStyle ? global.getComputedStyle(container) : null;
         if (computed && computed.display === 'grid') {
           container.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
@@ -506,7 +510,7 @@
 
       const meta = snap.exercise_meta || this.engine.getActiveEvaluator().meta;
       const pAngle = Number(snap.primary_angle) || 0;
-      const tAngle = Number(snap.torso_angle) || 0;
+      const tAngle = snap.has_person === false ? 0 : Number(snap.torso_angle) || 0;
       const pText = pAngle > 0 ? `${Math.round(pAngle)}°` : '--°';
       const tText = (tAngle > 0 || pAngle > 0) ? `${tAngle.toFixed(1)}°` : '--°';
 
@@ -520,7 +524,6 @@
       this._setText('repsCompleted', `Đã hoàn thành: ${snap.reps_count}/${snap.target_reps}`);
       const unknown = Number(snap.unassessed_reps) || 0;
       this._setText('repVerdicts', `${snap.invalid_reps_count || 0} lỗi · ${unknown} chưa chấm`);
-      this._forEachSlot('relockTarget', (btn) => btn.classList.toggle('hidden', !snap.is_streaming));
       this._setText('repsLeft', `${snap.reps_remaining} lần còn lại`);
       this._setText('targetLabel', `Mục tiêu: ${snap.target_reps}`);
       this._setText('progressPct', `${snap.progress_pct}%`);
@@ -536,7 +539,7 @@
       const limitedPosture = snap.has_person && snap.form_view_limited;
       const viewGuidance = limitedPosture
         ? 'Quay ngang, giữ vai, hông và cổ chân trong khung hình để đo trục cơ thể.'
-        : 'Quay ngang hoặc chếch bên để camera đo độ sâu squat.';
+        : 'Chưa đủ dữ liệu 3D. Giữ cả hai chân trong khung hoặc quay ngang.';
       let displayFormScore = null;
       if (totalAttempts > 0) {
         displayFormScore = Math.round(Number(snap.form_score ?? 100));
@@ -580,8 +583,8 @@
           this._setText(
             'scoreDesc',
             isPushup
-              ? 'Chú ý hạ ngực sâu góc khuỷu ≤ 95° và siết cơ bụng tránh võng lưng.'
-              : 'Chú ý hạ đùi song song sàn (góc gối ≤ 95°) và giữ ngực mở thẳng.'
+              ? meta.criteria
+              : 'Chú ý độ sâu và giữ ngực mở thẳng.'
           );
         }
       }
@@ -602,7 +605,7 @@
         this._stylePillBadge('chkDepthBadge', 'ĐỘ SÂU ĐẠT CHUẨN', 'valid');
       } else if (pAngle > 0 && snap.has_person) {
         this._stylePillBadge('primaryAngleStatus', 'ĐANG ĐO', 'active');
-        this._stylePillBadge('chkDepthBadge', isPushup ? 'MỤC TIÊU ≤ 95°' : 'MỤC TIÊU ≤ 95°', 'active');
+        this._stylePillBadge('chkDepthBadge', isPushup ? `MỤC TIÊU ≤ ${meta.validDepthMax}°` : 'MỤC TIÊU: HÔNG NGANG GỐI', 'active');
       } else {
         this._stylePillBadge('primaryAngleStatus', 'CHỜ', 'idle');
         this._stylePillBadge('chkDepthBadge', 'CHỜ ĐỘ SÂU', 'idle');
@@ -697,7 +700,7 @@
 
       this._setText('feedbackText', feedbackText);
       this._forEachSlot('feedbackPrefix', (el) => {
-        el.textContent = prefixStr;
+        if (el.textContent !== prefixStr) el.textContent = prefixStr;
         el.style.color = accentColor;
       });
       this._forEachSlot('feedbackIcon', (el) => {

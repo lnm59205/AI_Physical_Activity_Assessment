@@ -692,7 +692,12 @@
     .analysis-grid { grid-template-columns: minmax(0, 1.55fr) 350px; }
     .camera {
       position: relative;
-      min-height: 590px;
+      align-self: start;
+      width: 100%;
+      min-width: 0;
+      aspect-ratio: 16 / 9;
+      min-height: min(360px, 80vw);
+      overflow-anchor: none;
       padding: 0;
       overflow: hidden;
       background: #09100c;
@@ -701,8 +706,8 @@
     }
     .camera-stage {
       height: 100%;
-      min-height: 590px;
-      position: relative;
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -722,7 +727,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       opacity: .82;
       transform: scaleX(-1);
     }
@@ -731,7 +736,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       z-index: 2;
       transform: scaleX(-1);
       pointer-events: none;
@@ -1832,7 +1837,7 @@
                 <div id="dash-ai-recommendations-wrap" class="p-3 rounded-xl bg-[var(--panel-2)] border border-[var(--line)]">
                   <span class="text-[11px] font-bold text-[var(--ink)] block mb-1.5" data-i18n="ai_clinical_recs_title">Khuyến nghị sinh cơ học thời gian thực:</span>
                   <ul id="dash-ai-recommendations-list" class="space-y-1 text-xs text-[var(--muted)] list-disc pl-4">
-                    <li>Hạ hông đùi song song với mặt sàn (góc khớp gối đạt 90°-100°) để tối ưu kích hoạt cơ đùi và mông.</li>
+                    <li>Quay ngang để camera so sánh độ cao của hông và gối.</li>
                     <li>Giữ cột sống trung tính, siết cơ bụng khi hạ người để giải phóng áp lực đĩa đệm thắt lưng.</li>
                     <li>Duy trì nhịp thở: Hít sâu bằng mũi khi hạ người, thở mạnh bằng miệng khi phát lực đẩy lên.</li>
                   </ul>
@@ -1925,7 +1930,7 @@
           <article class="insight">
             <div>
               <h3>Điểm cần cải thiện: Độ sâu Squat &amp; Kiểm soát hạ hông</h3>
-              <p>Dữ liệu động học chỉ ra góc gối trung bình đang cao hơn vùng mục tiêu 90°. Hãy giảm tốc ở pha hạ trọng tâm và giữ gót chân ổn định trên mặt sàn.</p>
+              <p>Kiểm tra độ sâu từng lần squat bằng cách so sánh vị trí hông với gối ở góc quay ngang.</p>
             </div>
             <button class="btn" onclick="switchView('studio')">
               <span data-i18n="btn_train_with_ai">Luyện với AI</span> <svg class="icon"><use href="#i-arrow"/></svg>
@@ -1943,9 +1948,6 @@
             <div class="head-actions">
               <button class="btn" data-app-only id="calibrateBtn" data-sf-action="recalibrate" onclick="recalibrateStudio()">
                 <svg class="icon"><use href="#i-scan"/></svg><span data-i18n="btn_recalibrate_studio">Căn chỉnh lại</span>
-              </button>
-              <button class="btn hidden" id="studio-relock-target" data-sf-relock type="button" onclick="window.streakFitEngine?.relockTarget()">
-                Chọn lại người tập
               </button>
               <button class="btn" data-app-only onclick="openPhoneCamModal()">
                 <span class="material-symbols-outlined text-[16px]">smartphone</span><span data-i18n="btn_phone_cam_60fps">Camera Điện Thoại 60FPS</span>
@@ -2034,7 +2036,7 @@
                 <div class="mt-3 pt-3 border-t border-[var(--line)]">
                   <span id="studio-exercise-step" class="text-[10px] font-mono text-[var(--muted)]" data-i18n="step_one_of_two">BƯỚC 1/2</span>
                   <h3 id="studio-exercise-name" class="font-bold text-base mt-0.5" data-i18n="squat_technique_title">Squat Kỹ Thuật</h3>
-                  <p id="studio-exercise-criteria" class="text-xs text-[var(--muted)] mt-1" data-i18n="squat_criteria">Độ sâu · Độ nghiêng thân · Độ ổn định bàn chân</p>
+                  <p id="studio-exercise-criteria" class="text-xs text-[var(--muted)] mt-1" data-i18n="squat_criteria">Hông ngang hoặc thấp hơn gối · Thân và bàn chân ổn định</p>
                 </div>
                 <div class="mt-3">
                   <div class="flex justify-between items-center text-xs">
@@ -2063,8 +2065,8 @@
                     <div id="studio-circle-text" data-sf-bind="form_score" class="absolute font-mono font-bold text-xl text-[var(--ink)]">--%</div>
                   </div>
                   <div class="score-copy">
-                    <h3 id="studio-score-title" data-sf-bind="score_title">Chuẩn kỹ thuật NSCA / IPF</h3>
-                    <p id="studio-score-desc" data-sf-bind="score_desc">Hạ hông đạt góc gối ≤ 95°, giữ lưng nghiêng ≤ 45° và đầu gối hướng theo mũi chân.</p>
+                    <h3 id="studio-score-title" data-sf-bind="score_title">Tiêu chí kỹ thuật của ứng dụng</h3>
+                    <p id="studio-score-desc" data-sf-bind="score_desc">Đạt độ sâu khi hông ngang hoặc thấp hơn gối.</p>
                   </div>
                 </div>
               </article>
@@ -2096,8 +2098,19 @@
                   </div>
                 </div>
 
+                <!-- Camera Device Selector (Laptop / USB / Iriun) -->
+                <div class="mt-4 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <label for="studio-inline-camera-select" class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Nguồn Camera</label>
+                    <button type="button" onclick="refreshCameraDevicesList()" class="text-[10px] font-semibold text-[var(--lime)] hover:underline cursor-pointer">Quét lại</button>
+                  </div>
+                  <select id="studio-inline-camera-select" onchange="onInlineCameraSelected(this.value)" class="w-full p-2 rounded-xl bg-[var(--panel-2)] border border-[var(--line)] text-xs font-semibold text-[var(--ink)]">
+                    <option value="">Tự động (Camera mặc định / Laptop)</option>
+                  </select>
+                </div>
+
                 <!-- Toggle / Start Camera Button -->
-                <button id="btn-camera-toggle" data-sf-action="toggle-camera" onclick="toggleCameraStream()" class="btn primary w-full py-3 mt-4 flex items-center justify-center gap-2">
+                <button id="btn-camera-toggle" data-sf-action="toggle-camera" onclick="toggleCameraStream()" class="btn primary w-full py-3 mt-3 flex items-center justify-center gap-2">
                   <svg class="icon"><use href="#i-scan"/></svg>
                   <span id="camera-btn-text" data-sf-bind="camera_btn_text" data-i18n="btn_start_camera">Bật camera &amp; bắt đầu</span>
                 </button>
@@ -2172,7 +2185,7 @@
               </div>
               <div class="body">
                 <h3>Squat Kỹ Thuật</h3>
-                <p>Theo dõi góc gối ≤ 95°, lưng nghiêng ≤ 45°, đối xứng hai chân và khóa khớp ≥ 145°.</p>
+                <p>Hông ngang hoặc thấp hơn gối. Giữ thân và bàn chân ổn định.</p>
                 <div class="exercise-foot">
                   <span class="difficulty">CƠ BẢN</span>
                   <button class="link-btn" onclick="selectStudioExercise('squat'); switchView('studio');">Phân tích →</button>
@@ -3477,10 +3490,24 @@
   <script src="/static/mediapipe/pose.js"></script>
 
   <!-- Application Logic & Translations -->
-  <script src="/static/core/pose_engine.js?v=5.2.2"></script>
-  <script src="/static/core/ui_adapter.js?v=5.2.1"></script>
-  <script src="/static/i18n.js?v=5.1.0"></script>
-  <script src="/static/app.js?v=5.1.2"></script>
+  <style>
+    #studio-absence { margin:auto; width:min(400px,92vw); padding:24px; border:1px solid #38403e; border-radius:20px; background:#141a19; color:#fff; }
+    #studio-absence::backdrop { background:rgba(0,0,0,.68); }
+    #studio-absence button { flex:1; padding:12px; border-radius:12px; font-weight:700; background:#303735; }
+    #studio-absence button:last-child { color:#111; background:#b7f52b; }
+  </style>
+  <dialog id="studio-absence" aria-labelledby="absence-title" aria-describedby="absence-question">
+    <h2 id="absence-title" class="text-xl font-bold">Không phát hiện người tập</h2>
+    <p id="absence-question" class="my-4">Camera không phát hiện người tập trong 15 giây. Bạn có muốn kết thúc buổi tập không?</p>
+    <div class="flex gap-3">
+      <button type="button" id="absence-end">Kết thúc</button>
+      <button type="button" id="absence-continue" autofocus>Tiếp tục</button>
+    </div>
+  </dialog>
+  <script src="/static/core/pose_engine.js?v=5.6.3"></script>
+  <script src="/static/core/ui_adapter.js?v=5.6.3"></script>
+  <script src="/static/i18n.js?v=5.6.3"></script>
+  <script src="/static/app.js?v=5.6.3"></script>
 
   <!-- Global Keyboard Shortcut for Search (⌘ K) -->
   <script>

@@ -81,6 +81,14 @@ def _generate_synthetic_sequence(scenario: str, fps: float = 30.0, jitter_px: fl
         for _ in range(10):
             frames.append(add_noise(stand))
 
+        # Project the far side closer to the near side for non-frontal clips.
+        # Previously every "side" squat had frontal shoulder and ankle spans.
+        shift = {"90deg_side": 130, "45deg_diagonal": 85, "0deg_frontal": 0}[view_angle]
+        for frame in frames:
+            for joint in (12, 24, 26, 28):
+                frame[joint]["x"] -= shift
+        for joint in (12, 24, 26, 28):
+            stand[joint]["x"] -= shift
         reps_target = 5 if "clean" in scenario else 3
         err_code = "NONE"
         if "shallow" in scenario:
@@ -89,6 +97,8 @@ def _generate_synthetic_sequence(scenario: str, fps: float = 30.0, jitter_px: fl
             err_code = "TORSO_LEAN"
         elif "valgus" in scenario:
             err_code = "KNEE_VALGUS"
+        elif "borderline" in scenario:
+            err_code = "SHALLOW_DEPTH"
 
         for _ in range(reps_target):
             for step in list(range(1, 16)) + list(range(14, -1, -1)):
@@ -100,10 +110,10 @@ def _generate_synthetic_sequence(scenario: str, fps: float = 30.0, jitter_px: fl
                     sh_y = 140 + 70 * t
                     valgus_in = 0.0
                 elif "squat_lean" in scenario:
-                    hip_y = 330 + 155 * t
+                    hip_y = 330 + 195 * t
                     knee_x_off = 80 * t
                     sh_x_off = 250 * t
-                    sh_y = 140 + 190 * t
+                    sh_y = 140 + 230 * t
                     valgus_in = 0.0
                 elif "valgus" in scenario:
                     hip_y = 330 + 155 * t
@@ -111,15 +121,15 @@ def _generate_synthetic_sequence(scenario: str, fps: float = 30.0, jitter_px: fl
                     sh_x_off = 0.0
                     sh_y = 140 + 120 * t
                     valgus_in = 55 * t
-                else:  # clean (~82 deg knee angle, ~12 deg torso lean)
-                    hip_y = 330 + 155 * t
+                else:  # Keep the original 5 px above-knee trajectory as a boundary case.
+                    hip_y = 330 + (155 if "borderline" in scenario else 195) * t
                     knee_x_off = 80 * t
                     sh_x_off = 30 * t
                     sh_y = 140 + 120 * t
                     valgus_in = 0.0
 
                 far_vis = 0.58 if view_angle == "45deg_diagonal" else 0.95
-                frames.append(add_noise({
+                frame = add_noise({
                     11: {"x": 560 + sh_x_off, "y": sh_y, "vis": 0.95},
                     12: {"x": 720 + sh_x_off, "y": sh_y, "vis": far_vis},
                     23: {"x": 570 - 15 * t, "y": hip_y, "vis": 0.95},
@@ -128,10 +138,13 @@ def _generate_synthetic_sequence(scenario: str, fps: float = 30.0, jitter_px: fl
                     26: {"x": 710 + knee_x_off - valgus_in, "y": 480 + 10 * t, "vis": far_vis},
                     27: {"x": 570, "y": 630, "vis": 0.95},
                     28: {"x": 710, "y": 630, "vis": far_vis},
-                }))
+                })
+                for joint in (12, 24, 26, 28):
+                    frame[joint]["x"] -= shift
+                frames.append(frame)
             expected_reps.append({
                 "time_stamp": round(1.0 + (len(frames) - 1) / fps, 2),
-                "result": "PASS" if err_code == "NONE" else "FAIL",
+                "result": "UNASSESSED" if err_code == "DEPTH_UNCERTAIN" else ("PASS" if err_code == "NONE" else "FAIL"),
                 "error_code": err_code,
             })
             for _ in range(5):
@@ -271,7 +284,7 @@ def _evaluate_synthetic_clip(frames, exercise: str, filter_mode: str = "one_euro
                 else:
                     nx = filters[f"{k}_x"].filter(nx)
                     ny = filters[f"{k}_y"].filter(ny)
-            lm[k] = {"norm_x": nx, "norm_y": ny, "x": nx * w, "y": ny * h, "vis": vis}
+            lm[k] = {"norm_x": nx, "norm_y": ny, "x": nx * w, "y": ny * h, "vis": vis, "raw_y_px": v["y"]}
 
         pkt = engine.evaluate_landmarks(lm, img_shape, timestamp=ts, fps=fps)
         latencies_ms.append((time.perf_counter() - t0) * 1000.0)

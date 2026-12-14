@@ -82,8 +82,11 @@ def test_squat_fsm_and_anticheat():
     evaluator.evaluate(lm_down, img_shape, current_time=1.4)
     assert evaluator.state == "DOWN", f"State: {evaluator.state}"
 
-    # 3. Chạm đáy chuẩn NSCA (<= 95°)
-    lm_bottom = make_lm(hip_y=550, knee_y=550, ankle_y=700, knee_x=720)
+    # 3. Hông ngang gối chưa xác nhận độ sâu. Cần hai mẫu dưới gối.
+    evaluator.evaluate(make_lm(550, 550, 700, knee_x=720), img_shape, current_time=1.6)
+    assert evaluator.state == "DOWN"
+    lm_bottom = make_lm(hip_y=565, knee_y=550, ankle_y=700, knee_x=720)
+    evaluator.evaluate(lm_bottom, img_shape, current_time=1.7)
     evaluator.evaluate(lm_bottom, img_shape, current_time=1.8)
     assert evaluator.state == "BOTTOM", f"State: {evaluator.state}"
 
@@ -133,6 +136,9 @@ def test_pushup_fsm_and_handwave_anticheat():
         }
 
     evaluator.evaluate(make_plank(sh_y=420, el_x=405, el_y=520), img_shape, current_time=2.0)  # Lockout ~174°
+    assert not evaluator.has_plank_baseline
+    for t in (2.05, 2.1):
+        evaluator.evaluate(make_plank(420,405,520), img_shape, current_time=t)
     assert evaluator.has_plank_baseline and evaluator.state == "READY"
     phases = [(2.50, 480, 455, 545), (2.90, 545, 495, 550),
               (3.20, 480, 455, 545), (3.60, 420, 405, 520)]
@@ -217,7 +223,8 @@ def test_pushup_down_sagging_not_overridden():
         23: {'x': 720, 'y': 455, 'vis': 0.95}, 24: {'x': 720, 'y': 455, 'vis': 0.95},
         27: {'x': 1040, 'y': 610, 'vis': 0.95}, 28: {'x': 1040, 'y': 610, 'vis': 0.95},
     }
-    evaluator.evaluate(stand, img_shape, current_time=1.0)
+    for t in (1.,1.05,1.1):
+        evaluator.evaluate(stand, img_shape, current_time=t)
     desc = {
         0: {'x': 300, 'y': 460, 'vis': 0.95},
         11: {'x': 400, 'y': 480, 'vis': 0.95}, 12: {'x': 400, 'y': 480, 'vis': 0.95},

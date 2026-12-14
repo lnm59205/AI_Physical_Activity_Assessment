@@ -111,7 +111,7 @@ try {
   client = await connect(target.webSocketDebuggerUrl);
   await client.send('Page.navigate', { url: `${base}/api/exercises` });
   await retry(async () => {
-    const value = await client.send('Runtime.evaluate', { expression: 'location.origin' });
+    const value = await client.send('Runtime.evaluate', { expression: 'document.head && document.body && document.readyState !== "loading" && location.origin' });
     return value.result?.value === base;
   }, 'Browser did not reach localhost');
 
@@ -130,7 +130,13 @@ try {
     video.dataset.sfVideo = '';
     canvas.dataset.sfCanvas = '';
     document.body.append(video, canvas);
-    const engine = new window.StreakFitEngine({ calibrationSeconds: 1 });
+    const engine = new window.StreakFitEngine({ calibrationSeconds: 1, syncWorkout: false });
+    let lockedFrames = 0, leftFrames = 0;
+    engine.on('telemetry', s => {
+      if (s.target_lock_status !== 'locked' || !engine._lockedTorso) return;
+      lockedFrames++;
+      if (engine._lockedTorso.x < video.videoWidth / video.videoHeight / 2) leftFrames++;
+    });
     const slots = Object.fromEntries(['form_score', 'depth_status', 'plank_status'].map(name => {
       const slot = document.createElement('span');
       slot.dataset.sfBind = name;
@@ -170,12 +176,13 @@ try {
     const warmupAt = performance.now();
     for (let i = 0; i < 90; i++) {
       const current = engine.getPerformanceReport();
-      if ((current.engine === 'webgl_gpu' || current.local_pose_error) && current.sample_count >= 3) break;
+      if ((current.engine === 'webgl_gpu' || current.engine === 'wasm_cpu' || current.local_pose_error) && current.sample_count >= 3) break;
       await wait(400);
     }
     const warmup = engine.getPerformanceReport();
     const warmupSeconds = (performance.now() - warmupAt) / 1000;
     engine.resetPerformanceCounters();
+    lockedFrames = leftFrames = 0;
     const measurementAt = performance.now();
     await wait(12000);
     const settings = engine.webcamStream?.getVideoTracks()[0]?.getSettings();
@@ -186,7 +193,7 @@ try {
       webgl_renderer: renderer, track_settings: {
         width: settings?.width, height: settings?.height, frameRate: settings?.frameRate,
       },
-      session: engine.getSessionSummary(),
+      session: engine.getSessionSummary(), lockedFrames, leftFrames, camera_error: cameraError,
     };
     engine.stop();
     return report;

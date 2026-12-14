@@ -43,7 +43,8 @@ Chạy `python run_server.py` để mở bản demo tại [localhost:8000/demo](
 - **`public/`**: Giao diện Web Dashboard, Phòng phân tích tư thế, Xếp hạng ELO, Đa ngôn ngữ (`index.html`, `app.js`, `i18n.js`) & mô hình MediaPipe WASM/TFLite ngoại tuyến (`public/mediapipe/`).
 - **`server/`**: Máy chủ FastAPI, WebSocket, Xuất video H.264 gắn HUD (`video_processor.py`), Huấn luyện viên Groq AI (`ai_coach.py`) & Gamification (`gamification.py`).
 - **`docs/`**: **Hồ sơ tài liệu học thuật & kỹ thuật phục vụ bảo vệ Đồ án:**
-  - [`docs/BAO_CAO_DO_AN_KHOA_HOC.md`](docs/BAO_CAO_DO_AN_KHOA_HOC.md): Báo cáo thuyết minh Đồ án tốt nghiệp 5 chương chuẩn học thuật & IEEE.
+  - [`docs/DE_CUONG_DO_AN_TOT_NGHIEP.md`](docs/DE_CUONG_DO_AN_TOT_NGHIEP.md) & [`docs/De_cuong_Do_an_tot_nghiep_STREAKFIT.docx`](docs/De_cuong_Do_an_tot_nghiep_STREAKFIT.docx): Đề cương Đồ án tốt nghiệp 13 mục chuẩn mẫu Khoa CNTT – Đại học Đại Nam (bản Markdown & bản Word sẵn sàng nộp).
+  - [`docs/BAO_CAO_DO_AN_KHOA_HOC.md`](docs/BAO_CAO_DO_AN_KHOA_HOC.md): Báo cáo Đồ án tốt nghiệp 5 chương đồng bộ 1:1 với Đề cương Khoa CNTT (cập nhật đầy đủ số liệu đối chứng v2.2–v2.3).
   - [`docs/DONG_GOP_VA_ON_BAO_VE.md`](docs/DONG_GOP_VA_ON_BAO_VE.md): Tổng hợp 4 đóng góp cốt lõi & bộ 10 câu hỏi phản biện Hội đồng.
   - [`docs/BENCHMARK_REPORT.md`](docs/BENCHMARK_REPORT.md): Báo cáo đánh giá định lượng, Ablation Study & đồng nhất Python ↔ JS.
   - [`docs/BENCHMARK_REPORT_QEVD_AND_REAL.md`](docs/BENCHMARK_REPORT_QEVD_AND_REAL.md): Báo cáo thực nghiệm trên bộ dữ liệu công khai Qualcomm `QEVD-FIT-COACH` (13 video thật) & tập đa góc quay.

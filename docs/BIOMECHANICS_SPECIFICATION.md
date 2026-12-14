@@ -60,16 +60,24 @@ $$f_c = f_{c,\min} + \beta \cdot |\dot{\hat{x}}|, \qquad \alpha = \frac{1}{1 + \
 | :--- | :--- | :--- |
 | **Khóa chuẩn đứng thẳng ban đầu (`READY` Baseline)** | `θ_gối ≥ 152°`, `φ_lưng ≤ 35°`, `Δy_đùi / L_thân ≥ 0.45`, cổ chân thấp hơn gối | Bắt buộc đứng thẳng người thật sự trước khi cho phép đếm; chặn triệt để hành vi ngồi ghế sẵn. |
 | **Bắt đầu hạ trọng tâm (`READY -> DOWN`)** | `θ_gối < 138°` và cách rep trước `≥ 0.35s – 0.42s` | Tạo dải trễ Hysteresis `14°` (`152°` xuống `138°`) chống rung số đếm khi đứng nghỉ. |
-| **Nhận diện pha đáy (`DOWN -> BOTTOM`)** | `15.0° ≤ min(θ_gối) ≤ 98.5°` | Dải góc gối chiếu 2D dùng trong bộ đếm. Chênh cao điểm hông–gối được xuất riêng để đối chiếu độ sâu. |
+| **Nhận diện pha đáy (`DOWN -> BOTTOM`)** | Hông ngang hoặc thấp hơn gối, có mẫu xác nhận | Đo theo chiều cao trên ảnh ở góc ngang hoặc tọa độ 3D ở góc chính diện. Góc gối dùng để theo dõi pha. |
 | **Chuyển pha đẩy lên (`BOTTOM -> UP`)** | `θ_gối > max(102°, min_θ + 10°)` | Xác nhận người tập đã thoát khỏi đáy Squat và đang đạp lên. |
-| **Chốt đếm rep (`UP -> READY`)** | `θ_gối ≥ 145°`, thời lượng rep `≥ 0.35s`, `min_θ < 128°` | Thời điểm phát sự kiện đếm. Góc hông và gối tại đây được so với mốc đứng khi đủ dữ liệu. |
-| **Thân nghiêng quá mức** | `φ_thân > 45°` trong hơn 40% khung được đo ở pha hạ và đáy | Cảnh báo theo ngưỡng nội bộ từ trục vai–hông. |
-| **Dấu hiệu chụm gối** | Góc gần chính diện, `θ_gối < 120°`, `knee_span < 0.72 · ankle_span` trong hơn 45% khung được đo ở pha hạ và đáy | Chỉ báo hình học 2D từ khoảng cách hai bên. |
+| **Chốt đếm rep (`UP -> READY`)** | Gối ≥ 145°, thời lượng ≥ 0,35 giây, góc gối nhỏ nhất < 128° | Khi có mốc đứng, gối được thiếu tối đa 10° và hông tối đa 15° nếu đo được. Khi thiếu mốc, gối phải đạt 152°. |
+| **Thân nghiêng quá mức** | Trục vai–hông nghiêng trên 45° ở hơn 40% mẫu của một pha | Xét riêng pha hạ gồm cả đáy và pha đi lên. |
+| **Dấu hiệu chụm gối** | Gần chính diện, góc gối < 120°, dấu hiệu xuất hiện ở hơn 45% mẫu của một pha | Khoảng cách hai gối dưới 72% khoảng cách hai cổ chân, hoặc gối lệch vào trong so với cả mũi và cổ chân cùng bên quá 14% khoảng cách hai cổ chân. |
 | **Bảo vệ khuất khớp chân (`Occlusion Guard`)** | `min(θ_gối) < 12.0°` | Bác bỏ nhiễu gập giả khi ống chân khuất khỏi mép dưới camera. |
 
-Mỗi rep xuất `technique` với thời điểm bắt đầu, đáy và chốt đếm. Chênh cao hông–gối tại đáy chuẩn hóa theo chiều dài chân trên ảnh. Giá trị dương cho biết điểm hông thấp hơn điểm gối. Kết quả về tư thế đứng được ghi riêng tại thời điểm chốt, dựa trên chênh lệch với góc hông và gối lúc đứng.
+Khi ở tư thế đứng, hệ thống ước tính góc quay từ vai, hông và độ lệch theo trục Z khi đủ tin cậy. Đổi góc cần ba mẫu liên tiếp. Nguồn đo góc gối được giữ từ lúc bắt đầu hạ đến khi kết thúc rep. Nếu mất 3D, hệ thống tạm ngừng đo và bỏ lượt đang dở sau một giây mất liên tục. Ở góc chéo có 3D, hệ thống bỏ mẫu độ sâu nếu 2D và 3D trái dấu và đều vượt biên sai số. Dấu hiệu chụm gối ở góc chéo chỉ được xét khi đủ sáu mốc chân 3D, bằng khoảng cách chiếu lên trục nối hai hông trong mặt phẳng ngang.
 
-Cảnh báo nhấc gót so sánh góc trục gót–đầu bàn chân với mốc đứng của cùng bên. Bản này yêu cầu góc tăng ít nhất 18° liên tục 0,12 giây với điểm mốc đủ rõ. Ngưỡng được hiệu chỉnh trên ca phát triển và cần đối chiếu tiếp với nhãn nhấc gót ở cấp rep. Khi thiếu góc nhìn hoặc chân bị che, trạng thái bàn chân là `unassessed`. Đây là dấu hiệu chuyển động trên ảnh 2D. Áp lực dưới chân cần thiết bị đo riêng.
+Khi chỉ còn một bên đo được hông và gối 3D, hệ thống yêu cầu cả hông, gối và cổ chân bên đó có độ tin cậy từ 0,85 ở cả ảnh và 3D. Cần ba mẫu cùng bên trong 0,30 giây để xác nhận. Không ghép mẫu đơn chân trái với chân phải. Khi hai chân cho kết quả trái dấu, hệ thống lấy trung bình nếu cả hai cách mức ngang gối tối đa 4% chiều dài chân. Nếu độ lệch lớn hơn, hệ thống bỏ mẫu mâu thuẫn.
+
+Nếu thiếu phép đo độ sâu nhưng vẫn có góc gối để xác định đáy, hai mẫu cùng nguồn trước và sau đáy cách nhau tối đa 0,15 giây có thể xác nhận độ sâu. Cả hai phải đủ rõ (từ 0,85), đạt mức ngang gối hoặc thấp hơn, lệch nhau tối đa 4% chiều dài chân và gối phải có dấu hiệu đi lên với góc không quá 100°. Không áp dụng cách này khi chỉ rõ một chân 3D hoặc khi có mâu thuẫn về độ sâu. Trường `depth_gap_reason` lưu lý do bỏ mẫu gần đáy nhất, `depth_gap_count` đếm các dấu hiệu gián đoạn quanh đáy, `single_leg_samples` đếm mẫu đơn chân từng bên và `depth_bridged` cho biết có dùng hai mẫu kẹp đáy hay không.
+
+Mỗi rep xuất `technique` với thời điểm bắt đầu, đáy và chốt đếm. Độ chênh hông–gối được chia cho tổng chiều dài đùi và cẳng chân. Dấu dương nghĩa là hông thấp hơn gối. Trong bài squat trọng lượng cơ thể, giá trị đã kiểm tra `depth_supported_ratio` từ 0 trở lên đạt độ sâu, giá trị âm là chưa đạt khi dữ liệu đủ tin cậy. Với các mẫu gần nhau (chênh tối đa 4% chiều dài chân), hệ thống dùng trung bình của hai mẫu liên tiếp hoặc trung vị của ba mẫu rồi chọn độ sâu lớn nhất có bằng chứng. Mốc 4% chỉ dùng để kiểm tra tính nhất quán. Trạng thái chưa chấm dành cho trường hợp thiếu dữ liệu hoặc số đo mâu thuẫn. Các lỗi thân, gối và gót vẫn được xét riêng.
+
+Lớp vẽ giữ vị trí gót và mũi chân trong vùng dao động 1,2% chiều cao ảnh, cổ chân 0,6%. Chuyển động lớn được hiển thị ngay. Tọa độ dùng để chấm điểm lấy từ bộ lọc trước bước giữ vị trí này. Khi đứng, nếu mũi chân dịch quá 30% chiều dài bàn chân, hệ thống lấy lại mốc riêng bên đó.
+
+Cảnh báo nhấc gót so sánh góc trục gót–đầu bàn chân với mốc đứng của cùng bên. Mốc đứng lấy trung vị từ tối đa bảy mẫu, cần ít nhất ba mẫu nhất quán. Từng bên cần góc tăng ít nhất 18° liên tục 0,12 giây, gót và cổ chân cùng nâng lên trong khi mũi chân ổn định. Ngưỡng được hiệu chỉnh trên ca phát triển và cần đối chiếu tiếp với nhãn nhấc gót ở cấp rep. Khi thiếu góc nhìn hoặc chân bị che, trạng thái bàn chân là `unassessed`. Đây là dấu hiệu chuyển động trên ảnh 2D. Áp lực dưới chân cần thiết bị đo riêng.
 
 ### 3.2. Bài tập Hít Đất Chuẩn (`PushupEvaluator` / `PushupBiomechanicsEvaluator`)
 - **Các mốc giải phẫu sử dụng:** Mũi (`0`), Vai (`11, 12`), Khuỷu tay (`13, 14`), Cổ tay (`15, 16`), Hông (`23, 24`), Gối (`25, 26`), Cổ chân (`27, 28`).
@@ -78,12 +86,13 @@ Cảnh báo nhấc gót so sánh góc trục gót–đầu bàn chân với mố
 | :--- | :--- | :--- |
 | **Chặn ngồi ghế / đứng vẫy tay (Anti-Cheat tầng 1)** | Góc ngang: `φ_thân < 36°` bị bác bỏ. Góc trực diện: bác bỏ nếu cổ tay cao hơn vai hoặc thân dựng đứng | Triệt tiêu 100% lỗi ngồi trước bàn làm việc giơ tay lên xuống hoặc lắc tay ra ngoài màn hình. |
 | **Theo dõi cổ tay chống sàn** | Chỉ dùng cổ tay có `visibility ≥ 0.65` khi đặt mốc và khi đo dịch chuyển. Cần ít nhất một chuỗi vai–khuỷu–cổ tay đủ rõ để đo góc khuỷu. | Hạn chế hủy nhầm rep do cổ tay phía xa bị che. |
-| **Khóa tư thế Plank ban đầu (`hasPlankBaseline`)** | `θ_khuỷu ≥ 140°` (giữ ổn định 3 frame trên WebGL 60 FPS) | Xác lập mặt phẳng tham chiếu Plank chuẩn trước hiệp tập. |
+| **Khóa tư thế Plank ban đầu (`hasPlankBaseline`)** | `θ_khuỷu ≥ 140°` (ba mẫu liên tiếp, cách nhau tối đa 0,35 giây) | Xác lập mặt phẳng tham chiếu Plank chuẩn trước hiệp tập. |
 | **Bắt đầu hạ ngực (`READY -> DOWN`)** | `θ_khuỷu < 126.0°` | Dải trễ Hysteresis `16°` (`142°` xuống `126°`). |
 | **Độ sâu chuẩn ACSM (`DOWN -> BOTTOM`)** | `38.0° ≤ min(θ_khuỷu) ≤ 98.5°` (Mục tiêu huấn luyện: `≤ 95°`) | Cánh tay trên song song mặt sàn theo chuẩn ACSM; chặn góc nhiễu `< 38°`. |
 | **Chuyển pha đẩy lên (`BOTTOM -> UP`)** | `θ_khuỷu > max(100°, min_θ + 10°–12°)` | Xác nhận pha đẩy đồng tâm (concentric push). |
 | **Khóa thẳng tay hoàn tất Rep (`UP -> READY`)** | `θ_khuỷu ≥ 142.0°`, thời lượng rep `≥ 0.48s`, `min_θ < 116.0°` | Chặn triệt để cử động thu người đứng dậy cực nhanh (`< 0.48s`) sau khi kết thúc hiệp tập. |
-| **Lỗi võng lưng / nhô mông (`Plank Alignment`)** | Góc `Vai–Hông–Chân < 145.0°` kéo dài `> 35%` số frame pha hạ | Đồng bộ 100% với tiêu chí hiển thị `Trục Plank ≥ 145°`. |
+| **Lệch trục plank** | Góc vai–hông–cổ chân dưới 145° trong hơn 35% thời gian quan sát | Xét cả rep và từng pha hạ, đẩy. Cần quan sát ít nhất 60% thời gian, riêng mỗi pha cần tối thiểu 0,12 giây dữ liệu. |
+| **Gập gối kéo dài** | Góc hông–gối–cổ chân dưới 145° liên tục ít nhất 0,24 giây | Cần thấy rõ cả ba điểm ở góc quay phù hợp. |
 
 ---
 

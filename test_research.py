@@ -110,23 +110,83 @@ def test_scaled_wrist_requires_consecutive_evidence():
     assert ev._sustained_wrist_drift(1.35, 0.50)
 
 
+def test_squat_depth_evidence():
+    def classify(samples):
+        track = SquatTechnique(SquatEvaluator().cfg)
+        for i, offset in enumerate(samples):
+            body = None if offset is None else (0.95, offset, 90.0, 0)
+            track.observe(1 + i / 20, 85, body, (None, None))
+        return track.detail(1, 2, 160, body)["depth_check"]
+
+    for issue,expected in (("joints","below"),("projection","unassessed"),("disagree","unassessed")):
+        probe = SquatTechnique(SquatEvaluator().cfg)
+        sample = (.95,.08,90,0)
+        for t,k,b in ((1,90,sample),(1.05,77,None),(1.1,85,sample)):
+            probe.observe(t,k,b,(None,None),issue)
+        info = probe.detail(1,1.2,160,sample)
+        assert info["depth_check"] == expected
+        assert info["depth_bridged"] == (issue=="joints")
+        assert info["depth_gap_reason"] == issue
+
+    assert classify([-0.2, -0.08, -0.12]) == "above"
+    assert classify([-0.1, 0.08, 0.06, -0.1]) == "below"
+    assert classify([-0.1, 0.08, -0.1]) == "unassessed"
+    assert classify([-0.1, -0.01, 0.01, -0.1]) == "below"
+    assert classify([-0.1, 0.01, 0.02, -0.1]) == "below"
+    assert classify([0, 0]) == "below"
+    assert classify([-.006,-.006]) == "above"
+    assert classify([.001,.001]) == "below"
+    assert classify([-.02,.001,-.02]) == "above"
+    assert classify([0]) == "unassessed"
+    assert classify([-0.1, None, -0.1]) == "unassessed"
+    assert classify([0.08, None, 0.08]) == "unassessed"
+    assert classify([0.08, None, 0.08, None, 0.06]) == "below"
+    assert classify([0.08, None, -0.08, None, 0.06]) == "unassessed"
+    for knees, vis, peak, expected in [([100, 65, 90], .95, .08, True),
+                                        ([85, 85, 85], .95, .08, False),
+                                        ([100, 65, 90], .75, .08, False),
+                                        ([100, 65, 90], .95, .45, False)]:
+        track = SquatTechnique(SquatEvaluator().cfg)
+        for i, offset in enumerate([-.02, peak, -.12]):
+            track.observe(1+i/9, knees[i], (vis, offset, 90, 0), (None, None))
+        assert track.depth_confirmed == expected
+
+
 def test_squat_heel_rise_requires_visible_continuous_motion():
     cfg = SquatEvaluator().cfg
     check = SquatTechnique(cfg)
     body = (0.95, -0.08, 160.0)
-    check.calibrate(174.0, body, ((4.0, 0.95), (7.0, 0.75)))
-    check.observe(1.00, 100.0, body, ((28.0, 0.95), None))
+    for _ in range(3):
+        check.calibrate(174.0, body, ((4., .95, 100., 600., 607., 580.), (7., .75, 100., 600., 612., 580.)))
+    check.observe(1.00, 100.0, body, ((28., .95, 100., 560., 607., 555.), None))
     check.observe(1.05, 85.0, body, (None, None))
-    check.observe(1.15, 80.0, body, ((28.0, 0.95), None))
-    check.observe(1.20, 90.0, body, ((29.0, 0.95), None))
+    check.observe(1.15, 80.0, body, ((28., .95, 100., 560., 607., 555.), None))
+    check.observe(1.20, 90.0, body, ((29., .95, 100., 560., 607., 555.), None))
     assert check.detail(1.0, 1.20, 158.0, body)["heel_check"] == "unassessed"
-    check.observe(1.30, 120.0, body, ((29.0, 0.95), None))
+    check.observe(1.30, 120.0, body, ((29., .95, 100., 560., 607., 555.), None))
     result = check.detail(1.0, 1.30, 158.0, body)
     assert result["heel_check"] == "heel_rise"
     assert result["heel_side"] == "left"
     assert result["bottom_sec"] == 1.15
     assert result["hip_below_knee_leg_ratio"] == -0.08
     assert result["standing_check"] == "not_confirmed_at_count"
+
+
+def test_step_clears_only_moving_foot():
+    check = SquatTechnique(SquatEvaluator().cfg)
+    flat = (0., .95, 100., 600., 600., 580., 200.)
+    moved = (*flat[:-1], 300.)
+    body = (.95,.08,90.,0)
+    for _ in range(3):
+        check.calibrate(170,body,(flat,flat))
+    check.calibrate(170,body,(moved,flat))
+    assert check.references == [None,flat]
+    for _ in range(2):
+        check.calibrate(170,body,(moved,flat))
+    assert check.references == [moved,flat]
+    for i in range(5):
+        check.observe(1+i*.05,90,body,((24.,.95,100.,559.,600.,555.,200.),flat))
+    assert check.detail(1,1.2,170,body)["heel_checks"] == {"left":"unassessed","right":"no_sustained_rise"}
 
 
 def test_pushup_does_not_close_rep_with_both_elbows_hidden():
@@ -180,9 +240,10 @@ def test_squat_does_not_change_verdict_when_world_points_drop_at_lockout():
         interrupted.evaluate(frame if stable.rep_just_completed else points, shape, timestamp)
         if stable.rep_just_completed:
             assert stable.last_rep_detail["error_code"] == "SHALLOW_DEPTH"
-            assert interrupted.last_rep_detail["result"] == "UNASSESSED"
-            assert interrupted.last_rep_detail["error_code"] == "DEPTH_UNCERTAIN"
+            assert interrupted.last_rep_detail is None
             assert interrupted.reps_count == interrupted.invalid_reps == 0
+            interrupted.evaluate(points, shape, timestamp + 1 / 30)
+            assert interrupted.last_rep_detail["error_code"] == "SHALLOW_DEPTH"
             return
     raise AssertionError("No rep completed")
 
@@ -194,7 +255,7 @@ if __name__ == "__main__":
         test_view_advisory_keeps_valgus_results, test_pushup_view_advisory_when_ankles_are_hidden,
         test_world_squat_angle_obeys_visibility, test_scaled_wrist_requires_consecutive_evidence,
         test_research_knee_guard_requires_sustained_visible_flexion,
-        test_squat_heel_rise_requires_visible_continuous_motion,
+        test_step_clears_only_moving_foot, test_squat_depth_evidence, test_squat_heel_rise_requires_visible_continuous_motion,
         test_pushup_does_not_close_rep_with_both_elbows_hidden,
         test_independent_annotations_keep_unknowns_separate,
     ):

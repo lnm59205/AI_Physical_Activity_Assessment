@@ -61,6 +61,7 @@ class PoseDetector:
         self.target_status = "searching"
 
         # Khởi tạo bộ lọc 1€ cho 33 điểm mốc (x, y, z)
+        self.foot_anchors = {}
         self.filters = {}
         if self.use_filter:
             for i in range(33):
@@ -76,6 +77,7 @@ class PoseDetector:
         self.target_status = "searching"
 
     def _reset_smoothing(self):
+        self.foot_anchors = {}
         for flt in self.filters.values():
             flt.reset()
 
@@ -136,7 +138,8 @@ class PoseDetector:
         aspect = float(w) / h if h > 0 else 16.0 / 9.0
         raw_lms = self.results.pose_landmarks.landmark
 
-        athletic_vis = sum(1 for idx in self.ATHLETIC_IDS if float(raw_lms[idx].visibility) >= 0.35)
+        athletic_vis = sum(1 for idx in self.ATHLETIC_IDS if float(raw_lms[idx].visibility) >= 0.35
+                           and 0 <= raw_lms[idx].x <= 1 and 0 <= raw_lms[idx].y <= 1)
         torso = self._extract_torso(raw_lms, aspect)
         if torso is None or athletic_vis < 4:
             self._reset_smoothing()
@@ -174,6 +177,10 @@ class PoseDetector:
             norm_x, norm_y, norm_z = float(lm.x), float(lm.y), float(lm.z)
             vis = float(lm.visibility)
 
+            foot = 29 <= idx <= 32
+            if foot and (vis < BIOMECHANICS_CONFIG["squat"]["technique_visibility_min"] or not (0 <= norm_x <= 1 and 0 <= norm_y <= 1)):
+                vis = 0.
+                self.foot_anchors.pop(idx, None)
             if self.use_filter:
                 if vis < self.vis_reset_thresh:
                     # Khớp khuất khỏi khung hình: reset bộ lọc để không kéo lệch khi khớp xuất hiện lại
@@ -185,6 +192,21 @@ class PoseDetector:
                     norm_y = self.filters[f"{idx}_y"].filter(norm_y, now)
                     norm_z = self.filters[f"{idx}_z"].filter(norm_z, now)
 
+            # Only steady the overlay. The evaluator receives measured coordinates.
+            draw_x, draw_y = norm_x, norm_y
+            if 27 <= idx <= 32 and self.use_filter:
+                anchor = self.foot_anchors.get(idx)
+                pending = False
+                if vis < self.vis_reset_thresh:
+                    self.foot_anchors.pop(idx, None)
+                else:
+                    if anchor and 0 < now-anchor[2] <= .35:
+                        radius = .012 if foot else .006
+                        shift = math.hypot((norm_x-anchor[0])*w/h, norm_y-anchor[1])
+                        pending = radius <= shift < 3*radius and not anchor[3]
+                        if shift < radius or pending:
+                            draw_x, draw_y = anchor[:2]
+                    self.foot_anchors[idx] = draw_x, draw_y, now, pending
             px = int(round(norm_x * w))
             py = int(round(norm_y * h))
 
@@ -194,6 +216,7 @@ class PoseDetector:
                 'y': py,
                 'norm_x': norm_x,
                 'norm_y': norm_y,
+                'raw_y_px': float(lm.y) * h,
                 'z': norm_z,
                 'vis': vis
             }
@@ -201,6 +224,8 @@ class PoseDetector:
                 wlm = world_lms[idx]
                 entry['world'] = (float(wlm.x), float(wlm.y), float(wlm.z))
                 entry['world_vis'] = float(getattr(wlm, 'visibility', vis))
+            if 27 <= idx <= 32:
+                entry.update(draw_x=draw_x, draw_y=draw_y)
             landmarks[idx] = entry
 
         return landmarks
@@ -224,17 +249,21 @@ class PoseDetector:
 
         if not landmarks:
             return img
+        def pixel(point):
+            if "draw_x" in point:
+                return round(point["draw_x"]*img.shape[1]), round(point["draw_y"]*img.shape[0])
+            return point["x"], point["y"]
 
         for start_id, end_id in connections:
             if start_id in landmarks and end_id in landmarks:
-                p1 = (landmarks[start_id]['x'], landmarks[start_id]['y'])
-                p2 = (landmarks[end_id]['x'], landmarks[end_id]['y'])
+                p1 = pixel(landmarks[start_id])
+                p2 = pixel(landmarks[end_id])
                 if landmarks[start_id]['vis'] > 0.35 and landmarks[end_id]['vis'] > 0.35:
                     cv2.line(img, p1, p2, color, 3, cv2.LINE_AA)
 
         for idx in [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]:
             if idx in landmarks and landmarks[idx]['vis'] > 0.35:
-                pt = (landmarks[idx]['x'], landmarks[idx]['y'])
+                pt = pixel(landmarks[idx])
                 cv2.circle(img, pt, 6, joint_color, -1, cv2.LINE_AA)
                 cv2.circle(img, pt, 8, color, 2, cv2.LINE_AA)
 

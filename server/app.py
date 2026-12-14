@@ -523,7 +523,7 @@ async def generate_ai_assessment_endpoint(req: AiAssessmentRequest, current_user
         reps_squat = 12 if req.age > 40 or req.fitness_goal == "rehab" else 15
         reps_pushup = 8 if req.age > 40 or req.fitness_goal == "rehab" else 12
         daily_circuit = [
-            {"id": 1, "exercise": "squat", "title": f"{reps_squat}x Squat Thể Trạng AI (Kiểm Soát Độ Sâu 90°)", "target": reps_squat, "status": "in_progress", "completed": 0, "form_score": 0},
+            {"id": 1, "exercise": "squat", "title": f"{reps_squat}x Squat Thể Trạng AI (Hông ngang hoặc thấp hơn gối)", "target": reps_squat, "status": "in_progress", "completed": 0, "form_score": 0},
             {"id": 2, "exercise": "pushup", "title": f"{reps_pushup}x Push-up Cân Bằng Khớp (Giữ Thẳng Cột Sống)", "target": reps_pushup, "status": "upcoming", "completed": 0, "form_score": 0},
             {"id": 3, "exercise": "rest", "title": "60s Nghỉ Phục Hồi Khớp & Bù Điện Giải", "status": "upcoming", "duration_sec": 60},
             {"id": 4, "exercise": "squat", "title": f"{max(8, reps_squat-4)}x Squats Bùng Lực Cuối Hiệp", "target": max(8, reps_squat-4), "status": "upcoming", "completed": 0, "form_score": 0}
@@ -621,7 +621,7 @@ async def get_exercises():
                 "id": "squat",
                 "name": "Squat",
                 "target_muscles": "Quadriceps, Glutes, Hamstrings, Core",
-                "criteria": "Lower hips until knee angle <= 98.5 degrees, keep chest upright (torso lean <= 45 degrees)",
+                "criteria": "Bodyweight squat depth: hip at or below knee level",
                 "calories_per_rep": 0.35
             },
             {
@@ -869,7 +869,7 @@ async def live_analysis_websocket(websocket: WebSocket, token: Optional[str] = N
     safe_complexity = 1 if complexity not in (0, 1) else complexity
 
     engine = BiomechanicsEngine(exercise_type="squat", complexity=safe_complexity, use_filter=True,
-                                require_target_relock=True)
+                                require_target_relock=False)
     current_exercise_type = engine.current_exercise
 
     last_logged_reps = 0
