@@ -1,0 +1,3 @@
+﻿# Keep local Word documents out of Git, except the main thesis proposal at root
+*.docx
+!/De_cuong_Do_an_tot_nghiep_LeNgocMinh.docx
