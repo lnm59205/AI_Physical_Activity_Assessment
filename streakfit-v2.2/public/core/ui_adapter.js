@@ -252,18 +252,21 @@
       this.engine.on('calibration', (cal) => this.renderCalibration(cal));
 
       this.engine.on('stateChange', (evt) => {
-        if (evt.type === 'timerTick') {
+        if (evt.type === 'connecting') {
+          this._setText('btnCameraText','Đang kết nối · Bấm để hủy');
+        } else if (evt.type === 'timerTick') {
           this._setText('timer', evt.formattedTime);
         } else if (evt.type === 'cameraStarted') {
           this.renderResetState();
           this._updateCameraButtonUI(true);
           this._setRootAttr('data-sf-streaming', 'true');
         } else if (evt.type === 'cameraStopped') {
+          this.renderResetState();
           this._updateCameraButtonUI(false);
           this._setRootAttr('data-sf-streaming', 'false');
           this._setText('timer', '00:00');
           this.renderIdleBanner();
-        } else if (evt.type === 'exerciseChanged') {
+        } else if (['exerciseChanged','resetCompleted'].includes(evt.type)) {
           this.renderExerciseHeader(evt.meta, evt.telemetry ? evt.telemetry.target_reps : this.engine.getTargetReps());
           this.renderResetState();
         }
@@ -318,19 +321,14 @@
     }
 
     renderExerciseHeader(meta, targetReps) {
-      if (!meta) meta = this.engine.getActiveEvaluator().meta;
+      if (!meta) meta = this.engine.getExerciseMeta?.() ?? this.engine.getActiveEvaluator().meta;
       const isSquat = meta.id === 'squat';
 
-      this._forEachSlot('btnSquat', (btn) => {
-        btn.classList.toggle('active', isSquat);
-        btn.setAttribute('aria-pressed', isSquat ? 'true' : 'false');
+      document.querySelectorAll('button[data-sf-exercise]').forEach(btn => {
+        const active = btn.dataset.sfExercise === meta.id;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
-      this._forEachSlot('btnPushup', (btn) => {
-        btn.classList.toggle('active', !isSquat);
-        btn.setAttribute('aria-pressed', !isSquat ? 'true' : 'false');
-      });
-
-      this._setText('exerciseStep', `BƯỚC ${meta.stepIndex}/${meta.totalSteps}`);
       this._setText('exerciseName', this._t(meta.nameKey, meta.name));
       this._setText('exerciseCriteria', meta.criteria);
       this._setText('targetLabel', `Mục tiêu: ${targetReps}`);
@@ -376,7 +374,7 @@
 
     renderIdleBanner() {
       this._setText('feedbackPrefix', '[CHỜ KHỞI ĐỘNG]');
-      this._setText('feedbackText', 'Nhấn "Bật camera & bắt đầu" để AI quét khung xương 60 FPS.');
+      this._setText('feedbackText', 'Nhấn "Bật camera & bắt đầu" để bắt đầu phân tích.');
       this._forEachSlot('feedbackIcon', (el) => {
         el.classList.remove('material-symbols-outlined');
         el.innerHTML = INLINE_ICONS.IDLE;
@@ -388,10 +386,15 @@
     }
 
     renderResetState() {
-      const meta = this.engine.getActiveEvaluator().meta;
+      const meta = this.engine.getExerciseMeta?.() ?? this.engine.getActiveEvaluator().meta;
       const target = this.engine.getTargetReps();
       this.renderExerciseHeader(meta, target);
 
+      this._setText('timer', '00:00');
+      this._setText('scoreTitle','Chưa đủ dữ liệu');
+      this._setText('fpsBadge', '-- FPS');
+      this._setText('feedbackPrefix', this.engine.isStreaming ? '[CHỜ TƯ THẾ]' : '[CHỜ KHỞI ĐỘNG]');
+      this._setText('feedbackText', this.engine.isStreaming ? 'Giữ toàn thân trong khung hình.' : 'Bật camera để bắt đầu.');
       this._setText('reps', '0');
       this._setText('repsSlash', `/ ${target}`);
       this._setText('repsCompleted', `Đã hoàn thành: 0/${target}`);
@@ -410,13 +413,13 @@
       this._forEachSlot('torsoBar', (bar) => { bar.style.width = '0%'; });
       this._stylePillBadge('primaryAngleStatus', 'CHỜ', 'idle');
       this._stylePillBadge('chkDepthBadge', 'CHỜ ĐỘ SÂU', 'idle');
-      this._stylePillBadge('chkPlankBadge', meta.id === 'pushup' ? 'TRỤC PLANK' : 'TRỤC LƯNG', 'idle');
+      this._stylePillBadge('chkPlankBadge', meta.secondaryJointLabel || 'Tư thế', 'idle');
 
       this._setRootVars({
         '--sf-reps': 0,
         '--sf-target-reps': target,
         '--sf-progress-pct': '0%',
-        '--sf-form-score': 100,
+        '--sf-form-score': 0,
         '--sf-primary-angle': 0,
         '--sf-torso-angle': 0
       });
@@ -508,11 +511,11 @@
     renderTelemetry(snap) {
       if (!snap) return;
 
-      const meta = snap.exercise_meta || this.engine.getActiveEvaluator().meta;
+      const meta = snap.exercise_meta ?? this.engine.getExerciseMeta?.() ?? this.engine.getActiveEvaluator().meta;
       const pAngle = Number(snap.primary_angle) || 0;
       const tAngle = snap.has_person === false ? 0 : Number(snap.torso_angle) || 0;
       const pText = pAngle > 0 ? `${Math.round(pAngle)}°` : '--°';
-      const tText = (tAngle > 0 || pAngle > 0) ? `${tAngle.toFixed(1)}°` : '--°';
+      const tText = snap.exercise === 'situp' && pAngle ? (100*tAngle).toFixed(1) + '%' : (tAngle > 0 || pAngle > 0) ? `${tAngle.toFixed(1)}°` : '--°';
 
       // 1. Telemetry & FPS
       this._setText('fpsBadge', snap.fps_badge);
@@ -540,54 +543,13 @@
       const viewGuidance = limitedPosture
         ? 'Quay ngang, giữ vai, hông và cổ chân trong khung hình để đo trục cơ thể.'
         : 'Chưa đủ dữ liệu 3D. Giữ cả hai chân trong khung hoặc quay ngang.';
-      let displayFormScore = null;
-      if (totalAttempts > 0) {
-        displayFormScore = Math.round(Number(snap.form_score ?? 100));
-      }
-
-      if (limitedDepth || limitedPosture) {
-        this._setText('formScorePct', '--%');
-        this._updateRingSlot('formScoreRing', 0, '#fbbf24');
-        this._setText('scoreTitle', 'Góc quay hạn chế');
-        this._setText('scoreDesc', viewGuidance);
-      } else if (displayFormScore === null) {
-        this._setText('formScorePct', '--%');
-        this._updateRingSlot('formScoreRing', 0, 'var(--lime, #b7f52b)');
-        this._setText('scoreTitle', 'Tiêu chí kỹ thuật của ứng dụng');
-        this._setText(
-          'scoreDesc',
-          isPushup
-            ? 'Giữ vai, hông, cổ chân và ít nhất một cánh tay trong khung hình.'
-            : 'Giữ hông, gối và bàn chân trong khung hình. Ưu tiên góc quay ngang.'
-        );
-      } else {
-        const ringColor = displayFormScore >= 85
-          ? 'var(--lime, #b7f52b)'
-          : (displayFormScore >= 70 ? '#fbbf24' : 'var(--coral, #ff5b6e)');
-        this._setText('formScorePct', `${displayFormScore}%`);
-        this._updateRingSlot('formScoreRing', displayFormScore, ringColor);
-
-        if (!snap.is_form_correct && snap.state !== 'READY') {
-          this._setText('scoreTitle', 'Cần điều chỉnh tư thế');
-          this._setText('scoreDesc', snap.feedback);
-        } else if (displayFormScore >= 90) {
-          this._setText('scoreTitle', totalAttempts > 0 ? `Xuất sắc (${snap.reps_count}/${totalAttempts} rep đạt)` : 'Trục cơ thể tối ưu');
-          this._setText(
-            'scoreDesc',
-            isPushup
-              ? `Đối xứng hai tay ước tính ${Math.round(snap.symmetry_score || 98)}%.`
-              : `Đối xứng hai chân ước tính ${Math.round(snap.symmetry_score || 98)}%.`
-          );
-        } else {
-          this._setText('scoreTitle', `Đạt yêu cầu (${snap.reps_count}/${totalAttempts} rep đạt)`);
-          this._setText(
-            'scoreDesc',
-            isPushup
-              ? meta.criteria
-              : 'Chú ý độ sâu và giữ ngực mở thẳng.'
-          );
-        }
-      }
+      const rate = totalAttempts ? Math.round(100*snap.reps_count/totalAttempts) : null;
+      this._setText('formScorePct', rate == null ? '--%' : rate + '%');
+      this._updateRingSlot('formScoreRing', rate || 0);
+      this._setText('scoreTitle', rate == null ? 'Chưa đủ dữ liệu' : snap.reps_count + '/' + totalAttempts + ' rep đạt');
+      this._setText('scoreDesc', 'Đã chấm ' + totalAttempts + '/' + (totalAttempts + unknown) + ' · ' + meta.criteria);
+      const seconds = snap.workout_seconds || 0;
+      this._setText('timer', [Math.floor(seconds/60), seconds%60].map(n => String(n).padStart(2,'0')).join(':'));
 
       // 3. Angles & Live Bars
       this._setText('primaryBadgeLabel', meta.badgePrimary);
@@ -597,7 +559,10 @@
       this._setText('primaryAngleVal', pText);
       this._setText('torsoAngleVal', tText);
 
-      if (limitedDepth) {
+      if (snap.feedback_code === "CHECK_EXERCISE") {
+        this._stylePillBadge("primaryAngleStatus","KIỂM TRA BÀI","warn");
+        this._stylePillBadge("chkDepthBadge","TẠM DỪNG","warn");
+      } else if (limitedDepth) {
         this._stylePillBadge('primaryAngleStatus', 'GÓC QUAY HẠN CHẾ', 'warn');
         this._stylePillBadge('chkDepthBadge', 'CHƯA XÁC NHẬN ĐỘ SÂU', 'warn');
       } else if (snap.is_valid_depth) {
@@ -605,7 +570,7 @@
         this._stylePillBadge('chkDepthBadge', 'ĐỘ SÂU ĐẠT CHUẨN', 'valid');
       } else if (pAngle > 0 && snap.has_person) {
         this._stylePillBadge('primaryAngleStatus', 'ĐANG ĐO', 'active');
-        this._stylePillBadge('chkDepthBadge', isPushup ? `MỤC TIÊU ≤ ${meta.validDepthMax}°` : 'MỤC TIÊU: HÔNG NGANG GỐI', 'active');
+        this._stylePillBadge('chkDepthBadge', snap.exercise !== 'squat' ? `MỤC TIÊU ≤ ${meta.validDepthMax}°` : 'MỤC TIÊU: HÔNG NGANG GỐI', 'active');
       } else {
         this._stylePillBadge('primaryAngleStatus', 'CHỜ', 'idle');
         this._stylePillBadge('chkDepthBadge', 'CHỜ ĐỘ SÂU', 'idle');
@@ -628,15 +593,14 @@
         bar.style.background = limitedPosture ? '#fbbf24' : (snap.is_form_correct ? 'var(--lime, #b7f52b)' : 'var(--coral, #ff5b6e)');
       });
 
-      // 4. Diagnostic Posture Badge
-      if (!snap.has_person || pAngle === 0) {
-        this._stylePillBadge('chkPlankBadge', isPushup ? 'TRỤC PLANK' : 'TRỤC LƯNG', 'idle');
-      } else if (limitedPosture) {
-        this._stylePillBadge('chkPlankBadge', 'CHƯA XÁC NHẬN TRỤC PLANK', 'warn');
-      } else if (snap.is_form_correct) {
-        this._stylePillBadge('chkPlankBadge', isPushup ? 'TRỤC PLANK ỔN ĐỊNH' : 'TRỤC THÂN ỔN ĐỊNH', 'valid');
+      // Display the observed secondary criterion without diagnosing from a single angle.
+      const secondary = meta.secondaryJointLabel || 'Tư thế';
+      if (!snap.has_person || !pAngle) {
+        this._stylePillBadge('chkPlankBadge', secondary, 'idle');
+      } else if (limitedPosture || snap.assessment_status==='UNASSESSABLE') {
+        this._stylePillBadge('chkPlankBadge', 'CHƯA ĐỦ DỮ LIỆU', 'warn');
       } else {
-        this._stylePillBadge('chkPlankBadge', isPushup ? 'CẢNH BÁO VÕNG LƯNG' : 'CẢNH BÁO ĐỔ LƯNG', 'warn');
+        this._stylePillBadge('chkPlankBadge', secondary, snap.is_form_correct ? 'valid' : 'warn');
       }
 
       // 5. Coach Feedback Banner (Non-destructive: preserves UI classes & uses inline SVG)
@@ -647,7 +611,12 @@
       let borderColor = 'rgba(183,245,43,0.45)';
       let tone = 'ready';
 
-      if (!snap.has_person) {
+      if (snap.feedback_code === 'TARGET_LOCK_HOLD' || snap.feedback_code === 'CHECK_EXERCISE') {
+        prefixStr = '[TẠM DỪNG]';
+        iconSvg = INLINE_ICONS.FORM_WARN;
+        tone = 'warn';
+        accentColor = '#fbbf24';
+      } else if (!snap.has_person) {
         prefixStr = '[CHỜ NGƯỜI TẬP]';
         iconSvg = INLINE_ICONS.NO_PERSON;
         accentColor = 'var(--muted, #94a3b8)';

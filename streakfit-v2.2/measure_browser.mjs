@@ -8,7 +8,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 
 const input = process.argv[2];
 const chrome = process.argv[3] || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const outputPath = process.env.STREAKFIT_BROWSER_OUTPUT || 'docs/BROWSER_SMOKE_RESULTS.json';
+const outputPath = process.env.STREAKFIT_BROWSER_OUTPUT || 'docs/browser_replay.json';
 if (!input || !existsSync(input) || !existsSync(chrome)) {
   throw new Error('Usage: node measure_browser.mjs video.mp4 [path/to/chrome.exe]');
 }
@@ -74,12 +74,16 @@ try {
   const fake = path.join(scratch, 'capture.y4m');
   const uploadClip = path.join(scratch, 'upload.mp4');
   const ffmpeg = execFileSync('python', ['-B', '-c', 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())'], { encoding: 'utf8' }).trim();
+  const slowdown = Number(process.env.STREAKFIT_SLOWDOWN || '1');
+  if (![1,2].includes(slowdown)) throw Error('Invalid slowdown');
+  const resolution = process.env.STREAKFIT_SIZE || '640:360';
+  if (!['640:360','1280:720','640:480'].includes(resolution)) throw Error('Invalid resolution');
   execFileSync(ffmpeg, [
     '-loglevel', 'error', '-y', '-i', path.resolve(input), '-an', '-t', '8',
-    '-vf', 'scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2,fps=30', '-pix_fmt', 'yuv420p', fake,
+    '-vf', `setpts=${slowdown}*PTS,scale=${resolution}:force_original_aspect_ratio=decrease,pad=${resolution}:(ow-iw)/2:(oh-ih)/2,fps=30`, '-pix_fmt', 'yuv420p', fake,
   ], { windowsHide: true });
   execFileSync(ffmpeg, [
-    '-loglevel', 'error', '-y', '-i', fake, '-t', '4', '-c:v', 'libx264', '-preset', 'ultrafast', uploadClip,
+    '-loglevel', 'error', '-y', '-i', fake, '-t', '4', '-r','10','-c:v', 'libx264', '-preset', 'ultrafast', uploadClip,
   ], { windowsHide: true });
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
@@ -109,127 +113,146 @@ try {
     return targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
   }, 'Browser page unavailable');
   client = await connect(target.webSocketDebuggerUrl);
-  await client.send('Page.navigate', { url: `${base}/api/exercises` });
-  await retry(async () => {
-    const value = await client.send('Runtime.evaluate', { expression: 'document.head && document.body && document.readyState !== "loading" && location.origin' });
-    return value.result?.value === base;
-  }, 'Browser did not reach localhost');
-
-  const browserResult = await client.send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => {
-    for (const src of ['/static/mediapipe/pose.js', '/static/core/pose_engine.js', '/static/core/ui_adapter.js']) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = src;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-    }
-    const video = document.createElement('video');
-    const canvas = document.createElement('canvas');
-    video.dataset.sfVideo = '';
-    canvas.dataset.sfCanvas = '';
-    document.body.append(video, canvas);
-    const engine = new window.StreakFitEngine({ calibrationSeconds: 1, syncWorkout: false });
-    let lockedFrames = 0, leftFrames = 0;
-    engine.on('telemetry', s => {
-      if (s.target_lock_status !== 'locked' || !engine._lockedTorso) return;
-      lockedFrames++;
-      if (engine._lockedTorso.x < video.videoWidth / video.videoHeight / 2) leftFrames++;
-    });
-    const slots = Object.fromEntries(['form_score', 'depth_status', 'plank_status'].map(name => {
-      const slot = document.createElement('span');
-      slot.dataset.sfBind = name;
-      document.body.append(slot);
-      return [name, slot];
-    }));
-    const adapter = new window.StreakFitUIAdapter(engine);
-    let cameraError = null;
-    engine.on('error', error => { cameraError = error?.message || String(error); });
-    const baseFrame = {
-      is_streaming: true, has_person: true, primary_angle: 80, torso_angle: 155,
-      is_valid_depth: true, is_form_correct: true, state: 'BOTTOM', form_score: 100,
-      reps_count: 1, invalid_reps_count: 0, target_reps: 5, progress_pct: 20,
-    };
-    adapter.renderTelemetry({ ...baseFrame, exercise: 'squat', depth_view_limited: true });
-    const limitedSquat = slots.form_score.textContent === '--%' &&
-      slots.depth_status.textContent === 'CHƯA XÁC NHẬN ĐỘ SÂU';
-    adapter.renderTelemetry({ ...baseFrame, exercise: 'pushup', form_view_limited: true });
-    const limitedPushup = slots.form_score.textContent === '--%' &&
-      slots.plank_status.textContent === 'CHƯA XÁC NHẬN TRỤC PLANK';
-    adapter.renderTelemetry({ ...baseFrame, exercise: 'squat' });
-    const clearView = slots.form_score.textContent === '100%' &&
-      slots.depth_status.textContent === 'ĐỘ SÂU ĐẠT CHUẨN';
-    if (!(limitedSquat && limitedPushup && clearView)) {
-      throw new Error('The technical score did not respect view limits');
-    }
-    const beforeStart = engine.getPerformanceReport();
-    const started = await engine.start(video, canvas);
-    const initialStatus = { started, beforeStart, camera_error: cameraError, view_feedback: { limitedSquat, limitedPushup, clearView } };
-    if (!started) return initialStatus;
-    const renderer = (() => {
-      const gl = document.createElement('canvas').getContext('webgl');
-      const debug = gl?.getExtension('WEBGL_debug_renderer_info');
-      return debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : null;
-    })();
-    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const warmupAt = performance.now();
-    for (let i = 0; i < 90; i++) {
-      const current = engine.getPerformanceReport();
-      if ((current.engine === 'webgl_gpu' || current.engine === 'wasm_cpu' || current.local_pose_error) && current.sample_count >= 3) break;
-      await wait(400);
-    }
-    const warmup = engine.getPerformanceReport();
-    const warmupSeconds = (performance.now() - warmupAt) / 1000;
-    engine.resetPerformanceCounters();
-    lockedFrames = leftFrames = 0;
-    const measurementAt = performance.now();
-    await wait(12000);
-    const settings = engine.webcamStream?.getVideoTracks()[0]?.getSettings();
-    const report = {
-      ...initialStatus, ...engine.getPerformanceReport(), user_agent: navigator.userAgent,
-      warmup_seconds: Number(warmupSeconds.toFixed(2)), warmup,
-      measurement_seconds: Number(((performance.now() - measurementAt) / 1000).toFixed(2)),
-      webgl_renderer: renderer, track_settings: {
-        width: settings?.width, height: settings?.height, frameRate: settings?.frameRate,
-      },
-      session: engine.getSessionSummary(), lockedFrames, leftFrames, camera_error: cameraError,
-    };
-    engine.stop();
-    return report;
-  })()` });
-  if (browserResult.exceptionDetails) {
-    throw new Error(browserResult.exceptionDetails.exception?.description || browserResult.exceptionDetails.text);
+  await client.send('Page.enable');
+  await client.send('Network.enable');
+  await client.send('Network.setBlockedURLs',{urls:['https://*']});
+  await client.send('Page.addScriptToEvaluateOnNewDocument',{source:`
+    window.errors=[];
+    addEventListener('error', e => errors.push(e.message));
+    addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+    console.error = (...args) => errors.push(args.join(' '));
+  `});
+  await client.send('Page.navigate', { url: base+'/demo' });
+  async function evaluate(expression) {
+    const r = await client.send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});
+    if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
   }
-  const browserReport = browserResult.result.value;
-  if (!browserReport?.started || browserReport.sample_count === 0) {
-    throw new Error(`Browser pipeline did not produce samples: ${JSON.stringify(browserReport)}`);
+  await retry(()=>evaluate('location.pathname==="/demo" && document.readyState==="complete"'), 'Demo unavailable');
+  if (process.env.STREAKFIT_SCREEN_DIR) {
+    for (const [width,height] of [[390,844],[1440,940]]) {
+      await client.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+      await pause(400);
+      const shot = await client.send('Page.captureScreenshot',{format:'png'});
+      await writeFile(path.join(process.env.STREAKFIT_SCREEN_DIR,'demo-'+width+'.png'),Buffer.from(shot.data,'base64'));
+    }
+    if (process.env.STREAKFIT_LAYOUT_ONLY) {
+      await client.send('Page.navigate',{url:base+'/annotate'});
+      await retry(()=>evaluate('location.pathname==="/annotate" && document.readyState==="complete" && document.getElementById("progress-badge").textContent.includes("105")'), 'Annotation page');
+      if ((await evaluate('errors')).length) throw Error('Annotation page errors');
+      console.log('Demo and annotation pages loaded');
+    }
   }
-  console.log('Camera benchmark:', JSON.stringify(browserReport));
-  const file = new Blob([readFileSync(uploadClip)], { type: 'video/mp4' });
-  const body = new FormData();
-  body.append('file', file, path.basename(input));
-  body.append('exercise', 'squat');
-  const upload = await fetch(`${base}/api/upload-video`, { method: 'POST', body, signal: AbortSignal.timeout(100000) });
-  const data = await upload.json();
-  const output = {
-    input: path.basename(input), camera_source: '30 FPS recorded video through Chrome fake camera', upload_excerpt_sec: 4,
-    api_exercises_status: status, upload_status: upload.status,
-    upload_success: data.success, upload_summary: data.summary || data.result?.summary || {
-      reps_count: data.reps_count, valid_reps: data.valid_reps, invalid_reps: data.invalid_reps,
-      total_reps: data.total_reps, form_score: data.form_score,
-    },
-    browser: browserReport,
-  };
-  if (!upload.ok || !data.success) throw new Error(`Video upload test failed: ${JSON.stringify(data)}`);
-  await mkdir('docs', { recursive: true });
-  await writeFile(outputPath, JSON.stringify(output, null, 2) + '\n');
-  console.log(JSON.stringify(output));
+  if (!process.env.STREAKFIT_LAYOUT_ONLY) {
+  const browserReport = await evaluate(`(async()=>{
+    const engine=window.streakFitEngine, by=id=>document.getElementById(id);
+    const check=(ok,msg)=>{if(!ok) throw Error(msg+' '+errors.join(' | '))};
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const until=async(fn,msg)=>{for(let i=0;i<150;i++){if(fn())return;await sleep(100)}check(false,msg)};
+    check(engine,'init');
+    let cards=0;
+    for(const ex of VALID_EXERCISES){
+      by('btn-studio-'+ex).click();
+      for(const result of ['PASS','FAIL','UNASSESSED']){
+        const detail={result,rep_num:++cards,min_primary_angle:85,secondary_extreme:0.12,min_elbow_angle:87,min_knee_angle:92,
+          error_code:result==='PASS'?'NONE':'OCCLUSION'};
+        engine._emit('rep',{exercise:ex,last_rep_detail:detail,rep_just_completed:true});
+        const card=by('studio-rep-list').firstElementChild;
+        card.querySelector('button').click();
+        check(card.dataset.exercise===ex && card.textContent.includes(({PASS:'ĐẠT',FAIL:'LỖI',UNASSESSED:'CHƯA CHẤM'})[result]),ex);
+        check(!/undefined|NaN/.test(card.textContent),'missing value');
+        check(card.textContent.includes(({squat:'Góc gối',pushup:'Góc khuỷu min',situp:'Nâng chân tối đa',pike_pushup:'Góc hông lớn nhất',good_morning:'Góc gối nhỏ nhất'})[ex]),'wrong metrics');
+        check(!card.lastChild.classList.contains('hidden'),'expand');
+        let sought;
+        const testCard=createExpandableRepCard({...detail,time_stamp:1.57},ex,{showTime:true,onSeek:t=>sought=t});
+        testCard.firstChild.click();
+        check(sought===1.57,'seek by timestamp');
+      }
+      check(by('studio-rep-list').children.length===3,'duplicates');
+    }
+    resetStudioMetricsUI();
+    check(!by('studio-rep-list').querySelector('button'),'reset');
+    switchStudioExercise('squat');
+    [engine.options.captureWidth,engine.options.captureHeight]='${resolution}'.split(':').map(Number);
+    by('btn-camera-toggle').click();
+    await until(()=>engine.lastTelemetry?.landmarks?.[23],'webcam '+by('studio-feedback-text').textContent);
+    await sleep(7500);
+    if (engine.lastTelemetry?.target_lock_status==='relock_required') {
+      engine.relockTarget();
+      await until(()=>engine.lastTelemetry?.target_lock_status==='locked','relock');
+      await sleep(4500);
+    }
+    const stats=engine.stats;
+    check(stats.samples.some(s=>s.lock==='locked'),'no lock');
+    const live={cards:by('studio-rep-list').querySelectorAll('button').length, fps:engine.lastTelemetry.fps,
+      width:stats.samples[0].width,height:stats.samples[0].height,drawn:stats.drawn,skipped:stats.skipped};
+    for(const key of ['ms','inference_ms','math_ms']){
+      const a=stats.samples.map(s=>s[key]).sort((x,y)=>x-y);
+      live[key]={median:a[Math.floor(a.length/2)],p95:a[Math.ceil(a.length*.95)-1]};
+    }
+    live.locks=Object.fromEntries([...new Set(stats.samples.map(s=>s.lock))].map(k=>[k,stats.samples.filter(s=>s.lock===k).length]));
+    check(live.cards>0,'No Squat event '+JSON.stringify(live));
+    check(stats.samples.every(s=>Math.abs(s.width/s.height-by('studio-webcam').videoWidth/by('studio-webcam').videoHeight)<.01),'aspect');
+    check(getComputedStyle(by('studio-canvas')).transform===getComputedStyle(by('studio-webcam')).transform,'mirror');
+    check(by('studio-canvas').width===by('studio-webcam').videoWidth,'canvas');
+    const old=engine.lastTelemetry;
+    engine.resetSession();
+    engine.ws.onmessage({data:JSON.stringify(old)});
+    check(!by('studio-rep-list').querySelector('button') && !engine.lastTelemetry,'late result');
+    for(const id of VALID_EXERCISES.slice(1)){
+      switchStudioExercise(id);
+      await until(()=>engine.lastTelemetry?.exercise===id,'switch '+id);
+      check(!by('studio-rep-list').querySelector('button'),'stale rep');
+    }
+    await toggleStudioWebcam();
+    check(!engine.isStreaming,'off');
+    await toggleStudioWebcam();
+    await until(()=>engine.lastTelemetry,'restart');
+    engine.ws.close();
+    await until(()=>!engine.isStreaming,'disconnect');
+    await toggleStudioWebcam();
+    await until(()=>engine.lastTelemetry,'reconnect');
+    switchView('benchmarks');
+    check(!engine.isStreaming && !by('studio-webcam').srcObject,'stop');
+    check(!errors.length,'client errors');
+    return {live,cards,errors};
+  })()`);
+  const uploads={};
+  const verifyUploads = process.env.STREAKFIT_LIVE_ONLY !== '1';
+  if (verifyUploads) for(const ex of ['squat','pushup','situp','pike_pushup','good_morning']){
+    const body=new FormData();
+    body.append('file',new Blob([await readFile(uploadClip)],{type:'video/mp4'}),'sample.mp4');
+    body.append('exercise',ex);
+    const res=await fetch(base+'/api/upload-video',{method:'POST',body,signal:AbortSignal.timeout(120000)});
+    const data=await res.json();
+    if(!res.ok || data.exercise_type!==ex)throw Error(JSON.stringify(data));
+    const media=Buffer.from(await (await fetch(base+data.video_url)).arrayBuffer());
+    if(!media.includes('avc1')) throw Error('H264 '+ex);
+    const seek=await evaluate(`(async()=>{
+      const data=${JSON.stringify(data)};
+      displayBenchmarkResults(data);
+      const video=document.getElementById('bench-result-video');
+      await new Promise((ok,fail)=>{video.onloadedmetadata=ok;video.onerror=()=>fail(Error('decode'))});
+      const card=document.querySelector('#bench-timeline-list [data-exercise]');
+      if(card){
+        card.firstElementChild.click();
+        if(Math.abs(video.currentTime-data.summary.rep_details[0].time_stamp)>.1)throw Error('seek');
+        video.pause();
+      }
+      if(errors.length)throw Error(errors.join(' | '));
+      return Boolean(card);
+    })()`);
+    uploads[ex]={codec:'avc1',seek,summary:data.summary};
+  }
+  const output={input:path.basename(input),source:'Chrome fake camera /demo',resolution,slowdown,browser:browserReport,uploads};
+  await writeFile(outputPath,JSON.stringify(output,null,2)+'\n');
+  console.log(JSON.stringify(output.browser));
+  }
 } finally {
   client?.close();
   for (const process of processes.reverse()) process.kill();
-  await pause(400);
+  await pause(1200);
   if (path.dirname(path.resolve(scratch)) === path.resolve(tmpdir()) && path.basename(scratch).startsWith('streakfit-browser-')) {
-    await rm(scratch, { recursive: true, force: true, maxRetries: 2 }).catch(error => console.warn(error.message));
+    await rm(scratch, { recursive: true, force: true, maxRetries: 6 }).catch(error => console.warn(error.message));
   }
 }

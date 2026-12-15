@@ -26,8 +26,8 @@ class PushupEvaluator(BaseExercise):
     - Chống gian lận đa tầng (Anti-Cheat Posture & Wrist Floor-Anchor).
     - Đồng bộ 100% tham số & máy trạng thái 5 pha với lõi WebGL JS.
     """
-    def __init__(self, *, posture_mode="elapsed", scaled_wrist_guard=True, observe_ascent=True, knee_extension_guard=True):
-        super().__init__(name="Push-up", exercise_id="pushup")
+    def __init__(self, *, posture_mode="elapsed", scaled_wrist_guard=True, observe_ascent=True, knee_extension_guard=True, counter_mode="fsm"):
+        super().__init__(name="Push-up", exercise_id="pushup", counter_mode=counter_mode)
         self.cfg = BIOMECHANICS_CONFIG["pushup"]
         if posture_mode not in {"frames", "elapsed"}:
             raise ValueError(f"Unknown posture mode: {posture_mode}")
@@ -91,6 +91,8 @@ class PushupEvaluator(BaseExercise):
         self._posture_sample = None
         self._knee_flexion_sample = None
         self.knee_flexion_detected = False
+        self.posture_sag_frames = 0
+        self.posture_pike_frames = 0
 
     def _observe_posture(self, timestamp, angle):
         self.down_frames += 1
@@ -268,20 +270,30 @@ class PushupEvaluator(BaseExercise):
         l_plank_ok = all(p and p[4] >= p_vis for p in (l_sh, l_hip, l_an))
         r_plank_ok = all(p and p[4] >= p_vis for p in (r_sh, r_hip, r_an))
         has_full_plank_chain = ankle_chain_visible = False
+        plank_pts = None
         if left_vis >= right_vis and l_plank_ok:
+            plank_pts = (l_sh, l_hip, l_lower)
             body_angle = calculate_angle_2d((l_sh[0], l_sh[1]), (l_hip[0], l_hip[1]), (l_lower[0], l_lower[1]))
             has_full_plank_chain = True
             ankle_chain_visible = l_lower is l_an and l_sh[4] >= p_vis
         elif r_plank_ok:
+            plank_pts = (r_sh, r_hip, r_lower)
             body_angle = calculate_angle_2d((r_sh[0], r_sh[1]), (r_hip[0], r_hip[1]), (r_lower[0], r_lower[1]))
             has_full_plank_chain = True
             ankle_chain_visible = r_lower is r_an and r_sh[4] >= p_vis
         elif l_plank_ok:
+            plank_pts = (l_sh, l_hip, l_lower)
             body_angle = calculate_angle_2d((l_sh[0], l_sh[1]), (l_hip[0], l_hip[1]), (l_lower[0], l_lower[1]))
             has_full_plank_chain = True
             ankle_chain_visible = l_lower is l_an and l_sh[4] >= p_vis
         else:
             body_angle = 175.0
+
+        hip_is_pike = False
+        if plank_pts is not None and abs(plank_pts[2][0] - plank_pts[0][0]) > 1e-3:
+            sh_p, hip_p, low_p = plank_pts
+            line_y = sh_p[1] + (low_p[1] - sh_p[1]) * ((hip_p[0] - sh_p[0]) / (low_p[0] - sh_p[0]))
+            hip_is_pike = hip_p[1] < line_y
 
         self.current_elbow_angle = elbow_angle
         self.current_primary_angle = elbow_angle
@@ -436,6 +448,31 @@ class PushupEvaluator(BaseExercise):
             self.feedback_code = "READY"
             return True
 
+        if self.counter_mode == "simple_threshold":
+            completed, min_ang = self._step_simple_threshold(elbow_angle, cfg["down_enter_angle"])
+            if completed:
+                self.last_rep_time = now
+                rep_num = len(self.rep_details) + 1
+                is_pass = cfg["valid_depth_min"] <= min_ang <= cfg["valid_depth_max"]
+                if is_pass:
+                    self.reps_count += 1
+                    self.feedback_message = f"Rep {self.reps_count} đạt (Simple Threshold)."
+                    self.feedback_code = "REP_VALID"
+                    self.is_form_correct = True
+                    detail = {"rep_num": rep_num, "result": "PASS", "verdict": "VALID", "error_code": "NONE"}
+                else:
+                    self.invalid_reps += 1
+                    self.feedback_message = "Chưa đủ độ sâu (Simple Threshold)."
+                    self.feedback_code = "FORM_WARN"
+                    self.is_form_correct = False
+                    detail = {"rep_num": rep_num, "result": "FAIL", "verdict": "FAULT", "error_code": "SHALLOW_DEPTH"}
+                detail.update({"min_elbow_angle": round(min_ang, 1), "time_stamp": round(now, 2), "feedback": self.feedback_message})
+                self.rep_details.append(detail)
+                self.last_rep_detail = detail
+                self.rep_just_completed = True
+                self._update_overall_form_score()
+            return self.is_form_correct
+
         # 6. Máy trạng thái hữu hạn 5 pha (5-State Hysteresis FSM)
         if self.state in ("IDLE", "READY"):
             if elbow_angle >= cfg["lockout_angle"]:
@@ -477,7 +514,11 @@ class PushupEvaluator(BaseExercise):
 
             has_sagging = (not self.is_front_view) and has_full_plank_chain and body_angle < cfg["plank_body_min_angle"]
             if has_sagging:
-                err = "Engage core, avoid sagging hips!"
+                if hip_is_pike:
+                    self.posture_pike_frames += 1
+                else:
+                    self.posture_sag_frames += 1
+                err = "Hips too high (pike)!" if hip_is_pike else "Engage core, avoid sagging hips!"
                 if err not in self.current_errors:
                     self.current_errors.append(err)
                 self.is_form_correct = False
@@ -597,12 +638,18 @@ class PushupEvaluator(BaseExercise):
                         }
                     elif posture_failed or self.knee_flexion_detected:
                         knee_failure = not posture_failed and self.knee_flexion_detected
-                        reason = "Sustained knee flexion" if knee_failure else "Sagging hips / Arched back"
+                        is_pike = not knee_failure and self.posture_pike_frames > self.posture_sag_frames
+                        reason = (
+                            "Sustained knee flexion"
+                            if knee_failure
+                            else ("Hips too high (pike)" if is_pike else "Sagging hips / Arched back")
+                        )
                         self.invalid_reps += 1
                         self.all_errors_history.append(reason)
                         self.feedback_message = (
                             "Giữ gối duỗi khi thực hiện push-up chuẩn."
-                            if knee_failure else "Lưng võng! Giữ thẳng người."
+                            if knee_failure
+                            else ("Nhổng hông quá cao! Giữ thẳng thân người." if is_pike else "Lưng võng! Giữ thẳng người.")
                         )
                         self.hud_message = f"Rep {rep_num} FAIL: {reason}"
                         self.feedback_code = "FORM_WARN"
@@ -610,7 +657,7 @@ class PushupEvaluator(BaseExercise):
                         detail = {
                             "rep_num": rep_num,
                             "result": "FAIL",
-                            "error_code": "KNEE_FLEXION" if knee_failure else "HIP_SAG",
+                            "error_code": "KNEE_FLEXION" if knee_failure else ("HIP_PIKE" if is_pike else "HIP_SAG"),
                             "reason": reason,
                             "min_elbow_angle": round(self.min_elbow_angle, 1),
                             "min_body_angle": round(self.min_body_angle, 1),
@@ -641,6 +688,12 @@ class PushupEvaluator(BaseExercise):
 
                     if detail["result"] != "PASS":
                         detail.pop("quality", None)
+                    detail["verdict"] = "VALID" if detail["result"] == "PASS" else ("UNASSESSABLE" if detail["result"] == "UNASSESSED" else "FAULT")
+                    detail["error_codes"] = [code for code, failed in (
+                        ("SHALLOW_DEPTH", shallow_depth),
+                        ("HIP_PIKE" if self.posture_pike_frames > self.posture_sag_frames else "HIP_SAG", posture_failed),
+                        ("KNEE_FLEXION", self.knee_flexion_detected)) if failed]
+                    detail["unobserved"] = [] if posture_assessed else ["HIP_SAG", "HIP_PIKE"]
                     detail["posture_assessed"] = posture_assessed
                     detail["posture_error_ratio"] = round(worst_ratio, 4)
                     detail["posture_observed_sec"] = round(self.posture_observed_sec, 3)

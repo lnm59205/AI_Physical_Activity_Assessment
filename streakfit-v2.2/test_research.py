@@ -44,7 +44,7 @@ def test_sagging_at_multiple_rates():
         assert [r["error_code"] for r in result["rep_details"]] == ["HIP_SAG", "HIP_SAG"]
 
 
-def test_view_advisory_keeps_valgus_results():
+def test_front_view_cannot_establish_valgus():
     frames, _, _, _, _ = _generate_synthetic_sequence("squat_valgus")
     ev = SquatEvaluator()
     warnings = 0
@@ -55,7 +55,8 @@ def test_view_advisory_keeps_valgus_results():
             assert not packet["is_valid_depth"]
         warnings += packet["feedback_code"] == "SQUAT_VIEW_LIMITED"
     assert warnings > 0
-    assert ev.invalid_reps == 3
+    assert ev.invalid_reps == 0 and ev.unassessed_reps == 3
+    assert all("KNEE_VALGUS" in rep["unobserved"] for rep in ev.rep_details)
     ev.evaluate(None, (720, 1280, 3), 10)
     assert not ev.to_telemetry_dict(has_person=False)["depth_view_limited"]
 
@@ -252,7 +253,7 @@ if __name__ == "__main__":
     for test in (
         test_timestamp_matching,
         test_squat_does_not_change_verdict_when_world_points_drop_at_lockout, test_posture_clock, test_sagging_at_multiple_rates,
-        test_view_advisory_keeps_valgus_results, test_pushup_view_advisory_when_ankles_are_hidden,
+        test_front_view_cannot_establish_valgus, test_pushup_view_advisory_when_ankles_are_hidden,
         test_world_squat_angle_obeys_visibility, test_scaled_wrist_requires_consecutive_evidence,
         test_research_knee_guard_requires_sustained_visible_flexion,
         test_step_clears_only_moving_foot, test_squat_depth_evidence, test_squat_heel_rise_requires_visible_continuous_motion,

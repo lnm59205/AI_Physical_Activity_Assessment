@@ -1,0 +1,7177 @@
+{
+  "status": "PRELIMINARY",
+  "cached_test_videos": 16,
+  "excluded": [
+    {
+      "video": "S01_squat_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S01_squat_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S01_pushup_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S01_pushup_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_squat_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_squat_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_pushup_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_pushup_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S03_squat_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S03_squat_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S03_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S03_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_squat_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_squat_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_squat_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_squat_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_squat_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_squat_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S07_squat_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S07_squat_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S07_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S07_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S08_squat_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S08_squat_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S08_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S08_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S01_situp_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S01_situp_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S01_pike_pushup_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S01_pike_pushup_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S01_good_morning_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S01_good_morning_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_situp_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_situp_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_pike_pushup_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_pike_pushup_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_good_morning_90_side",
+      "reason": "calibration"
+    },
+    {
+      "video": "S02_good_morning_45_oblique",
+      "reason": "calibration"
+    },
+    {
+      "video": "S03_situp_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S03_situp_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S03_pike_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S03_pike_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S03_good_morning_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S03_good_morning_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_situp_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_situp_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_pike_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_pike_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_good_morning_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S04_good_morning_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_situp_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_situp_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_pike_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_pike_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_good_morning_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S05_good_morning_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_situp_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_situp_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_pike_pushup_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_pike_pushup_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_good_morning_90_side",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "S06_good_morning_45_oblique",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_01_squat_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_02_squat_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_03_squat_frontal_0",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_04_squat_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_05_pushup_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_06_pushup_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_07_pushup_frontal_0",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_08_pushup_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_09_situp_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_10_situp_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_11_situp_frontal_0",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_12_pike_pushup_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_13_pike_pushup_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_14_pike_pushup_frontal_0",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_15_good_morning_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_16_good_morning_occluded",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_17_good_morning_frontal_0",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_18_squat_non_exercise",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_19_pushup_non_exercise",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "EXC_20_situp_non_exercise",
+      "reason": "unverified/unlabeled"
+    },
+    {
+      "video": "qevd_0019_pushup",
+      "reason": "unverified/unlabeled"
+    }
+  ],
+  "events": [
+    {
+      "video": "squat_diag_m1_6_7",
+      "seconds": 7.075,
+      "provenance": {
+        "video_sha256": "a3cd5a56997c112e650bafde1d5cbec4b5a3266578a11cb1272218ea313313db",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "UNASSESSABLE": 3,
+        "FAULT": 7
+      },
+      "predictions": [
+        {
+          "time_sec": 1.8,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 3.3333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 4.8,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 6.2667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 7.7667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 9.4333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 11.6333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 13.0667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 14.6,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 18.2,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "seconds": 5.188,
+      "provenance": {
+        "video_sha256": "8986b0594e5437b634c9bdd090704f1ddd3e2dffab634c696157f6799998dcaf",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "UNASSESSABLE": 6,
+        "FAULT": 5,
+        "VALID": 3
+      },
+      "predictions": [
+        {
+          "time_sec": 3.1333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 4.4333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 5.9333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 7.3,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.9,
+          "faults": [],
+          "unobserved": [],
+          "reason": "Lần 1 đạt. Đủ độ sâu.",
+          "depth_method": "diagonal_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 10.3667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 11.9667,
+          "faults": [],
+          "unobserved": [],
+          "reason": "Lần 2 đạt. Đủ độ sâu.",
+          "depth_method": "diagonal_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 13.3,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 14.8667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 16.4,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 18.1667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 19.6667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 21.2667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 22.9667,
+          "faults": [],
+          "unobserved": [],
+          "reason": "Lần 3 đạt. Đủ độ sâu.",
+          "depth_method": "diagonal_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        }
+      ]
+    },
+    {
+      "video": "squat_diag_m3_12_0",
+      "seconds": 3.817,
+      "provenance": {
+        "video_sha256": "e9942471cb738ca8cbe0a25ac657c6d18a4cd7fde0c8d8fbb46580215aaa4157",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "UNASSESSABLE": 11,
+        "VALID": 1
+      },
+      "predictions": [
+        {
+          "time_sec": 1.8333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 3.3333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 4.8,
+          "faults": [],
+          "unobserved": [],
+          "reason": "Lần 1 đạt. Đủ độ sâu.",
+          "depth_method": "diagonal_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 6.2667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 7.7667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 9.2667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 10.7333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 12.2,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 13.6333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 15.0667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 16.5333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 17.9667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        }
+      ]
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "seconds": 3.317,
+      "provenance": {
+        "video_sha256": "4cd6d0e7bdd3a17034bc8c8cdc61d88ecc8113ef125e50a1aa251db92ab57ba8",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "FAULT": 7,
+        "UNASSESSABLE": 1
+      },
+      "predictions": [
+        {
+          "time_sec": 1.9667,
+          "faults": [
+            "forward_lean"
+          ],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Rep 1 FAILED: Lung gap qua muc (49.9 deg). Giu nguc thang.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "forward_lean",
+          "raw_error_code": "TORSO_LEAN"
+        },
+        {
+          "time_sec": 4.6333,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 7.3667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 8.6333,
+          "faults": [
+            "forward_lean",
+            "heel_rise"
+          ],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Rep 4 FAILED: Lung gap qua muc (48.2 deg). Giu nguc thang.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "forward_lean",
+          "raw_error_code": "TORSO_LEAN"
+        },
+        {
+          "time_sec": 10.0333,
+          "faults": [
+            "forward_lean"
+          ],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Rep 5 FAILED: Lung gap qua muc (50.2 deg). Giu nguc thang.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "forward_lean",
+          "raw_error_code": "TORSO_LEAN"
+        },
+        {
+          "time_sec": 12.0,
+          "faults": [
+            "forward_lean"
+          ],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Rep 6 FAILED: Lung gap qua muc (49.7 deg). Giu nguc thang.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "forward_lean",
+          "raw_error_code": "TORSO_LEAN"
+        },
+        {
+          "time_sec": 15.9333,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 17.2667,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "seconds": 3.43,
+      "provenance": {
+        "video_sha256": "9aadd9be9d6e21ced39bf3898602cc821f2461cb33a08721387ffdb38bdf020d",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "UNASSESSABLE": 9,
+        "FAULT": 3
+      },
+      "predictions": [
+        {
+          "time_sec": 1.9667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 3.2333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 4.5667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 5.9,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 7.3333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.6,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 9.9,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 11.1667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 12.5333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 13.9333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 15.3,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 16.7,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        }
+      ]
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "seconds": 3.144,
+      "provenance": {
+        "video_sha256": "e8e586f0bedd5f5da1e4c14ed2c9b6d5d807f24715e9b074350551f7207133c5",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "FAULT": 8,
+        "VALID": 2,
+        "UNASSESSABLE": 2
+      },
+      "predictions": [
+        {
+          "time_sec": 2.2,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 3.6333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 5.1667,
+          "faults": [],
+          "unobserved": [
+            "heel_rise"
+          ],
+          "reason": "Lần 1 đạt. Đủ độ sâu.",
+          "depth_method": "diagonal_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 6.6,
+          "faults": [],
+          "unobserved": [
+            "heel_rise"
+          ],
+          "reason": "Lần 2 đạt. Đủ độ sâu.",
+          "depth_method": "diagonal_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 8.0333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 9.4667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "diagonal_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 10.6,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 11.8,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 13.0333,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 14.2667,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 15.5,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 16.8667,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "diagonal_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "seconds": 3.966,
+      "provenance": {
+        "video_sha256": "fc1c4da0da466d63e91beb97cc6294ddef6e41d26d34d771189107d0adeebb9a",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "FAULT": 4,
+        "UNASSESSABLE": 7,
+        "VALID": 1
+      },
+      "predictions": [
+        {
+          "time_sec": 1.7333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 3.3,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 4.8667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 6.3333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 7.7667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 9.2,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 10.7667,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 12.4,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Lần 1 đạt. Đủ độ sâu.",
+          "depth_method": "front_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 14.1,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 15.6667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 19.9333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 21.6,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        }
+      ]
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "seconds": 4.67,
+      "provenance": {
+        "video_sha256": "e1f01633e4010b63430a34b65f6a2a8faebcffb5aeef8ef64942f0d555f4b1bf",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "FAULT": 2
+      },
+      "predictions": [
+        {
+          "time_sec": 19.7,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 21.0667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "seconds": 4.14,
+      "provenance": {
+        "video_sha256": "f393d8c320ee052dac929dd1dbee03c3099aa5817cfd366fc96f5386ca6d6743",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "FAULT": 11,
+        "UNASSESSABLE": 1
+      },
+      "predictions": [
+        {
+          "time_sec": 1.4667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 2.9333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 4.2667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 5.7,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        },
+        {
+          "time_sec": 7.1667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.6,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 10.0333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 11.5667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 13.1,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 14.6667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 16.2667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 17.9333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "seconds": 3.777,
+      "provenance": {
+        "video_sha256": "5632acc7bd6880c1d50433a2f0012b0d7f42b4362a6a3a6df2a5395921b0face",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "FAULT": 5
+      },
+      "predictions": [
+        {
+          "time_sec": 2.8,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 5.6667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 7.2333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.7667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 16.6667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "seconds": 2.995,
+      "provenance": {
+        "video_sha256": "6896b22c640468309a485d751042d3f52c9ef1a0f310fcfc3a1ad1d1e650e8ef",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "VALID": 6,
+        "FAULT": 5,
+        "UNASSESSABLE": 1
+      },
+      "predictions": [
+        {
+          "time_sec": 1.7333,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Lần 1 đạt. Đủ độ sâu.",
+          "depth_method": "front_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 3.0667,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Lần 2 đạt. Đủ độ sâu.",
+          "depth_method": "front_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 4.4667,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Lần 3 đạt. Đủ độ sâu.",
+          "depth_method": "front_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 5.7,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 7.1,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.8,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Lần 4 đạt. Đủ độ sâu.",
+          "depth_method": "front_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 10.1,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 11.6333,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Lần 5 đạt. Đủ độ sâu.",
+          "depth_method": "front_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 13.2,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 14.7333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 16.4,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Lần 6 đạt. Đủ độ sâu.",
+          "depth_method": "front_3d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 17.9333,
+          "faults": [],
+          "unobserved": [
+            "shallow_squat",
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+          "depth_method": "front_3d",
+          "verdict": "UNASSESSABLE",
+          "fault": null,
+          "raw_error_code": "DEPTH_UNCERTAIN"
+        }
+      ]
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "seconds": 4.537,
+      "provenance": {
+        "video_sha256": "ba899a26d5b64395a0f18d663b6475cbf1f2fd8c0b6170b78780fa49bc44b5c7",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "FAULT": 12
+      },
+      "predictions": [
+        {
+          "time_sec": 1.6667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 3.3333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 4.9,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 6.4667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.0667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 9.7,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 11.2667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 12.8333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 14.4,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 16.0667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 17.6,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 19.3667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus",
+            "heel_rise"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "front_3d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "seconds": 3.755,
+      "provenance": {
+        "video_sha256": "c4a02a1b5cb04b8cb12cd9faea0e6641a35982580c82fbc60b17b8794c703b0b",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "FAULT": 12
+      },
+      "predictions": [
+        {
+          "time_sec": 1.5,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 2.9333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 4.4,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 5.8333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 7.3,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.7333,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 10.2667,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 11.8333,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 13.4,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 15.0333,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 16.7333,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 18.5,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "seconds": 2.485,
+      "provenance": {
+        "video_sha256": "72070ac070bef5ead67f3093904212c11891ece0f5d74761e46e75cc516d09dd",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "VALID": 1,
+        "FAULT": 9
+      },
+      "predictions": [
+        {
+          "time_sec": 1.4333,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Lần 1 đạt. Đủ độ sâu.",
+          "depth_method": "image_2d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 2.7667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 4.1333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 5.5333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 6.9,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.3,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 9.7,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 11.1333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 12.6667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 16.7,
+          "faults": [
+            "shallow_squat",
+            "forward_lean"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "seconds": 7.653,
+      "provenance": {
+        "video_sha256": "57f4f99ab870f95f4d2b1dcf5cbfe01f306edad644a88f7f9735f5e647c5f5a8",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 0,
+        "end": null,
+        "rotate": false,
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0
+      },
+      "counts": {
+        "VALID": 1,
+        "FAULT": 10
+      },
+      "predictions": [
+        {
+          "time_sec": 1.5333,
+          "faults": [],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Lần 1 đạt. Đủ độ sâu.",
+          "depth_method": "image_2d",
+          "verdict": "VALID",
+          "fault": null,
+          "raw_error_code": "NONE"
+        },
+        {
+          "time_sec": 2.8667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 4.1667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 5.5333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 6.9333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 8.3667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 9.7667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 11.1333,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 12.5667,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 14.0,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        },
+        {
+          "time_sec": 15.5,
+          "faults": [
+            "shallow_squat"
+          ],
+          "unobserved": [
+            "knee_valgus"
+          ],
+          "reason": "Chưa đủ độ sâu. Hông vẫn cao hơn gối.",
+          "depth_method": "image_2d",
+          "verdict": "FAULT",
+          "fault": "shallow_squat",
+          "raw_error_code": "SHALLOW_DEPTH"
+        }
+      ]
+    },
+    {
+      "video": "qevd_0009_pushup",
+      "seconds": 3.167,
+      "provenance": {
+        "video_sha256": "b7564ac46534278f296b075ef0a4a6b17684021edac31ddf48005859b2d20239",
+        "model_sha256": "e9a5c5cb17f736fafd4c2ec1da3b3d331d6edbe8a0d32395855aeb2cdfd64b9f",
+        "config_sha256": "86180d19b1d763c2e675dbbee2b1e25481c3a0b94fd0e478a10f504527441712",
+        "mediapipe": "0.10.21",
+        "smooth": true,
+        "target_lock": true,
+        "complexity": 1,
+        "start": 83.0,
+        "end": 100.3,
+        "rotate": true,
+        "width": 360,
+        "height": 640,
+        "fps": 30.0
+      },
+      "counts": {},
+      "predictions": []
+    }
+  ],
+  "signals": [
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 3.6123496186612205,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 3.6123496186612205,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 3.6123496186612205,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 3.737545986339162,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 3.737545986339162,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 3.737545986339162,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 4.589425463710738,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 4.589425463710738,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 4.589425463710738,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 2.096952384372515,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 2.096952384372515,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 2.096952384372515,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 3.801896711465369,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 3.801896711465369,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 3.801896711465369,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 3.87766037708307,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 3.87766037708307,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 3.87766037708307,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 2.4655316168822807,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 2.4655316168822807,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 2.4655316168822807,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 5.35607132140714,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 5.35607132140714,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 5.35607132140714,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 3.0351680180772846,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 3.0351680180772846,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 3.0351680180772846,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 13,
+      "mode": "none",
+      "jitter": 4.104253113176776,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 13,
+      "mode": "ema",
+      "jitter": 4.104253113176776,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m1_6_7",
+      "rep": 13,
+      "mode": "one_euro",
+      "jitter": 4.104253113176776,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 3.062016646908688,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 3.062016646908688,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 3.062016646908688,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 2.7263528751795882,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 2.7263528751795882,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 2.7263528751795882,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 3.0717770025651876,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 3.0717770025651876,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 3.0717770025651876,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 3.424477398749401,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 3.424477398749401,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 3.424477398749401,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 4.0109492998184715,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 4.0109492998184715,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 4.0109492998184715,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 3.5691993042514962,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 3.5691993042514962,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 3.5691993042514962,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 4.306291483569522,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 4.306291483569522,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 4.306291483569522,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 14,
+      "mode": "none",
+      "jitter": 4.216520795519406,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 14,
+      "mode": "ema",
+      "jitter": 4.216520795519406,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m2_8_6",
+      "rep": 14,
+      "mode": "one_euro",
+      "jitter": 4.216520795519406,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m3_12_0",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 3.492090187488151,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m3_12_0",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 3.492090187488151,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m3_12_0",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 3.492090187488151,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 3.1077043113778586,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 3.1077043113778586,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 3.1077043113778586,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 5.746665699922581,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 5.746665699922581,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 5.746665699922581,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 5.119703471526802,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 5.119703471526802,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 5.119703471526802,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 5.967690787342563,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 5.967690787342563,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 5.967690787342563,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 6.016857271746722,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 6.016857271746722,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 6.016857271746722,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 4.7148700936505135,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 4.7148700936505135,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 4.7148700936505135,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 4.7958905364630535,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 4.7958905364630535,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 4.7958905364630535,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 3.3449962630771357,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 3.3449962630771357,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 3.3449962630771357,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 5.142188761914321,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 5.142188761914321,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 5.142188761914321,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 5.674980652425645,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 5.674980652425645,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 5.674980652425645,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 3.432790063351909,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 3.432790063351909,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_m4_5_7",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 3.432790063351909,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 4.613405847474676,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 4.613405847474676,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 4.613405847474676,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 3.159738496841319,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 3.159738496841319,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 3.159738496841319,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 4.382116061501637,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 4.382116061501637,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w1_9_3",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 4.382116061501637,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 2.889093758447109,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 2.889093758447109,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 2.889093758447109,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 4.327554421694459,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 4.327554421694459,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 4.327554421694459,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 3.998405932368548,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 3.998405932368548,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 3.998405932368548,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 3.5596699285186526,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 3.5596699285186526,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 3.5596699285186526,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 3.1875677616788187,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 3.1875677616788187,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 3.1875677616788187,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 3.3739760351422596,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 3.3739760351422596,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 3.3739760351422596,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 3.4576003239240993,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 3.4576003239240993,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 3.4576003239240993,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 3.4497584456499752,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 3.4497584456499752,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 3.4497584456499752,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 3.0594584021172313,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 3.0594584021172313,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 3.0594584021172313,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 3.028736245242103,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 3.028736245242103,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_diag_w2_5_7",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 3.028736245242103,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 3.4401402903648153,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 3.4401402903648153,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 3.4401402903648153,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.4208334892364465,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 2.4208334892364465,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 2.4208334892364465,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 3.7550269336886593,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 3.7550269336886593,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 3.7550269336886593,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 2.7442008486756855,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 2.7442008486756855,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 2.7442008486756855,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 2.5826730338933666,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 2.5826730338933666,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 2.5826730338933666,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 2.3566827296800206,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 2.3566827296800206,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m1_9_4",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 2.3566827296800206,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 3.3135440947850863,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 3.3135440947850863,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 3.3135440947850863,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.825125365949863,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 2.825125365949863,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 2.825125365949863,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 3.374132885242183,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 3.374132885242183,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 3.374132885242183,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 3.2034967308158446,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 3.2034967308158446,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 3.2034967308158446,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 2.5404980682501197,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 2.5404980682501197,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 2.5404980682501197,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 3.0457504403153006,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 3.0457504403153006,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 3.0457504403153006,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 2.5418622759282714,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 2.5418622759282714,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 2.5418622759282714,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 2.8750733054355186,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 2.8750733054355186,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 2.8750733054355186,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 2.4919435404309733,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 2.4919435404309733,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 2.4919435404309733,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 2.457758516021645,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 2.457758516021645,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 2.457758516021645,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 2.902933219451617,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 2.902933219451617,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 2.902933219451617,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 3.8540606876103825,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 3.8540606876103825,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 3.8540606876103825,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 13,
+      "mode": "none",
+      "jitter": 2.6913315117470127,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 13,
+      "mode": "ema",
+      "jitter": 2.6913315117470127,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m2_13_0",
+      "rep": 13,
+      "mode": "one_euro",
+      "jitter": 2.6913315117470127,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 3.6515317622234003,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 3.6515317622234003,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 3.6515317622234003,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.7032387981826558,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 2.7032387981826558,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 2.7032387981826558,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 3.4002941049268087,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 3.4002941049268087,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 3.4002941049268087,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 3.9612759708297487,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 3.9612759708297487,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 3.9612759708297487,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 3.5935706476984755,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 3.5935706476984755,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 3.5935706476984755,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 3.7390816663075284,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 3.7390816663075284,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 3.7390816663075284,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 3.4074784065213244,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 3.4074784065213244,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 3.4074784065213244,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 3.254662207811514,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 3.254662207811514,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 3.254662207811514,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 3.3849873758824782,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 3.3849873758824782,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 3.3849873758824782,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 2.8414569416094286,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 2.8414569416094286,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 2.8414569416094286,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 3.6859966669235384,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 3.6859966669235384,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m3_9_3",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 3.6859966669235384,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 3.7093126047827227,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 3.7093126047827227,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 3.7093126047827227,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.8135225413899008,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 2.8135225413899008,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 2.8135225413899008,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 3.2637563118526285,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 3.2637563118526285,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 3.2637563118526285,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 3.2228472172981664,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 3.2228472172981664,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 3.2228472172981664,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 3.0622171564151817,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 3.0622171564151817,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 3.0622171564151817,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 2.9689622500303487,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 2.9689622500303487,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 2.9689622500303487,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 6.013001785813008,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 6.013001785813008,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 6.013001785813008,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 7.509213852523233,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 7.509213852523233,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 7.509213852523233,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 6.4603154470718875,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 6.4603154470718875,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 6.4603154470718875,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 5.207641969617431,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 5.207641969617431,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 5.207641969617431,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 3.4270661809623193,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 3.4270661809623193,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 3.4270661809623193,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 2.40387944032898,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 2.40387944032898,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_m4_6_6",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 2.40387944032898,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 2.987065138147291,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 2.987065138147291,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 2.987065138147291,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.548332788314745,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 2.548332788314745,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 2.548332788314745,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 2.995526968361626,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 2.995526968361626,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 2.995526968361626,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 2.6656473277002846,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 2.6656473277002846,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 2.6656473277002846,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 3.1065234273827795,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 3.1065234273827795,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 3.1065234273827795,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 3.1632703124721204,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 3.1632703124721204,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 3.1632703124721204,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 3.4828149534536026,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 3.4828149534536026,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 3.4828149534536026,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 2.605138035891094,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 2.605138035891094,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 2.605138035891094,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 3.144620225661017,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 3.144620225661017,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 3.144620225661017,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 2.6866674186027972,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 2.6866674186027972,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 2.6866674186027972,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 2.632400973203159,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 2.632400973203159,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w2_9_3",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 2.632400973203159,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 2.878054898711977,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 2.878054898711977,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 2.878054898711977,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.9852228653076374,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 2.9852228653076374,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 2.9852228653076374,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 3.5424250888627236,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 3.5424250888627236,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 3.5424250888627236,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 3.1121462924249785,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 3.1121462924249785,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 3.1121462924249785,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 3.7788593223058475,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 3.7788593223058475,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 3.7788593223058475,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 3.2015621187164265,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 3.2015621187164265,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 3.2015621187164265,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 3.239450964776513,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 3.239450964776513,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 3.239450964776513,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 2.797902941412588,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 2.797902941412588,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 2.797902941412588,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 2.92836965515102,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 2.92836965515102,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 2.92836965515102,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 3.3910145372493954,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 3.3910145372493954,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 3.3910145372493954,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 3.382789574614779,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 3.382789574614779,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 3.382789574614779,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 3.51752369899237,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 3.51752369899237,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_front_w4_12_0",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 3.51752369899237,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 2.0374402545099777,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 0.8370768629096158,
+      "lag_ms": 66.66666666666666,
+      "attenuation_deg": 7.5
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 0.9523532664857325,
+      "lag_ms": 33.33333333333333,
+      "attenuation_deg": 5.300000000000026
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.1405606742159864,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 1.0063548082063318,
+      "lag_ms": 66.66666666666687,
+      "attenuation_deg": 10.500000000000014
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 1.1540147312751243,
+      "lag_ms": 33.333333333333655,
+      "attenuation_deg": 7.700000000000017
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 2.3288225853736364,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 1.0392304845413238,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 9.700000000000017
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 1.107403026641445,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 6.900000000000006
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 2.738909985190592,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 1.0684698905335346,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 10.900000000000006
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 1.115430879307022,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 7.900000000000006
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 2.7641002152599277,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 1.0920164833920787,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 8.199999999999989
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 1.1604955837916828,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 5.299999999999997
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 2.613293386816985,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 1.0568712051078155,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 9.199999999999989
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 1.1598917351241458,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 5.599999999999994
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 2.384445720780581,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 0.9953379699471934,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 8.5
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 1.1386446451404306,
+      "lag_ms": 0.0,
+      "attenuation_deg": 5.599999999999994
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 2.022936659233979,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 0.923432332511307,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 6.599999999999994
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 1.0161200716450784,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 4.100000000000023
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 2.2558137450095317,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 0.9395882539477178,
+      "lag_ms": 33.33333333333499,
+      "attenuation_deg": 6.300000000000011
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 1.0250132554816254,
+      "lag_ms": 33.33333333333499,
+      "attenuation_deg": 3.5
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 2.3458566619171024,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 0.8641406890285789,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 5.59999999999998
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 0.9563290319713734,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 3.299999999999997
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 1.9746898490649076,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 0.8372574275573808,
+      "lag_ms": 99.99999999999787,
+      "attenuation_deg": 4.599999999999994
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 0.9046546302318921,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 2.4000000000000057
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 2.6204844543538544,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 0.8371477327990635,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 5.200000000000003
+    },
+    {
+      "video": "squat_side_m1_12_0",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 0.9182947817136092,
+      "lag_ms": 33.33333333333499,
+      "attenuation_deg": 3.0999999999999943
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 2.2101470539310286,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 1.0027462291128293,
+      "lag_ms": 99.99999999999997,
+      "attenuation_deg": 4.700000000000017
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 1.1689739090330458,
+      "lag_ms": 33.33333333333333,
+      "attenuation_deg": 1.700000000000017
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.559451010213758,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 1.1802096156370285,
+      "lag_ms": 66.66666666666687,
+      "attenuation_deg": 5.099999999999994
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 1.350341087515145,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 2.4000000000000057
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 2.456321134036329,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 1.1356626830752758,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 4.700000000000003
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 1.3156028317128285,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 2.1000000000000085
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 2.3508117299081364,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 1.2071061523983255,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 4.999999999999972
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 1.3218806379747883,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 2.6999999999999886
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 2.7397360906032295,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 1.231426106760067,
+      "lag_ms": 33.3333333333341,
+      "attenuation_deg": 4.40000000000002
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 1.3173399771450862,
+      "lag_ms": 33.3333333333341,
+      "attenuation_deg": 1.7000000000000028
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 2.184423795208518,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 1.0967802101005886,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 5.400000000000006
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 1.2,
+      "lag_ms": 0.0,
+      "attenuation_deg": 2.8999999999999915
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 2.141384205552442,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 1.140867629205254,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 5.8999999999999915
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 1.2463631303242182,
+      "lag_ms": 0.0,
+      "attenuation_deg": 4.09999999999998
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 2.26426693698088,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 1.0273637089542325,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 6.300000000000011
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 1.1264144547232722,
+      "lag_ms": 0.0,
+      "attenuation_deg": 3.6999999999999886
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 2.4389502374729926,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 1.0976258965128547,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 4.499999999999986
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 1.1832159566199232,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 1.6999999999999744
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 2.218686870329261,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 1.019383567232109,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 4.099999999999994
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 1.1873138951912776,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 0.9000000000000057
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 2.1334865141083883,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 1.124460655027948,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 8.700000000000017
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 1.1910203238252093,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 6.400000000000006
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 12,
+      "mode": "none",
+      "jitter": 1.7225287408800716,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 12,
+      "mode": "ema",
+      "jitter": 0.9864876556434142,
+      "lag_ms": 33.33333333333499,
+      "attenuation_deg": 4.699999999999989
+    },
+    {
+      "video": "squat_side_m32_9_3",
+      "rep": 12,
+      "mode": "one_euro",
+      "jitter": 1.0669681591460831,
+      "lag_ms": 33.33333333333499,
+      "attenuation_deg": 1.8999999999999773
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 1,
+      "mode": "none",
+      "jitter": 2.3341827458254176,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 1,
+      "mode": "ema",
+      "jitter": 1.0634420957010726,
+      "lag_ms": 33.333333333333435,
+      "attenuation_deg": 4.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 1,
+      "mode": "one_euro",
+      "jitter": 1.2115917404202379,
+      "lag_ms": 33.333333333333435,
+      "attenuation_deg": 1.7000000000000028
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 2,
+      "mode": "none",
+      "jitter": 2.8197182147886393,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 2,
+      "mode": "ema",
+      "jitter": 1.3803642292545113,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 5.999999999999986
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 2,
+      "mode": "one_euro",
+      "jitter": 1.553461696741583,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 2.3000000000000114
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 3,
+      "mode": "none",
+      "jitter": 2.943886986321875,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 3,
+      "mode": "ema",
+      "jitter": 1.2763689306226567,
+      "lag_ms": 33.333333333333655,
+      "attenuation_deg": 5.699999999999989
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 3,
+      "mode": "one_euro",
+      "jitter": 1.34972764137153,
+      "lag_ms": 0.0,
+      "attenuation_deg": 2.299999999999997
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 4,
+      "mode": "none",
+      "jitter": 2.5120684315675095,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 4,
+      "mode": "ema",
+      "jitter": 1.232091222470075,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 7.299999999999983
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 4,
+      "mode": "one_euro",
+      "jitter": 1.4241814080119248,
+      "lag_ms": 0.0,
+      "attenuation_deg": 3.9999999999999716
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 5,
+      "mode": "none",
+      "jitter": 2.72020219836688,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 5,
+      "mode": "ema",
+      "jitter": 1.2342001458434513,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 6.299999999999997
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 5,
+      "mode": "one_euro",
+      "jitter": 1.3435959213989896,
+      "lag_ms": 0.0,
+      "attenuation_deg": 4.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 6,
+      "mode": "none",
+      "jitter": 2.79925239188759,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 6,
+      "mode": "ema",
+      "jitter": 1.2405925066039438,
+      "lag_ms": 66.66666666666731,
+      "attenuation_deg": 5.000000000000014
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 6,
+      "mode": "one_euro",
+      "jitter": 1.3838772630077292,
+      "lag_ms": 33.3333333333341,
+      "attenuation_deg": 3.1000000000000227
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 7,
+      "mode": "none",
+      "jitter": 3.1912709891696434,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 7,
+      "mode": "ema",
+      "jitter": 1.4039418191573851,
+      "lag_ms": 66.6666666666682,
+      "attenuation_deg": 6.3999999999999915
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 7,
+      "mode": "one_euro",
+      "jitter": 1.57045082364068,
+      "lag_ms": 33.33333333333499,
+      "attenuation_deg": 2.6999999999999886
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 8,
+      "mode": "none",
+      "jitter": 3.154570618875675,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 8,
+      "mode": "ema",
+      "jitter": 1.4278249929617826,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 7.400000000000006
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 8,
+      "mode": "one_euro",
+      "jitter": 1.640843813728969,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 2.5999999999999943
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 9,
+      "mode": "none",
+      "jitter": 2.603065957856694,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 9,
+      "mode": "ema",
+      "jitter": 1.23095007828835,
+      "lag_ms": 99.99999999999964,
+      "attenuation_deg": 3.8000000000000114
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 9,
+      "mode": "one_euro",
+      "jitter": 1.4473292316407835,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 1.3000000000000114
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 10,
+      "mode": "none",
+      "jitter": 2.7689480260076555,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 10,
+      "mode": "ema",
+      "jitter": 1.2657784647999093,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": 4.300000000000026
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 10,
+      "mode": "one_euro",
+      "jitter": 1.4121424650025278,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.5
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 11,
+      "mode": "none",
+      "jitter": 2.4712724455227533,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 11,
+      "mode": "ema",
+      "jitter": 1.1875657876513621,
+      "lag_ms": 66.66666666666643,
+      "attenuation_deg": 1.9999999999999858
+    },
+    {
+      "video": "squat_side_m3_11_0",
+      "rep": 11,
+      "mode": "one_euro",
+      "jitter": 1.4118914618340883,
+      "lag_ms": 33.333333333333215,
+      "attenuation_deg": -1.6000000000000227
+    }
+  ],
+  "by_view": [
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "view": "45_oblique",
+      "videos": 6,
+      "MAE": 1.1667,
+      "exact": 0.6667,
+      "OBO": 0.6667,
+      "tp": 65,
+      "fp": 3,
+      "fn": 10,
+      "precision": 0.9559,
+      "recall": 0.8667,
+      "f1": 0.9091,
+      "refused": 31,
+      "coverage": 0.5231,
+      "binary_n": 34,
+      "agreement": 0.7647,
+      "false_alarm": 8,
+      "missed_fault": 0
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "view": "90_side",
+      "videos": 3,
+      "MAE": 0.6667,
+      "exact": 0.6667,
+      "OBO": 0.6667,
+      "tp": 33,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.9429,
+      "f1": 0.9706,
+      "refused": 0,
+      "coverage": 1.0,
+      "binary_n": 33,
+      "agreement": 0.0909,
+      "false_alarm": 30,
+      "missed_fault": 0
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "view": "frontal_0",
+      "videos": 6,
+      "MAE": 3.1667,
+      "exact": 0.5,
+      "OBO": 0.6667,
+      "tp": 55,
+      "fp": 0,
+      "fn": 19,
+      "precision": 1.0,
+      "recall": 0.7432,
+      "f1": 0.8527,
+      "refused": 9,
+      "coverage": 0.8364,
+      "binary_n": 46,
+      "agreement": 0.3261,
+      "false_alarm": 31,
+      "missed_fault": 0
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "view": "frontal_0",
+      "videos": 1,
+      "MAE": 8.0,
+      "exact": 0.0,
+      "OBO": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 8,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "refused": 0,
+      "coverage": null,
+      "binary_n": 0,
+      "agreement": null,
+      "false_alarm": null,
+      "missed_fault": null
+    }
+  ],
+  "paired_reps": [],
+  "exception_summary": {
+    "n": 0,
+    "false_guess_rate": null,
+    "true_rejection": null,
+    "non_exercise_false_reps": null
+  },
+  "manifest_sha256": "3494e278ab83ff11b09d089e67804cb6d9c9f33cf11aa77d6a0a18348d09a98f",
+  "confusion_matrices": {
+    "CFRep/squat": {
+      "VALID": {
+        "UNASSESSABLE": 35,
+        "FAULT": 69,
+        "VALID": 15
+      },
+      "FAULT": {
+        "FAULT": 29,
+        "UNASSESSABLE": 5
+      }
+    },
+    "QEVD/pushup": {}
+  },
+  "macro_f1": {
+    "CFRep": null,
+    "QEVD": null,
+    "self_collected_dual_cam": null
+  },
+  "sample_trace": {
+    "video_id": "squat_diag_m1_6_7",
+    "exercise": "squat",
+    "timestamps": [
+      0.3,
+      0.3333333333333333,
+      0.36666666666666664,
+      0.4,
+      0.43333333333333335,
+      0.4666666666666667,
+      0.5,
+      0.5333333333333333,
+      0.5666666666666667,
+      0.6,
+      0.6333333333333333,
+      0.6666666666666666,
+      0.7,
+      0.7333333333333333,
+      0.7666666666666667,
+      0.8,
+      0.8333333333333334,
+      0.8666666666666667,
+      0.9,
+      0.9333333333333333,
+      0.9666666666666667,
+      1.0,
+      1.0333333333333334,
+      1.0666666666666667,
+      1.1,
+      1.1333333333333333,
+      1.1666666666666667,
+      1.2,
+      1.2333333333333334,
+      1.2666666666666666,
+      1.3,
+      1.3333333333333333,
+      1.3666666666666667,
+      1.4,
+      1.4333333333333333,
+      1.4666666666666666,
+      1.5,
+      1.5333333333333334,
+      1.5666666666666667,
+      1.6,
+      1.6333333333333333,
+      1.6666666666666667,
+      1.7,
+      1.7333333333333334,
+      1.7666666666666666,
+      1.8,
+      1.8333333333333333,
+      1.8666666666666667,
+      1.9,
+      1.9333333333333333,
+      1.9666666666666666,
+      2.0
+    ],
+    "raw": [
+      166.5,
+      166.5,
+      166.2,
+      166.3,
+      165.4,
+      163.2,
+      160.7,
+      159.2,
+      156.5,
+      150.9,
+      144.1,
+      138.4,
+      131.1,
+      128.9,
+      124.2,
+      117.8,
+      108.5,
+      102.2,
+      97.8,
+      86.9,
+      78.7,
+      74.3,
+      69.6,
+      66.4,
+      65.6,
+      63.3,
+      61.7,
+      61.8,
+      64.6,
+      68.1,
+      69.1,
+      71.0,
+      78.1,
+      88.8,
+      94.2,
+      97.3,
+      109.4,
+      117.3,
+      120.5,
+      124.3,
+      132.9,
+      138.6,
+      139.1,
+      142.3,
+      148.1,
+      null,
+      162.1,
+      162.7,
+      163.4,
+      166.0,
+      167.3,
+      166.7
+    ],
+    "ema": [
+      166.5,
+      166.5,
+      166.2,
+      166.3,
+      165.4,
+      163.2,
+      160.7,
+      159.2,
+      156.5,
+      150.9,
+      144.1,
+      138.4,
+      131.1,
+      128.9,
+      124.2,
+      117.8,
+      108.5,
+      102.2,
+      97.8,
+      86.9,
+      78.7,
+      74.3,
+      69.6,
+      66.4,
+      65.6,
+      63.3,
+      61.7,
+      61.8,
+      64.6,
+      68.1,
+      69.1,
+      71.0,
+      78.1,
+      88.8,
+      94.2,
+      97.3,
+      109.4,
+      117.3,
+      120.5,
+      124.3,
+      132.9,
+      138.6,
+      139.1,
+      142.3,
+      148.1,
+      null,
+      162.1,
+      162.7,
+      163.4,
+      166.0,
+      167.3,
+      166.7
+    ],
+    "one_euro": [
+      166.5,
+      166.5,
+      166.2,
+      166.3,
+      165.4,
+      163.2,
+      160.7,
+      159.2,
+      156.5,
+      150.9,
+      144.1,
+      138.4,
+      131.1,
+      128.9,
+      124.2,
+      117.8,
+      108.5,
+      102.2,
+      97.8,
+      86.9,
+      78.7,
+      74.3,
+      69.6,
+      66.4,
+      65.6,
+      63.3,
+      61.7,
+      61.8,
+      64.6,
+      68.1,
+      69.1,
+      71.0,
+      78.1,
+      88.8,
+      94.2,
+      97.3,
+      109.4,
+      117.3,
+      120.5,
+      124.3,
+      132.9,
+      138.6,
+      139.1,
+      142.3,
+      148.1,
+      null,
+      162.1,
+      162.7,
+      163.4,
+      166.0,
+      167.3,
+      166.7
+    ],
+    "fsm_states": [
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "DOWN",
+      "UP",
+      "UP",
+      "UP",
+      "UP",
+      "UP",
+      "UP",
+      "UP",
+      "UP",
+      "UP",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY",
+      "READY"
+    ]
+  },
+  "table_4_1": [
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "videos": 15,
+      "MAE": 1.8667,
+      "exact": 0.6,
+      "OBO": 0.6667,
+      "tp": 153,
+      "fp": 3,
+      "fn": 31,
+      "precision": 0.9808,
+      "recall": 0.8315,
+      "f1": 0.9,
+      "refused": 40,
+      "coverage": 0.7386,
+      "binary_n": 113,
+      "agreement": 0.3894,
+      "false_alarm": 69,
+      "missed_fault": 0
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "videos": 1,
+      "MAE": 8.0,
+      "exact": 0.0,
+      "OBO": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 8,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "refused": 0,
+      "coverage": null,
+      "binary_n": 0,
+      "agreement": null,
+      "false_alarm": null,
+      "missed_fault": null
+    }
+  ],
+  "table_4_2": [
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "fault": "shallow_squat",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "fault": "forward_lean",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "fault": "knee_valgus",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "fault": "heel_rise",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "fault": "shallow_pushup",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "fault": "hip_sag",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "fault": "hip_pike",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "squat",
+      "fault": "shallow_squat",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "squat",
+      "fault": "forward_lean",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "squat",
+      "fault": "knee_valgus",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "squat",
+      "fault": "heel_rise",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "pushup",
+      "fault": "shallow_pushup",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "pushup",
+      "fault": "hip_sag",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "pushup",
+      "fault": "hip_pike",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "situp",
+      "fault": "incomplete_rom",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "situp",
+      "fault": "foot_lift",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "pike_pushup",
+      "fault": "shallow_pike_pushup",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "pike_pushup",
+      "fault": "collapsed_hip_angle",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "good_morning",
+      "fault": "incomplete_hip_hinge",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "source": "self_collected_dual_cam",
+      "exercise": "good_morning",
+      "fault": "excessive_knee_flexion",
+      "support": 0,
+      "observed": 0,
+      "missing_positive": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    }
+  ],
+  "table_4_3": [
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "mode": "none",
+      "n": 143,
+      "delta_jitter_pct": 0.0,
+      "jitter": 3.2724,
+      "lag_ms": 0.0,
+      "attenuation_deg": 0.0
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "mode": "ema",
+      "n": 143,
+      "delta_jitter_pct": -10.1,
+      "jitter": 2.9418,
+      "lag_ms": 14.6853,
+      "attenuation_deg": 1.5
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "mode": "one_euro",
+      "n": 143,
+      "delta_jitter_pct": -9.18,
+      "jitter": 2.9721,
+      "lag_ms": 6.993,
+      "attenuation_deg": 0.8098
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "mode": "none",
+      "n": 0,
+      "delta_jitter_pct": null,
+      "jitter": null,
+      "lag_ms": null,
+      "attenuation_deg": null
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "mode": "ema",
+      "n": 0,
+      "delta_jitter_pct": null,
+      "jitter": null,
+      "lag_ms": null,
+      "attenuation_deg": null
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "mode": "one_euro",
+      "n": 0,
+      "delta_jitter_pct": null,
+      "jitter": null,
+      "lag_ms": null,
+      "attenuation_deg": null
+    }
+  ],
+  "table_4_4": [
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "config": "1. None + Simple Threshold",
+      "MAE": 34.1333,
+      "exact": 0.2,
+      "events_f1": 0.4159,
+      "missed": 1,
+      "extra": 513,
+      "extra_per_100": 278.8043
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "config": "2. 1€ + Simple Threshold",
+      "MAE": 37.8,
+      "exact": 0.2,
+      "events_f1": 0.3914,
+      "missed": 1,
+      "extra": 568,
+      "extra_per_100": 308.6957
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "config": "3. None + FSM 5 pha",
+      "MAE": 1.8,
+      "exact": 0.6,
+      "events_f1": 0.9032,
+      "missed": 30,
+      "extra": 3,
+      "extra_per_100": 1.6304
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "config": "4. EMA tĩnh + FSM 5 pha",
+      "MAE": 1.8,
+      "exact": 0.6,
+      "events_f1": 0.9032,
+      "missed": 30,
+      "extra": 3,
+      "extra_per_100": 1.6304
+    },
+    {
+      "source": "CFRep",
+      "exercise": "squat",
+      "config": "5. 1€ + FSM 5 pha (Đề xuất)",
+      "MAE": 1.8667,
+      "exact": 0.6,
+      "events_f1": 0.9,
+      "missed": 31,
+      "extra": 3,
+      "extra_per_100": 1.6304
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "config": "1. None + Simple Threshold",
+      "MAE": 8.0,
+      "exact": 0.0,
+      "events_f1": 0.0,
+      "missed": 8,
+      "extra": 0,
+      "extra_per_100": 0.0
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "config": "2. 1€ + Simple Threshold",
+      "MAE": 8.0,
+      "exact": 0.0,
+      "events_f1": 0.0,
+      "missed": 8,
+      "extra": 0,
+      "extra_per_100": 0.0
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "config": "3. None + FSM 5 pha",
+      "MAE": 8.0,
+      "exact": 0.0,
+      "events_f1": 0.0,
+      "missed": 8,
+      "extra": 0,
+      "extra_per_100": 0.0
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "config": "4. EMA tĩnh + FSM 5 pha",
+      "MAE": 8.0,
+      "exact": 0.0,
+      "events_f1": 0.0,
+      "missed": 8,
+      "extra": 0,
+      "extra_per_100": 0.0
+    },
+    {
+      "source": "QEVD",
+      "exercise": "pushup",
+      "config": "5. 1€ + FSM 5 pha (Đề xuất)",
+      "MAE": 8.0,
+      "exact": 0.0,
+      "events_f1": 0.0,
+      "missed": 8,
+      "extra": 0,
+      "extra_per_100": 0.0
+    }
+  ],
+  "table_4_5": [],
+  "table_4_6": [],
+  "table_4_7": []
+}

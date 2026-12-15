@@ -16,7 +16,7 @@ def main():
     print("\n[+] Đang khởi động Server FastAPI & WebSocket...")
     demo_url = "http://127.0.0.1:8000/demo"
     print(f"[+] Bản demo: {demo_url}")
-    print("    1. Webcam chấm Squat và Push-up theo từng rep")
+    print("    1. Webcam phân tích 5 bài bằng lõi Python")
     print("    2. Kiểm thử video và xem lại khung xương cùng lỗi")
     print("\nNhấn Ctrl + C để dừng hệ thống.\n")
 
@@ -31,9 +31,9 @@ def main():
 
     uvicorn.run(
         "server.app:app",
-        host="0.0.0.0",
+        host="127.0.0.1",
         port=8000,
-        reload=True,
+        reload=False,
         log_level="info"
     )
 

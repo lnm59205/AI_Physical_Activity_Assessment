@@ -95,6 +95,8 @@ def extract_landmark_coords(lm, img_shape):
     h = float(img_shape[0]) if img_shape is not None and len(img_shape) >= 2 and img_shape[0] > 0 else 720.0
     w = float(img_shape[1]) if img_shape is not None and len(img_shape) >= 2 and img_shape[1] > 0 else 1280.0
 
+    if lm is None:
+        return None
     if 'norm_x' in lm and 'norm_y' in lm:
         nx = float(lm['norm_x'])
         ny = float(lm['norm_y'])

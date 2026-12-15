@@ -1,0 +1,175 @@
+{
+  "input": "squat_diag_m1_6_7.mp4",
+  "source": "Chrome fake camera /demo",
+  "resolution": "640:360",
+  "slowdown": 2,
+  "browser": {
+    "live": {
+      "cards": 2,
+      "fps": 5.3,
+      "width": 640,
+      "height": 360,
+      "drawn": 42,
+      "skipped": 142,
+      "ms": {
+        "median": 143,
+        "p95": 246.59999990463257
+      },
+      "inference_ms": {
+        "median": 113.71,
+        "p95": 215.91
+      },
+      "math_ms": {
+        "median": 1.03,
+        "p95": 1.75
+      },
+      "locks": {
+        "locked": 39,
+        "rejected_jump": 3
+      }
+    },
+    "cards": 15,
+    "errors": []
+  },
+  "uploads": {
+    "squat": {
+      "codec": "avc1",
+      "seek": true,
+      "summary": {
+        "exercise_name": "Squat",
+        "total_reps": 1,
+        "valid_reps": 0,
+        "invalid_reps": 0,
+        "unassessed_reps": 1,
+        "assessed_reps": 0,
+        "accuracy_percentage": null,
+        "form_score": null,
+        "calories_burned": 0,
+        "errors_summary": [],
+        "rep_details": [
+          {
+            "rep_num": 1,
+            "result": "UNASSESSED",
+            "error_code": "DEPTH_UNCERTAIN",
+            "depth_issue": "disagree",
+            "reason": "Hai chân cho kết quả độ sâu 3D trái nhau.",
+            "min_knee_angle": 62.8,
+            "duration_sec": 2.1,
+            "time_stamp": 3.8,
+            "verdict": "UNASSESSABLE",
+            "technique": {
+              "depth_check": "unassessed",
+              "depth_supported_ratio": -0.02541,
+              "depth_samples": 19,
+              "depth_gap_reason": "disagree",
+              "depth_gap_count": 2,
+              "depth_bridged": false,
+              "single_leg_samples": {
+                "left": 0,
+                "right": 0
+              },
+              "fast_bottom": false,
+              "depth_peak_ratio": -0.0175,
+              "start_sec": 1.7,
+              "bottom_sec": 2.4,
+              "counted_sec": 3.8,
+              "descent_sec": 0.7,
+              "ascent_to_count_sec": 1.4,
+              "hip_below_knee_leg_ratio": null,
+              "hip_bottom_deg": null,
+              "knee_at_count_deg": 161.6,
+              "hip_at_count_deg": null,
+              "standing_knee_deg": null,
+              "standing_hip_deg": null,
+              "standing_check": "unassessed",
+              "heel_checks": {
+                "left": "no_sustained_rise",
+                "right": "no_sustained_rise"
+              },
+              "heel_check": "no_sustained_rise",
+              "heel_side": "left",
+              "heel_max_change_deg": 8.5,
+              "heel_rise_sec": 0,
+              "heel_observed_sec": 2.1,
+              "depth_method": "diagonal_3d"
+            },
+            "max_torso_angle": 41.5,
+            "error_codes": [],
+            "unobserved": [
+              "SHALLOW_DEPTH"
+            ],
+            "feedback": "Hai chân cho kết quả độ sâu 3D trái nhau."
+          }
+        ]
+      }
+    },
+    "pushup": {
+      "codec": "avc1",
+      "seek": false,
+      "summary": {
+        "exercise_name": "Push-up",
+        "total_reps": 0,
+        "valid_reps": 0,
+        "invalid_reps": 0,
+        "unassessed_reps": 0,
+        "assessed_reps": 0,
+        "accuracy_percentage": null,
+        "form_score": null,
+        "calories_burned": 0,
+        "errors_summary": [],
+        "rep_details": []
+      }
+    },
+    "situp": {
+      "codec": "avc1",
+      "seek": false,
+      "summary": {
+        "exercise_name": "Gập Bụng (Sit-up)",
+        "total_reps": 0,
+        "valid_reps": 0,
+        "invalid_reps": 0,
+        "unassessed_reps": 0,
+        "assessed_reps": 0,
+        "accuracy_percentage": null,
+        "form_score": null,
+        "calories_burned": 0,
+        "errors_summary": [],
+        "rep_details": []
+      }
+    },
+    "pike_pushup": {
+      "codec": "avc1",
+      "seek": false,
+      "summary": {
+        "exercise_name": "Pike Push-up (Vai)",
+        "total_reps": 0,
+        "valid_reps": 0,
+        "invalid_reps": 0,
+        "unassessed_reps": 0,
+        "assessed_reps": 0,
+        "accuracy_percentage": null,
+        "form_score": null,
+        "calories_burned": 0,
+        "errors_summary": [],
+        "rep_details": []
+      }
+    },
+    "good_morning": {
+      "codec": "avc1",
+      "seek": false,
+      "summary": {
+        "exercise_name": "Bodyweight Good Morning (Lưng)",
+        "total_reps": 0,
+        "valid_reps": 0,
+        "invalid_reps": 0,
+        "unassessed_reps": 0,
+        "assessed_reps": 0,
+        "accuracy_percentage": null,
+        "form_score": null,
+        "calories_burned": 0,
+        "errors_summary": [],
+        "rep_details": []
+      }
+    }
+  }
+}

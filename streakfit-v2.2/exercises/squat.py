@@ -32,11 +32,11 @@ class SquatEvaluator(BaseExercise):
     - Không gian tọa độ đẳng hướng sub-pixel (triệt tiêu sai số tỷ lệ khung hình 16:9 / 9:16).
     - Chuẩn hóa nhân trắc học bất biến tỷ lệ (Scale-Invariant Anthropometrics): chặn triệt để gian lận ngồi ghế.
     - Hợp nhất song phương mượt Softmax (Smooth Bilateral Fusion) + Chặn xung vận tốc góc phi vật lý (Slew-Rate Guard).
-    - Phát hiện lỗi chụm gối (Frontal Knee Valgus) khi quay góc trực diện.
-    - Máy trạng thái trễ 5 pha (5-State Hysteresis FSM) đồng bộ 100% với lõi WebGL JS.
+    - Phát hiện lỗi chụm gối khi góc chéo đủ quan sát.
+    - Máy trạng thái trễ 5 pha (5-State Hysteresis FSM).
     """
-    def __init__(self, *, fusion_mode="guarded", depth_mode="image_2d"):
-        super().__init__(name="Squat", exercise_id="squat")
+    def __init__(self, *, fusion_mode="guarded", depth_mode="image_2d", counter_mode="fsm"):
+        super().__init__(name="Squat", exercise_id="squat", counter_mode=counter_mode)
         self.cfg = BIOMECHANICS_CONFIG["squat"]
         if fusion_mode not in {"legacy", "softmax", "guarded"}:
             raise ValueError(f"Unknown fusion mode: {fusion_mode}")
@@ -63,6 +63,7 @@ class SquatEvaluator(BaseExercise):
         self.max_torso_angle = 0.0
         self.down_frames = 0
         self.posture_error_frames = 0
+        self.valgus_observed = False
         self.valgus_frames = 0
         self.rep_start_time = 0.0
         self.last_standing_time = 0.0
@@ -71,6 +72,8 @@ class SquatEvaluator(BaseExercise):
         self.has_standing_baseline = False
         self.depth_view_limited = False
         self.depth_source = "image_2d"
+        self.rep_depth_source = "image_2d"
+        self.rep_depth_uncertain = False
         self.detected_view = "side"
         self.view_ready, self.pending_view, self.view_count = False, None, 0
         self.technique = SquatTechnique(self.cfg)
@@ -118,12 +121,12 @@ class SquatEvaluator(BaseExercise):
                    and all(map(math.isfinite,p["world"]))
                    and min(p["vis"],p.get("world_vis",0)) >= self.cfg["technique_visibility_min"]
                    and 0 <= p.get("norm_x",.5) <= 1 and 0 <= p.get("norm_y",.5) <= 1 for p in points):
-            return False
+            return None
         hip, other, left, right, ankle, far = (p["world"] for p in points)
         dx,dz = other[0]-hip[0], other[2]-hip[2]
         width = math.hypot(dx,dz)
         if width < .08:
-            return False
+            return None
         def span(a,b):
             return ((b[0]-a[0])*dx + (b[2]-a[2])*dz)/width
         stance = span(ankle,far)
@@ -372,39 +375,15 @@ class SquatEvaluator(BaseExercise):
         thigh_to_torso_ratio = (avg_knee_py - avg_hip_py) / torso_len
         ankle_below_knee = avg_ankle_py > (avg_knee_py + cfg["ankle_below_knee_torso_factor"] * torso_len)
 
-        # Kiểm tra chụm gối (Frontal Knee Valgus) khi quay góc chính diện
-        has_knee_valgus = False
-        if l_sh and r_sh and l_kn and r_kn and l_an and r_an:
-            sh_span = abs(l_sh[0] - r_sh[0])
-            ankle_span = abs(l_an[0] - r_an[0])
-            knee_span = abs(l_kn[0] - r_kn[0])
-            is_frontal_stance = (
-                self.detected_view == "front"
-                and self._estimate_view(landmarks, ((l_sh,r_sh),(l_hip,r_hip)), torso_len) == "front"
-                and (self.depth_source != "world_3d" or all(
-                    i in landmarks and landmarks[i].get("world") is not None and min(landmarks[i].get("world_vis",0),landmarks[i]["vis"])
-                    >= cfg["technique_visibility_min"] for i in range(23,29)))
-                and left_vis > cfg["frontal_vis_min"]
-                and right_vis > cfg["frontal_vis_min"]
-                and sh_span > cfg["frontal_sh_span_factor"] * torso_len
-                and ankle_span > cfg["frontal_ankle_span_factor"] * torso_len
-            )
-            def inward(k, a, toe, other):
-                if not toe or not (0 <= toe[2] <= 1 and 0 <= toe[3] <= 1):
-                    return False
-                sign = 1 if other[0] > a[0] else -1
-                return (min(k[4],a[4],toe[4]) >= cfg["technique_visibility_min"]
-                        and (k[0]-a[0])*sign > .14*ankle_span and (k[0]-toe[0])*sign > .14*ankle_span)
-            has_knee_valgus = (
-                is_frontal_stance
-                and knee_angle < cfg["valgus_knee_max_angle"]
-                and (knee_span < ankle_span * cfg["valgus_knee_to_ankle_ratio"]
-                     or inward(l_kn,l_an,_get_lm(31),r_an) or inward(r_kn,r_an,_get_lm(32),l_an))
-            )
-
+        # Only a sufficiently visible oblique view supports this criterion.
+        valgus = None
         if (self.detected_view == "diagonal" and self.depth_source == "world_3d"
                 and knee_angle < cfg["valgus_knee_max_angle"]):
-            has_knee_valgus = self._diagonal_valgus(landmarks)
+            valgus = self._diagonal_valgus(landmarks)
+        has_knee_valgus = bool(valgus)
+        if self.state in ("IDLE","READY"):
+            self.valgus_observed = False
+        self.valgus_observed |= valgus is not None
 
         # Chặn tư thế nằm sấp / chống đẩy (Prone Floor-Transition Anti-Cheat)
         if torso_angle > cfg["prone_abort_torso_angle"] or (not ankle_below_knee and thigh_to_torso_ratio < 0.25):
@@ -419,8 +398,8 @@ class SquatEvaluator(BaseExercise):
             self.is_form_correct = True
             return True
 
-        # Chặn ngồi ghế / khuất thân dưới trước khi khóa tư thế đứng thẳng
-        if self.state in ("IDLE", "READY") and not self.has_standing_baseline:
+        # Chặn ngồi ghế / khuất thân dưới trước khi khóa tư thế đứng thẳng (chỉ áp dụng cho FSM)
+        if self.counter_mode == "fsm" and self.state in ("IDLE", "READY") and not self.has_standing_baseline:
             if (thigh_to_torso_ratio < cfg["chair_thigh_ratio_max"] and knee_angle < cfg["down_enter_angle"]) or not ankle_below_knee:
                 self.feedback_message = "Vui lòng đứng thẳng người trước camera để bắt đầu Squat."
                 self.hud_message = "Stand tall before camera to begin"
@@ -463,6 +442,30 @@ class SquatEvaluator(BaseExercise):
                    for chain in used for p in chain):
                 body = None
         self.depth_view_limited = (front or diagonal_3d) and body is None
+        if self.counter_mode == "simple_threshold":
+            completed, min_ang = self._step_simple_threshold(knee_angle, cfg["down_enter_angle"])
+            if completed:
+                self.last_rep_time = now
+                rep_num = len(self.rep_details) + 1
+                is_pass = cfg["min_valid_angle"] <= min_ang <= cfg["valid_depth_max"]
+                if is_pass:
+                    self.reps_count += 1
+                    self.feedback_message = f"Lần {self.reps_count} đạt (Simple Threshold)."
+                    self.feedback_code = "REP_VALID"
+                    self.is_form_correct = True
+                    detail = {"rep_num": rep_num, "result": "PASS", "verdict": "VALID", "error_code": "NONE"}
+                else:
+                    self.invalid_reps += 1
+                    self.feedback_message = "Chưa đủ độ sâu (Simple Threshold)."
+                    self.feedback_code = "FORM_WARN"
+                    self.is_form_correct = False
+                    detail = {"rep_num": rep_num, "result": "FAIL", "verdict": "FAULT", "error_code": "SHALLOW_DEPTH"}
+                detail.update({"min_knee_angle": round(min_ang, 1), "time_stamp": round(now, 2), "feedback": self.feedback_message})
+                self.rep_details.append(detail)
+                self.last_rep_detail = detail
+                self.rep_just_completed = True
+                self._update_overall_form_score()
+            return self.is_form_correct
         if self.state in ("DOWN", "BOTTOM", "UP"):
             self.technique.observe(now, knee_angle, body, feet, issue)
         if self.state in ("IDLE", "READY"):
@@ -718,7 +721,17 @@ class SquatEvaluator(BaseExercise):
 
                     if detail["result"] != "PASS":
                         detail.pop("quality", None)
+                    detail["verdict"] = "VALID" if detail["result"] == "PASS" else ("UNASSESSABLE" if detail["result"] == "UNASSESSED" else "FAULT")
                     detail["technique"] = technique
+                    detail["max_torso_angle"] = round(self.max_torso_angle, 1)
+                    detail["error_codes"] = [code for code, failed in (
+                        ("SHALLOW_DEPTH", depth_failed and not self.rep_depth_uncertain),
+                        ("TORSO_LEAN", posture_failed), ("KNEE_VALGUS", valgus_failed),
+                        ("HEEL_RISE", technique["heel_check"] == "heel_rise")) if failed]
+                    detail["unobserved"] = [code for code, missing in (
+                        ("SHALLOW_DEPTH", technique["depth_check"] == "unassessed" or self.rep_depth_uncertain),
+                        ("KNEE_VALGUS", not self.valgus_observed),
+                        ("HEEL_RISE", technique["heel_check"] == "unassessed")) if missing]
                     detail["feedback"] = self.feedback_message
                     self.rep_details.append(detail)
                     self.last_rep_detail = detail

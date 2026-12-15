@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
-  <title>STREAK.FIT - Hệ Thống Phân Tích Hoạt Động Thể Chất AI (60 FPS)</title>
+  <title>STREAK.FIT - Hệ Thống Phân Tích Hoạt Động Thể Chất AI</title>
   <link rel="icon" href="data:," />
   <script>
     if (location.pathname === '/demo' || location.pathname === '/demo/') {
@@ -15,61 +15,7 @@
     }
   </script>
 
-  <!-- Google Fonts: Manrope (Headings & Body) + IBM Plex Mono (Metrics, Numbers & Badges) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script id="tailwind-config">
-    if (window.tailwind) tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "primary": "var(--lime)",
-            "primary-container": "var(--lime)",
-            "on-primary": "#0c140e",
-            "primary-fixed": "var(--lime-soft)",
-            "surface": "var(--panel)",
-            "surface-container": "var(--panel)",
-            "surface-container-high": "var(--panel-2)",
-            "surface-container-low": "var(--bg)",
-            "surface-container-lowest": "var(--bg)",
-            "surface-bright": "var(--panel-2)",
-            "background": "var(--bg)",
-            "on-surface": "var(--ink)",
-            "on-surface-variant": "var(--muted)",
-            "outline": "var(--line)",
-            "outline-variant": "var(--line)",
-            "tertiary": "var(--orange)",
-            "tertiary-container": "var(--orange)",
-            "secondary": "var(--blue)",
-            "secondary-container": "var(--green)",
-            "error": "var(--orange)",
-            "error-container": "#93000a",
-          },
-          fontFamily: {
-            "display": ["Manrope", "sans-serif"],
-            "display-lg": ["Manrope", "sans-serif"],
-            "headline-lg": ["Manrope", "sans-serif"],
-            "headline-md": ["Manrope", "sans-serif"],
-            "headline-sm": ["Manrope", "sans-serif"],
-            "body-lg": ["Manrope", "sans-serif"],
-            "body-md": ["Manrope", "sans-serif"],
-            "body-sm": ["Manrope", "sans-serif"],
-            "label-lg": ["IBM Plex Mono", "monospace"],
-            "label-md": ["IBM Plex Mono", "monospace"],
-            "label-sm": ["IBM Plex Mono", "monospace"],
-            "mono": ["IBM Plex Mono", "monospace"]
-          }
-        }
-      }
-    };
-  </script>
-
+  <link rel="stylesheet" href="/static/utilities.css"/>
   <style>
     /* ================= SCANDINAVIAN CLEAN ATHLETIC DESIGN SYSTEM ================= */
     :root {
@@ -231,7 +177,7 @@
     }
     .nav-btn .count {
       margin-left: auto;
-      font: 600 10px 'IBM Plex Mono';
+      font: 600 10px 'IBM Plex Mono',Consolas,monospace;
       background: rgba(255, 255, 255, .12);
       padding: 3px 6px;
       border-radius: 999px;
@@ -306,7 +252,7 @@
       font-size: 13px;
     }
     .search kbd {
-      font: 500 10px 'IBM Plex Mono';
+      font: 500 10px 'IBM Plex Mono',Consolas,monospace;
       border: 1px solid var(--line);
       padding: 3px 5px;
       border-radius: 5px;
@@ -430,7 +376,7 @@
       outline-offset: 2px;
     }
     .meta-tag {
-      font: 600 10px 'IBM Plex Mono';
+      font: 600 10px 'IBM Plex Mono',Consolas,monospace;
       text-transform: uppercase;
       letter-spacing: .08em;
       color: var(--muted);
@@ -465,7 +411,7 @@
       color: var(--green);
     }
     .metric .value {
-      font: 600 clamp(24px, 2.4vw, 34px) 'IBM Plex Mono';
+      font: 600 clamp(24px, 2.4vw, 34px) 'IBM Plex Mono',Consolas,monospace;
       margin: 18px 0 2px;
       letter-spacing: -.05em;
     }
@@ -475,7 +421,7 @@
       font-size: 11px;
     }
     .trend {
-      font: 600 10px 'IBM Plex Mono';
+      font: 600 10px 'IBM Plex Mono',Consolas,monospace;
       color: #348250;
     }
     .trend.down { color: var(--orange); }
@@ -532,7 +478,7 @@
       flex-direction: column;
       justify-content: space-between;
       color: var(--muted);
-      font: 500 9px 'IBM Plex Mono';
+      font: 500 9px 'IBM Plex Mono',Consolas,monospace;
       padding-bottom: 24px;
     }
     .plot {
@@ -554,7 +500,7 @@
       display: flex;
       justify-content: space-between;
       color: var(--muted);
-      font: 500 9px 'IBM Plex Mono';
+      font: 500 9px 'IBM Plex Mono',Consolas,monospace;
     }
     .chart-line {
       fill: none;
@@ -584,7 +530,7 @@
     }
     .plan-row:hover { background: color-mix(in srgb, var(--panel-2) 90%, var(--lime)); }
     .plan-num {
-      font: 600 12px 'IBM Plex Mono';
+      font: 600 12px 'IBM Plex Mono',Consolas,monospace;
       width: 36px;
       height: 36px;
       border-radius: 9px;
@@ -600,7 +546,7 @@
       margin-top: 2px;
     }
     .state {
-      font: 600 9px 'IBM Plex Mono';
+      font: 600 9px 'IBM Plex Mono',Consolas,monospace;
       padding: 5px 8px;
       border-radius: 99px;
       background: var(--lime-soft);
@@ -635,7 +581,7 @@
       position: absolute;
     }
     .ring strong {
-      font: 600 18px 'IBM Plex Mono';
+      font: 600 18px 'IBM Plex Mono',Consolas,monospace;
       position: relative;
     }
     .goal-ring ul {
@@ -653,7 +599,7 @@
     }
     .goal-ring b {
       color: var(--ink);
-      font-family: 'IBM Plex Mono';
+      font-family: 'IBM Plex Mono',Consolas,monospace;
     }
 
     /* Insight Banner */
@@ -758,7 +704,7 @@
       background: rgba(3, 7, 5, .78);
       padding: 7px 11px;
       border-radius: 8px;
-      font: 600 10px 'IBM Plex Mono';
+      font: 600 10px 'IBM Plex Mono',Consolas,monospace;
       border: 1px solid rgba(255, 255, 255, .1);
     }
     .live i {
@@ -769,7 +715,7 @@
       box-shadow: 0 0 6px var(--lime);
     }
     .timer {
-      font: 600 11px 'IBM Plex Mono';
+      font: 600 11px 'IBM Plex Mono',Consolas,monospace;
       background: rgba(3, 7, 5, .78);
       padding: 7px 11px;
       border-radius: 8px;
@@ -796,7 +742,7 @@
       backdrop-filter: blur(10px);
     }
     .coach-cue span {
-      font: 600 9px 'IBM Plex Mono';
+      font: 600 9px 'IBM Plex Mono',Consolas,monospace;
       color: var(--lime);
     }
     .coach-cue strong {
@@ -815,7 +761,7 @@
     }
     .rep-display span { font-size: 10px; color: #a5b2aa; }
     .rep-display strong {
-      font: 600 42px/1 'IBM Plex Mono';
+      font: 600 42px/1 'IBM Plex Mono',Consolas,monospace;
       display: block;
       color: var(--lime);
     }
@@ -853,7 +799,7 @@
     }
     .score-ring strong {
       position: relative;
-      font: 600 22px 'IBM Plex Mono';
+      font: 600 22px 'IBM Plex Mono',Consolas,monospace;
     }
     .score-copy h3 { margin: 0; font-size: 14px; font-weight: 700; }
     .score-copy p {
@@ -870,7 +816,7 @@
       align-items: center;
     }
     .angle-row label { font-size: 10px; color: var(--muted); }
-    .angle-row b { font: 600 11px 'IBM Plex Mono'; }
+    .angle-row b { font: 600 11px 'IBM Plex Mono',Consolas,monospace; }
     .bar {
       grid-column: 1/-1;
       height: 5px;
@@ -925,7 +871,7 @@
       background: var(--panel);
     }
     .day span { font-size: 9px; color: var(--muted); display: block; }
-    .day b { font: 600 13px 'IBM Plex Mono'; display: block; margin-top: 5px; }
+    .day b { font: 600 13px 'IBM Plex Mono',Consolas,monospace; display: block; margin-top: 5px; }
     .day.active {
       background: var(--lime);
       border-color: var(--lime);
@@ -948,7 +894,7 @@
       min-height: 92px;
     }
     .time {
-      font: 500 10px 'IBM Plex Mono';
+      font: 500 10px 'IBM Plex Mono',Consolas,monospace;
       color: var(--muted);
       padding-top: 4px;
     }
@@ -988,7 +934,7 @@
     }
     .workout-tags { display: flex; gap: 6px; margin-top: 9px; }
     .workout-tags span {
-      font: 500 8px 'IBM Plex Mono';
+      font: 500 8px 'IBM Plex Mono',Consolas,monospace;
       padding: 4px 6px;
       background: var(--panel);
       border-radius: 5px;
@@ -1089,7 +1035,7 @@
       align-items: center;
     }
     .difficulty {
-      font: 600 9px 'IBM Plex Mono';
+      font: 600 9px 'IBM Plex Mono',Consolas,monospace;
       padding: 5px 8px;
       border-radius: 6px;
       background: var(--panel-2);
@@ -1147,7 +1093,7 @@
       text-align: right;
     }
     .game-stat strong {
-      font: 600 30px 'IBM Plex Mono';
+      font: 600 30px 'IBM Plex Mono',Consolas,monospace;
       display: block;
       color: var(--lime);
     }
@@ -1163,7 +1109,7 @@
       justify-content: space-between;
     }
     .mini-game .game-symbol {
-      font: 600 32px 'IBM Plex Mono';
+      font: 600 32px 'IBM Plex Mono',Consolas,monospace;
       color: var(--orange);
     }
     .mini-game h3 { font-size: 13px; margin: 0; font-weight: 700; }
@@ -1185,7 +1131,7 @@
       display: grid;
       place-items: center;
       background: rgba(0, 0, 0, .08);
-      font: 600 9px 'IBM Plex Mono';
+      font: 600 9px 'IBM Plex Mono',Consolas,monospace;
       font-style: normal;
     }
     .streak-days i.on {
@@ -1223,11 +1169,11 @@
       justify-content: center;
     }
     .competition-score span {
-      font: 600 9px 'IBM Plex Mono';
+      font: 600 9px 'IBM Plex Mono',Consolas,monospace;
       text-transform: uppercase;
     }
     .competition-score strong {
-      font: 600 54px/1 'IBM Plex Mono';
+      font: 600 54px/1 'IBM Plex Mono',Consolas,monospace;
       letter-spacing: -.07em;
       margin: 12px 0;
     }
@@ -1244,7 +1190,7 @@
       font-size: 10px;
       padding: 0 10px 11px;
       border-bottom: 1px solid var(--line);
-      font-family: 'IBM Plex Mono';
+      font-family: 'IBM Plex Mono',Consolas,monospace;
     }
     .leader-table td {
       padding: 13px 10px;
@@ -1252,7 +1198,7 @@
       font-size: 12px;
     }
     .leader-table tr:last-child td { border: 0; }
-    .rank { font: 600 12px 'IBM Plex Mono'; }
+    .rank { font: 600 12px 'IBM Plex Mono',Consolas,monospace; }
     .player { display: flex; align-items: center; gap: 9px; }
     .player-dot {
       width: 28px;
@@ -1264,7 +1210,7 @@
       font-size: 9px;
       font-weight: 800;
     }
-    .points { font: 600 11px 'IBM Plex Mono'; }
+    .points { font: 600 11px 'IBM Plex Mono',Consolas,monospace; }
     .match-card {
       padding: 14px;
       background: var(--panel-2);
@@ -1279,7 +1225,7 @@
     }
     .team { text-align: center; font-size: 9px; font-weight: 700; }
     .team .player-dot { margin: 0 auto 6px; }
-    .vs { font: 600 9px 'IBM Plex Mono'; color: var(--muted); }
+    .vs { font: 600 9px 'IBM Plex Mono',Consolas,monospace; color: var(--muted); }
     .match-card p {
       text-align: center;
       font-size: 9px;
@@ -1495,6 +1441,32 @@
       justify-content: space-between;
       padding: 16px clamp(16px, 4vw, 42px);
     }
+    #cameraCard #btn-camera-toggle {
+      position:absolute;z-index:14;top:48%;left:50%;transform:translate(-50%,-50%);
+      width:max-content;max-width:90%;padding:15px 22px;margin:0;font-size:14px;
+    }
+    #cameraCard #btn-camera-toggle[data-sf-active="true"] {
+      top:16px;transform:translateX(-50%);padding:8px 12px;font-size:12px;
+      background:#0b1510d9;color:white;border:1px solid #ffffff36;
+    }
+    .rep-display > span {display:block}
+    #cameraCard .rep-display .flex {justify-content:flex-end}
+    html[data-demo] .analysis-panel {min-width:0}
+    html[data-demo] .select-row {display:grid;gap:.6rem}
+    html[data-demo] .select-row .tab {flex:1 0 auto}
+    html[data-demo] #studio-inline-camera-select {max-width:100%}
+    html[data-demo] #cameraCard {position:sticky;top:12px}
+    html[data-demo] #studio-rep-list > div[data-exercise] {overflow-wrap:anywhere}
+    @media (max-width:960px) {
+      html[data-demo] #cameraCard {position:relative;top:0}
+      html[data-demo] .analysis-grid {grid-template-columns:minmax(0,1fr)}
+    }
+    @media (max-width:560px) {
+      html[data-demo] .camera-bottom {left:8px;right:8px;bottom:8px;gap:6px}
+      html[data-demo] .coach-cue {padding:7px;min-width:0}
+      html[data-demo] .rep-display {min-width:105px;padding:6px}
+      html[data-demo] .camera-stage .top-16 {display:none}
+    }
     .demo-nav { display: flex; flex-wrap: wrap; gap: 8px; }
     .demo-nav [aria-current="page"] {
       background: var(--lime);
@@ -1538,28 +1510,28 @@
       <!-- Athlete Navigation Wrap -->
       <div id="sidebar-athlete-wrap" class="flex flex-col flex-1">
         <nav class="side-nav" aria-label="Điều hướng vận động viên" data-i18n-title="sidebar_nav_aria">
-          <a id="nav-dashboard" class="nav-btn active cursor-pointer" onclick="switchView('dashboard')">
+          <a id="nav-dashboard" class="nav-btn hidden cursor-pointer" onclick="switchView('dashboard')">
             <svg class="icon"><use href="#i-grid"/></svg>
             <span data-i18n="nav_dashboard">Tổng quan</span>
           </a>
-          <a id="nav-studio" class="nav-btn cursor-pointer" onclick="switchView('studio')">
+          <a id="nav-studio" class="nav-btn active cursor-pointer" onclick="switchView('studio')">
             <svg class="icon"><use href="#i-scan"/></svg>
             <span data-i18n="nav_studio">Phân tích tư thế</span>
-            <span class="count">AI 60FPS</span>
+            <span class="count">Python WS</span>
           </a>
           <a id="nav-benchmarks" class="nav-btn cursor-pointer" onclick="switchView('benchmarks')">
             <svg class="icon"><use href="#i-bolt"/></svg>
-            <span data-i18n="nav_benchmarks">Bài tập &amp; Chuẩn</span>
+            <span data-i18n="nav_benchmarks">Phân tích Video</span>
           </a>
-          <a id="nav-ghost" class="nav-btn cursor-pointer" onclick="switchView('ghost')">
+          <a id="nav-ghost" class="nav-btn hidden cursor-pointer" onclick="switchView('ghost')">
             <svg class="icon"><use href="#i-play"/></svg>
             <span data-i18n="nav_ghost">Vận động &amp; Đấu ma</span>
           </a>
-          <a id="nav-leaderboard" class="nav-btn cursor-pointer" onclick="switchView('leaderboard')">
+          <a id="nav-leaderboard" class="nav-btn hidden cursor-pointer" onclick="switchView('leaderboard')">
             <svg class="icon"><use href="#i-trophy"/></svg>
             <span data-i18n="nav_leaderboard">Thi đua &amp; Xếp hạng</span>
           </a>
-          <a id="nav-settings" class="nav-btn cursor-pointer" onclick="switchView('settings')">
+          <a id="nav-settings" class="nav-btn hidden cursor-pointer" onclick="switchView('settings')">
             <svg class="icon"><use href="#i-settings"/></svg>
             <span data-i18n="nav_settings">Cài đặt cá nhân</span>
           </a>
@@ -1590,7 +1562,7 @@
             <strong id="sidebar-engine-status" data-i18n="engine_ready">AI Pose Engine Sẵn Sàng</strong>
             <span id="sidebar-fps-indicator" class="hidden">60 FPS</span>
           </div>
-          <p id="sidebar-engine-desc" data-i18n="engine_desc">WebGL GPU 60 FPS · NSCA Biomechanics Offline</p>
+          <p id="sidebar-engine-desc" data-i18n="engine_desc">Python Biomechanics Engine · WS /ws/live</p>
         </div>
       </div>
     </aside>
@@ -1943,7 +1915,7 @@
           <div class="page-head">
             <div>
               <h1>Phân tích tư thế</h1>
-              <p>Đếm rep Squat và Push-up từ camera, kèm khung xương và lỗi kỹ thuật từng rep.</p>
+              <p>Chọn một trong 5 bài, giữ toàn thân trong khung và bắt đầu ở tư thế chuẩn.</p>
             </div>
             <div class="head-actions">
               <button class="btn" data-app-only id="calibrateBtn" data-sf-action="recalibrate" onclick="recalibrateStudio()">
@@ -1962,11 +1934,15 @@
             <!-- Left: Camera Stage -->
             <article class="card camera" id="cameraCard">
               <div class="camera-stage">
-                <!-- 60 FPS Video Feed -->
+                <!-- Webcam -->
                 <video id="studio-webcam" data-sf-video autoplay playsinline muted></video>
                 <!-- Canvas Skeleton Layer (Lime #b7f52b) -->
                 <canvas id="studio-canvas" data-sf-canvas></canvas>
 
+                <button id="btn-camera-toggle" data-sf-action="toggle-camera" onclick="toggleCameraStream()" class="btn primary w-full py-3 mt-3 flex items-center justify-center gap-2">
+                  <svg class="icon"><use href="#i-scan"/></svg>
+                  <span id="camera-btn-text" data-sf-bind="camera_btn_text" data-i18n="btn_start_camera">Bật camera &amp; bắt đầu</span>
+                </button>
                 <!-- Calibration Countdown Overlay -->
                 <div id="studio-countdown-overlay" data-sf-overlay="calibration" class="hidden absolute inset-0 z-30 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center text-center p-6">
                   <span id="studio-countdown-num" data-sf-bind="calibration_num" class="font-mono text-8xl font-black text-[var(--lime)] animate-bounce mb-4">3</span>
@@ -2028,19 +2004,22 @@
               <article class="card">
                 <div class="select-row">
                   <label data-i18n="current_analyzing_exercise">BÀI TẬP ĐANG PHÂN TÍCH</label>
-                  <div class="flex gap-2">
-                    <button id="btn-studio-squat" data-sf-action="select-exercise" data-sf-exercise="squat" onclick="selectStudioExercise('squat')" class="tab active flex-1 py-2 text-center" data-i18n="exercise_squat_label">Squat</button>
-                    <button id="btn-studio-pushup" data-sf-action="select-exercise" data-sf-exercise="pushup" onclick="selectStudioExercise('pushup')" class="tab flex-1 py-2 text-center" data-i18n="exercise_pushup_label">Hít Đất</button>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button id="btn-studio-squat" data-sf-action="select-exercise" data-sf-exercise="squat" onclick="selectStudioExercise('squat')" class="tab active flex-1 py-1.5 px-2 text-center text-xs" data-i18n="exercise_squat_label">Squat</button>
+                    <button id="btn-studio-pushup" data-sf-action="select-exercise" data-sf-exercise="pushup" onclick="selectStudioExercise('pushup')" class="tab flex-1 py-1.5 px-2 text-center text-xs" data-i18n="exercise_pushup_label">Push-up</button>
+                    <button id="btn-studio-situp" data-sf-action="select-exercise" data-sf-exercise="situp" onclick="selectStudioExercise('situp')" class="tab flex-1 py-1.5 px-2 text-center text-xs">Sit-up</button>
+                    <button id="btn-studio-pike_pushup" data-sf-action="select-exercise" data-sf-exercise="pike_pushup" onclick="selectStudioExercise('pike_pushup')" class="tab flex-1 py-1.5 px-2 text-center text-xs">Pike Push-up</button>
+                    <button id="btn-studio-good_morning" data-sf-action="select-exercise" data-sf-exercise="good_morning" onclick="selectStudioExercise('good_morning')" class="tab flex-1 py-1.5 px-2 text-center text-xs">Good Morning</button>
                   </div>
                 </div>
                 <div class="mt-3 pt-3 border-t border-[var(--line)]">
-                  <span id="studio-exercise-step" class="text-[10px] font-mono text-[var(--muted)]" data-i18n="step_one_of_two">BƯỚC 1/2</span>
+                  <span data-app-only id="studio-exercise-step" class="text-[10px] font-mono text-[var(--muted)]" data-i18n="step_one_of_two">BƯỚC 1/2</span>
                   <h3 id="studio-exercise-name" class="font-bold text-base mt-0.5" data-i18n="squat_technique_title">Squat Kỹ Thuật</h3>
                   <p id="studio-exercise-criteria" class="text-xs text-[var(--muted)] mt-1" data-i18n="squat_criteria">Hông ngang hoặc thấp hơn gối · Thân và bàn chân ổn định</p>
                 </div>
                 <div class="mt-3">
                   <div class="flex justify-between items-center text-xs">
-                    <strong id="studio-current-set" class="font-mono" data-i18n="set_one_of_three">HIỆP 1 / 3</strong>
+                    <strong data-app-only id="studio-current-set" class="font-mono" data-i18n="set_one_of_three">HIỆP 1 / 3</strong>
                     <span id="studio-target-label" class="font-mono text-[var(--muted)]" data-i18n="target_reps_fmt">Mục tiêu: 12</span>
                   </div>
                   <div id="studio-segmented-bar" data-sf-segments="reps" class="flex gap-1.5 my-2 h-2"></div>
@@ -2049,11 +2028,11 @@
               </article>
 
               <!-- Technical Score & Circular Gauge -->
-              <article class="card" data-app-only>
+              <article class="card">
                 <div class="card-head mb-3">
                   <div>
-                    <h2>Điểm kỹ thuật</h2>
-                    <p>Cập nhật theo góc sinh cơ học</p>
+                    <h2>Tỷ lệ rep đạt</h2>
+                    <p>Chỉ tính những rep đã chấm được.</p>
                   </div>
                 </div>
                 <div class="score-box">
@@ -2109,22 +2088,28 @@
                   </select>
                 </div>
 
+                <label class="block text-xs my-2">Độ phân giải xử lý tối đa
+                  <select id="capture-size" class="bg-[var(--panel-2)] rounded-lg p-2">
+                    <option value="360">640 × 360</option><option value="720">1280 × 720</option>
+                  </select>
+                </label>
                 <!-- Toggle / Start Camera Button -->
-                <button id="btn-camera-toggle" data-sf-action="toggle-camera" onclick="toggleCameraStream()" class="btn primary w-full py-3 mt-3 flex items-center justify-center gap-2">
-                  <svg class="icon"><use href="#i-scan"/></svg>
-                  <span id="camera-btn-text" data-sf-bind="camera_btn_text" data-i18n="btn_start_camera">Bật camera &amp; bắt đầu</span>
-                </button>
+                <div class="flex gap-2 flex-wrap">
+                  <button class="btn" type="button" onclick="resetStudioMetricsUI()">Đặt lại phiên</button>
+                  <button class="btn" type="button" onclick="window.streakFitEngine.relockTarget()">Chọn lại người tập</button>
+                </div>
 
+
+                <button class="btn w-full mt-2" type="button" id="export-timing" disabled onclick="window.streakFitEngine.exportTiming()">Lưu số liệu phiên · JSON</button>
                 <!-- Finish Workout Action -->
                 <button id="btn-studio-finish-workout" data-app-only onclick="promptEndWorkoutModal()" class="btn w-full py-3 mt-2 flex items-center justify-center gap-2">
                   <span id="studio-finish-btn-text" data-i18n="btn_finish_workout">KẾT THÚC BÀI TẬP</span>
-                  <span id="studio-elo-preview-pill" data-sf-bind="elo_preview" class="font-mono text-xs px-2 py-0.5 rounded-full bg-black/20 text-[#0c140e] font-bold">+0 ELO</span>
+                  <span id="studio-elo-preview-pill" data-sf-bind="elo_preview" class="hidden font-mono text-xs px-2 py-0.5 rounded-full bg-black/20 text-[#0c140e] font-bold">+0 ELO</span>
                 </button>
 
                 <p class="text-[10px] text-[var(--muted)] flex items-center gap-1.5 mt-2.5">
                   <svg class="icon w-3.5 h-3.5"><use href="#i-lock"/></svg>
-                  <span data-app-only data-i18n="privacy_gpu_note">Video được phân tích trực tiếp trên GPU máy bạn, không tải lên server.</span>
-                  <span data-demo-only>Webcam dùng xử lý trên trình duyệt khi khả dụng. Chế độ dự phòng gửi khung hình đến máy chủ đang chạy demo.</span>
+                  <span>Webcam gửi khung hình đến máy chủ Python đang chạy demo. Cả 5 bài dùng chung lõi phân tích với video tải lên.</span>
                 </p>
               </article>
 
@@ -2251,19 +2236,22 @@
             </div>
 
             <!-- Upload Controls -->
-            <div class="p-6 rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--panel-2)] text-center cursor-pointer hover:border-[var(--lime)] transition-colors" onclick="document.getElementById('bench-video-input').click()">
+            <div id="upload-zone" class="p-6 rounded-2xl border-2 border-dashed border-[var(--line)] bg-[var(--panel-2)] text-center cursor-pointer hover:border-[var(--lime)] transition-colors" onclick="document.getElementById('bench-video-input').click()">
               <input id="bench-video-input" type="file" accept="video/*" class="hidden" onchange="handleBenchmarkUpload(event)"/>
-              <span class="material-symbols-outlined text-4xl text-[var(--lime)] mb-2 block">cloud_upload</span>
+              <svg class="icon mx-auto mb-2"><use href="#i-arrow"/></svg>
               <strong class="font-bold text-sm block" data-i18n="drag_video_drop">Chọn tệp video hoặc kéo thả vào đây</strong>
               <span class="text-xs text-[var(--muted)] mt-1 block" data-i18n="video_support_fmt">Hỗ trợ MP4, WEBM, MOV (Tối đa 150MB)</span>
-              <div class="flex items-center justify-center gap-2 mt-4">
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
                 <button id="btn-bench-squat" type="button" onclick="event.stopPropagation(); setBenchmarkUploadExercise('squat')" class="tab active text-xs py-1.5 px-3">Squat</button>
-                <button id="btn-bench-pushup" type="button" onclick="event.stopPropagation(); setBenchmarkUploadExercise('pushup')" class="tab text-xs py-1.5 px-3">Hít Đất</button>
+                <button id="btn-bench-pushup" type="button" onclick="event.stopPropagation(); setBenchmarkUploadExercise('pushup')" class="tab text-xs py-1.5 px-3">Push-up</button>
+                <button id="btn-bench-situp" type="button" onclick="event.stopPropagation(); setBenchmarkUploadExercise('situp')" class="tab text-xs py-1.5 px-3">Sit-up</button>
+                <button id="btn-bench-pike_pushup" type="button" onclick="event.stopPropagation(); setBenchmarkUploadExercise('pike_pushup')" class="tab text-xs py-1.5 px-3">Pike Push-up</button>
+                <button id="btn-bench-good_morning" type="button" onclick="event.stopPropagation(); setBenchmarkUploadExercise('good_morning')" class="tab text-xs py-1.5 px-3">Good Morning</button>
               </div>
               <span id="bench-file-name" class="font-mono text-xs text-[var(--lime)] font-bold mt-3 block"></span>
               <div class="mt-3">
                 <button type="button" onclick="event.stopPropagation(); triggerBenchmarkUpload()" class="btn primary text-xs py-2 px-4 inline-flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[15px]">rocket_launch</span>
+                  <svg class="icon"><use href="#i-scan"/></svg>
                   <span data-i18n="btn_analyze_video">Phân Tích Video Ngay</span>
                 </button>
               </div>
@@ -2273,7 +2261,7 @@
             <div id="bench-progress-card" class="hidden mt-4 p-4 rounded-xl bg-[var(--panel-2)] border border-[var(--line)]">
               <div class="flex items-center justify-between mb-2">
                 <h3 id="bench-progress-title" class="font-bold text-xs" data-i18n="analyzing_frames">AI đang phân tích chuyển động từng frame...</h3>
-                <span class="font-mono text-xs text-[var(--lime)] font-bold">60 FPS</span>
+                <span class="font-mono text-xs text-[var(--lime)] font-bold">Python</span>
               </div>
               <div class="w-full h-2 bg-[var(--panel)] rounded-full overflow-hidden">
                 <div class="h-full bg-[var(--lime)] rounded-full transition-all duration-300" style="width: 65%"></div>
@@ -2300,11 +2288,11 @@
                   <span class="text-[10px] text-[var(--muted)] block">Chưa chấm</span>
                   <strong id="bench-unknown-reps" class="font-mono text-xl text-[var(--muted)] font-bold">0</strong>
                 </div>
-                <div data-app-only class="p-3 rounded-lg bg-[var(--panel)] text-center">
-                  <span class="text-[10px] text-[var(--muted)] block">Điểm kỹ thuật</span>
-                  <strong id="bench-accuracy" class="font-mono text-xl text-white font-bold">0%</strong>
+                <div class="p-3 rounded-lg bg-[var(--panel)] text-center">
+                  <span class="text-[10px] text-[var(--muted)] block">Tỷ lệ rep đạt</span>
+                  <strong id="bench-accuracy" class="font-mono text-sm font-bold">Chưa đủ dữ liệu</strong>
                 </div>
-                <div data-app-only class="p-3 rounded-lg bg-[var(--panel)] text-center">
+                <div data-app-only class="hidden p-3 rounded-lg bg-[var(--panel)] text-center">
                   <span class="text-[10px] text-[var(--muted)] block" data-i18n="lbl_energy">Năng lượng</span>
                   <strong id="bench-calories" class="font-mono text-xl text-white font-bold">0 kcal</strong>
                 </div>
@@ -3396,7 +3384,7 @@
           <strong id="summary-form-status" class="font-bold text-[var(--lime)]" data-i18n="status_excellent">Xuất Sắc</strong>
           <span id="summary-target-reps" class="hidden">12</span>
         </div>
-        <div class="p-3 rounded-xl bg-[var(--panel-2)] text-left">
+        <div class="hidden p-3 rounded-xl bg-[var(--panel-2)] text-left">
           <span class="text-[10px] text-[var(--muted)] block" data-i18n="energy_burned_label">TIÊU HAO NĂNG LƯỢNG</span>
           <strong id="summary-calories" class="font-mono font-bold text-[var(--ink)]">48 kcal</strong>
           <span id="summary-elo-gain" class="hidden">+25</span>
@@ -3487,7 +3475,6 @@
   <div id="app-notification-toast" class="toast-hidden hidden"></div>
 
   <!-- MediaPipe Pose WebGL GPU Engine (Local Fast Loading with CDN fallback) -->
-  <script src="/static/mediapipe/pose.js"></script>
 
   <!-- Application Logic & Translations -->
   <style>
@@ -3504,10 +3491,10 @@
       <button type="button" id="absence-continue" autofocus>Tiếp tục</button>
     </div>
   </dialog>
-  <script src="/static/core/pose_engine.js?v=5.6.3"></script>
-  <script src="/static/core/ui_adapter.js?v=5.6.3"></script>
-  <script src="/static/i18n.js?v=5.6.3"></script>
-  <script src="/static/app.js?v=5.6.3"></script>
+  <script src="/static/core/ui_adapter.js?v=5.7.0"></script>
+  <script src="/static/core/ws_studio_engine.js?v=5.7.0"></script>
+  <script src="/static/i18n.js?v=5.7.0"></script>
+  <script src="/static/app.js?v=5.7.0"></script>
 
   <!-- Global Keyboard Shortcut for Search (⌘ K) -->
   <script>

@@ -395,30 +395,10 @@ function applyUserRoleUI(role) {
 }
 
 function checkAuthGate() {
-  const stored = localStorage.getItem('streakfit_user');
-  if (stored) {
-    try {
-      currentUser = JSON.parse(stored);
-      hideAuthGateway();
-
-      const isAdmin = Boolean(currentUser.role === 'admin' || currentUser.is_admin);
-      applyUserRoleUI(currentUser.role);
-
-      if (isAdmin) {
-        switchView('admin');
-      } else {
-        syncUserState();
-        switchView('dashboard');
-        loadUserEvents();
-      }
-      return;
-    } catch (e) {
-      localStorage.removeItem('streakfit_user');
-    }
-  }
-
-  // Not authenticated: Show Login Gateway
-  showAuthGateway('signin');
+  // Streamlined build: bypass OTP/login gate and open directly to Webcam & Video Analysis
+  hideAuthGateway();
+  applyUserRoleUI('athlete');
+  switchView('studio');
 }
 
 function showAuthGateway(mode = 'signin') {
@@ -826,9 +806,10 @@ function switchView(viewName) {
     }
   }
 
-  if (isDemo && viewName === 'benchmarks' && window.streakFitEngine?.isStreaming) {
+  if (isDemo && viewName === 'benchmarks' && (window.streakFitEngine?.isStreaming || window.streakFitEngine?.starting)) {
     window.streakFitEngine.stop();
   }
+  if (viewName === "studio" && currentView === "benchmarks") invalidateUpload();
   currentView = viewName;
 
   // Toggle view sections inside main
@@ -3639,28 +3620,42 @@ function ensureStreakFitCoreInitialized() {
     return window.streakFitEngine;
   }
 
-  if (typeof window.StreakFitEngine !== 'function' || typeof window.StreakFitUIAdapter !== 'function') {
-    console.error('[StreakFit] Core SDK scripts (pose_engine.js / ui_adapter.js) are not loaded!');
+  const EngineClass = window.PythonWsStudioEngine;
+
+  if (typeof EngineClass !== 'function' || typeof window.StreakFitUIAdapter !== 'function') {
+    console.error('[StreakFit] Core SDK scripts (ws_studio_engine.js / ui_adapter.js) are not loaded!');
     return null;
   }
 
-  const engine = new window.StreakFitEngine({
-    mediapipeBasePath: '/static/mediapipe/',
+  const engine = new EngineClass({
+    // The browser only captures frames and renders Python verdicts.
+    metadata: EXERCISE_DISPLAY_META,
     wsPath: '/ws/live',
     initialExercise: currentExercise || 'squat',
     calibrationSeconds: 3,
-    syncWorkout: !isDemo,
+    syncWorkout: false,
     getTargetReps: () => getStudioTargetReps(),
-    calcEloGain: (reps, invalids, ex) => calcWorkoutEloGain(reps, invalids, ex)
+    calcEloGain: () => 0
   });
 
   if (selectedCameraDeviceId) {
     engine.setCameraDevice(selectedCameraDeviceId);
   }
 
+  const size = document.getElementById('capture-size');
+  if (size) {
+    size.onchange = () => {
+      engine.options.captureHeight = Number(size.value);
+      engine.options.captureWidth = Number(size.value) * 16 / 9;
+    };
+    size.onchange();
+    engine.on('stateChange', () => {size.disabled = engine.starting || engine.isStreaming;});
+  }
   // Keep global session variables synchronized for modals, circuits, events & logout
   installAbsencePrompt(engine);
   engine.on('telemetry', (snap) => {
+    const exportButton = document.getElementById('export-timing');
+    if (exportButton) exportButton.disabled = false;
     prevRepsCount = snap.reps_count || 0;
     prevInvalidCount = snap.invalid_reps_count || 0;
     currentExercise = snap.exercise || currentExercise;
@@ -3678,6 +3673,8 @@ function ensureStreakFitCoreInitialized() {
   });
 
   engine.on('stateChange', (evt) => {
+    const exportButton = document.getElementById('export-timing');
+    if (exportButton && !engine.lastTelemetry) exportButton.disabled = true;
     isStreaming = Boolean(engine.isStreaming);
     webcamStream = engine.webcamStream || null;
     ws = engine.ws || null;
@@ -3690,8 +3687,9 @@ function ensureStreakFitCoreInitialized() {
       wsSyncedRepsCount = 0;
       resetLiveRepList();
       refreshCameraDevicesList();
-    } else if (evt.type === 'exerciseChanged') {
+    } else if (['exerciseChanged','resetCompleted','cameraStopped'].includes(evt.type)) {
       currentExercise = evt.exercise || currentExercise;
+      workoutSeconds = 0;
       prevRepsCount = 0;
       wsSyncedRepsCount = 0;
       prevInvalidCount = 0;
@@ -3709,7 +3707,7 @@ function ensureStreakFitCoreInitialized() {
     },
     onCameraError: (err) => {
       showNotificationToast(
-        'Không thể truy cập Camera: ' + (err && err.message ? err.message : 'Vui lòng cấp quyền trình duyệt.'),
+        (err && err.message ? err.message : 'Vui lòng cấp quyền trình duyệt.'),
         'error'
       );
     }
@@ -3804,7 +3802,7 @@ function onInlineCameraSelected(deviceId) {
   const engine = window.streakFitEngine;
   if (engine && engine.isStreaming) {
     engine.stop();
-    setTimeout(() => { engine.start(); }, 280);
+    engine.start();
   }
 }
 
@@ -3834,9 +3832,27 @@ async function toggleStudioWebcam() {
   await engine.toggle();
 }
 
+const VALID_EXERCISES = ['squat', 'pushup', 'situp', 'pike_pushup', 'good_morning'];
+const EXERCISE_DISPLAY_META = {
+  squat: { name: 'Squat Kỹ Thuật', criteria: 'Hông ngang hoặc thấp hơn gối · Thân và bàn chân ổn định' },
+  pushup: { name: 'Hít Đất (Push-up)', criteria: 'Góc khuỷu <= 98.5° · Giữ thẳng trục Vai–Hông–Cổ chân' },
+  situp: { name: 'Gập Bụng (Sit-up)', criteria: 'Gập thân Vai–Hông–Gối <= 68° · Giữ bàn chân chạm sàn' },
+  pike_pushup: { name: 'Pike Push-up (Vai)', criteria: 'Gập khuỷu <= 100° · Giữ tư thế chữ V ngược (hông <= 125°)' },
+  good_morning: { name: 'Bodyweight Good Morning', criteria: 'Gập bản lề hông <= 105° · Giữ khớp gối >= 135°' },
+};
+
 function switchStudioExercise(type) {
-  const normalized = (type === 'pushup') ? 'pushup' : 'squat';
+  const normalized = VALID_EXERCISES.includes(type) ? type : 'squat';
   currentExercise = normalized;
+  VALID_EXERCISES.forEach((ex) => {
+    const btn = document.getElementById(`btn-studio-${ex}`);
+    if (btn) btn.classList.toggle('active', ex === normalized);
+  });
+  const meta = EXERCISE_DISPLAY_META[normalized];
+  const nameEl = document.getElementById('studio-exercise-name');
+  const critEl = document.getElementById('studio-exercise-criteria');
+  if (meta && nameEl) nameEl.innerText = meta.name;
+  if (meta && critEl) critEl.innerText = meta.criteria;
   const engine = ensureStreakFitCoreInitialized();
   if (engine) {
     engine.setExercise(normalized);
@@ -3947,6 +3963,14 @@ function triggerAudioCoach(data) {
   const cues = {
     SHALLOW_DEPTH: data.exercise === 'squat' ? 'Hông còn cao.' : 'Hạ ngực thêm.',
     HIP_SAG: 'Giữ hông thẳng.',
+    HIP_PIKE: 'Hạ hông về trục thân.',
+    INCOMPLETE_ROM: 'Gập thân thêm.',
+    FOOT_LIFT: 'Giữ chân trên sàn.',
+    SHALLOW_PIKE_PUSHUP: 'Gập khuỷu thêm.',
+    COLLAPSED_HIP_ANGLE: 'Giữ tư thế chữ V.',
+    INCOMPLETE_HIP_HINGE: 'Gập hông thêm.',
+    EXCESSIVE_KNEE_FLEXION: 'Giảm độ khuỵu gối.',
+    CHECK_EXERCISE: 'Kiểm tra bài tập.',
     KNEE_FLEXION: 'Duỗi thẳng gối.',
     WRIST_MOVED: 'Giữ tay cố định.',
     TORSO_LEAN: 'Bớt chúi người.',
@@ -4008,20 +4032,22 @@ function speakVoice(text) {
  * 8. BENCHMARK REPOSITORY & VIDEO ANALYSIS
  * ========================================================================= */
 
-function setBenchmarkUploadExercise(type) {
-  customUploadExercise = type;
-  const squatBtn = document.getElementById('btn-bench-squat');
-  const pushupBtn = document.getElementById('btn-bench-pushup');
+let uploadGeneration = 0;
+function invalidateUpload() {
+  uploadGeneration++;
+  document.getElementById('bench-result-video')?.pause();
+  document.getElementById('bench-results-card')?.classList.add('hidden');
+  document.getElementById('bench-progress-card')?.classList.add('hidden');
+}
 
-  if (squatBtn && pushupBtn) {
-    if (type === 'squat') {
-      squatBtn.classList.add('active');
-      pushupBtn.classList.remove('active');
-    } else {
-      pushupBtn.classList.add('active');
-      squatBtn.classList.remove('active');
-    }
-  }
+function setBenchmarkUploadExercise(type) {
+  invalidateUpload();
+  const normalized = VALID_EXERCISES.includes(type) ? type : 'squat';
+  customUploadExercise = normalized;
+  VALID_EXERCISES.forEach((ex) => {
+    const btn = document.getElementById(`btn-bench-${ex}`);
+    if (btn) btn.classList.toggle('active', ex === normalized);
+  });
 }
 
 window.setBenchmarkUploadExercise = setBenchmarkUploadExercise;
@@ -4171,6 +4197,7 @@ async function runBenchmarkAnalysis(relPath, exercise, title) {
 function handleBenchmarkUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (file) {
+    invalidateUpload();
     selectedVideoFile = file;
     const nameEl = document.getElementById('bench-file-name');
     if (nameEl) {
@@ -4195,10 +4222,11 @@ async function triggerBenchmarkUpload() {
 
   if (progressCard) progressCard.classList.remove('hidden');
   if (resultsCard) resultsCard.classList.add('hidden');
-  if (progressTitle) progressTitle.innerText = `Analyzing Uploaded File: ${selectedVideoFile.name}...`;
+  if (progressTitle) progressTitle.innerText = `Đang phân tích ${selectedVideoFile.name}…`;
 
   progressCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
+  const generation = ++uploadGeneration;
   const formData = new FormData();
   formData.append('file', selectedVideoFile);
   formData.append('exercise', customUploadExercise);
@@ -4215,17 +4243,19 @@ async function triggerBenchmarkUpload() {
     }
 
     const data = await response.json();
-    displayBenchmarkResults(data);
-
+    if (generation === uploadGeneration) displayBenchmarkResults(data);
   } catch (err) {
-    alert("Video Assessment Failed: " + err.message);
+    if (generation === uploadGeneration) alert("Không phân tích được video. " + err.message);
   } finally {
-    if (progressCard) progressCard.classList.add('hidden');
+    if (generation === uploadGeneration && progressCard) progressCard.classList.add('hidden');
   }
 }
 
 const REP_ERROR_LABELS_VN = {
   NONE: 'Đạt chuẩn kỹ thuật',
+  HIP_PIKE: 'Nhổng hông', INCOMPLETE_ROM: 'Gập thân chưa đủ', FOOT_LIFT: 'Nhấc chân',
+  SHALLOW_PIKE_PUSHUP: 'Hạ khuỷu chưa đủ sâu', COLLAPSED_HIP_ANGLE: 'Mất tư thế chữ V',
+  INCOMPLETE_HIP_HINGE: 'Gập hông chưa đủ', EXCESSIVE_KNEE_FLEXION: 'Khuỵu gối quá mức',
   SHALLOW_DEPTH: 'Chưa đủ độ sâu',
   TORSO_LEAN: 'Đổ lưng quá mức (> 45,0°)',
   KNEE_VALGUS: 'Chụm gối vào trong (Valgus)',
@@ -4244,8 +4274,9 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
     ? 'bg-amber-500/15 text-amber-300'
     : (isSuccess ? 'bg-[var(--lime)]/15 text-[var(--lime)]' : 'bg-red-500/15 text-red-400');
   const errCode = rep.error_code || 'NONE';
-  const errLabel = isUnassessed && errCode === 'NONE'
-    ? 'Thiếu điểm khớp để chấm' : (REP_ERROR_LABELS_VN[errCode] || errCode);
+  const codes = rep.error_codes?.length ? rep.error_codes : [errCode];
+  const errLabel = isUnassessed ? rep.feedback || rep.reason || 'Chưa đủ dữ liệu' :
+    codes.map(c => REP_ERROR_LABELS_VN[c] || c).join(' · ');
   const repNum = rep.rep_num || rep.rep || 1;
   const quality = isSuccess && rep.quality != null ? `${Number(rep.quality).toFixed(1)}%` : '—';
   const duration = rep.duration_sec !== undefined ? rep.duration_sec : rep.durationSec;
@@ -4256,26 +4287,15 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
   const secs = Math.floor(tSec % 60);
   const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
-  // Infer exercise reliably from rep fields first, then fallback to exerciseType string
-  let ex = String(exerciseType || '').toLowerCase();
-  if (rep.min_elbow_angle !== undefined || rep.min_body_angle !== undefined || rep.minBodyAngle !== undefined || rep.posture_error_ratio !== undefined) {
-    ex = 'pushup';
-  } else if (rep.min_knee_angle !== undefined || rep.max_torso_angle !== undefined || rep.technique !== undefined) {
-    ex = 'squat';
-  } else if (ex.includes('push')) {
-    ex = 'pushup';
-  } else {
-    ex = 'squat';
-  }
-
+  const ex = rep.exercise_id || exerciseType;
   const rows = [];
   if (ex === 'pushup') {
     const elbow = rep.min_elbow_angle ?? rep.minAngle;
     const body = rep.min_body_angle ?? rep.minBodyAngle ?? rep.minBody;
     const sagPct = rep.posture_error_ratio !== undefined ? (Number(rep.posture_error_ratio) * 100) : null;
     const obsSec = rep.posture_observed_sec;
-    const plankKnown = rep.posture_assessed ?? (assessStatus !== 'unassessed');
     const assessStatus = rep.assessment_status;
+    const plankKnown = rep.posture_assessed ?? !isUnassessed;
     rows.push({
       label: 'Góc khuỷu min',
       val: elbow !== undefined ? `${Number(elbow).toFixed(1)}°` : '--',
@@ -4302,6 +4322,17 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
     });
     rows.push({ label: 'Thời lượng rep', val: durStr, ref: options.showTime ? `Mốc ${timeStr}` : 'Trực tiếp', bad: false });
     rows.push({ label: 'Điểm & Kết luận', val: `${quality} (${isSuccess ? 'ĐẠT' : errLabel})`, ref: rep.feedback || rep.reason || errLabel, bad: !isSuccess && !isUnassessed });
+  } else if (ex !== 'squat') {
+    const meta = EXERCISE_DISPLAY_META[ex];
+    const unit = value => value == null ? '—' : Number(value).toFixed(1) + '°';
+    const foot = ex === 'situp';
+    rows.push({label:ex === 'pike_pushup' ? 'Góc khuỷu nhỏ nhất' : foot ? 'Gập thân · góc nhỏ nhất' : 'Góc hông nhỏ nhất',
+      val:unit(rep.min_primary_angle),ref:meta?.criteria || ''});
+    rows.push({label:foot ? 'Nâng chân tối đa' : ex === 'pike_pushup' ? 'Góc hông lớn nhất' : 'Góc gối nhỏ nhất',
+      val:foot && rep.secondary_extreme != null ? (rep.secondary_extreme*100).toFixed(1)+'%' : unit(rep.secondary_extreme),
+      ref:foot ? 'Theo chiều dài thân' : meta?.name || ''});
+    rows.push({label:'Thời lượng rep',val:durStr,ref:options.showTime ? timeStr : 'Trực tiếp'});
+    rows.push({label:'Kết luận',val:errLabel,ref:rep.feedback || rep.reason || '',bad:!isSuccess && !isUnassessed});
   } else {
     const knee = rep.min_knee_angle ?? rep.minAngle;
     const torso = rep.max_torso_angle ?? rep.maxTorso;
@@ -4375,7 +4406,10 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
       ref: rep.feedback || rep.reason || errLabel, bad: !isSuccess && !isUnassessed });
   }
 
+  if (rep.unobserved?.length) rows.push({label:'Chưa quan sát được',val:rep.unobserved.map(c=>REP_ERROR_LABELS_VN[c] || c).join(' · '),ref:'Không suy đoán tiêu chí bị khuất'});
+  const safe = text => String(text ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const card = document.createElement('div');
+  card.dataset.exercise = ex;
   card.className = `rounded-xl border transition-all ${
     isUnassessed ? 'bg-amber-500/5 border-amber-500/30' :
       (isSuccess ? 'bg-[var(--panel-2)] border-[var(--line)]' : 'bg-red-500/5 border-red-500/30')
@@ -4386,7 +4420,7 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
   headerBtn.innerHTML = `
     <div class="flex items-center gap-2 min-w-0">
       <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${badge}">#${repNum}${options.showTime ? ` · ${timeStr}` : ''}</span>
-      <span class="text-xs font-semibold truncate text-[var(--ink)]">${errLabel}</span>
+      <span class="text-xs font-semibold truncate text-[var(--ink)]">${safe(errLabel)}</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <span class="font-mono text-xs font-bold ${isUnassessed ? 'text-amber-300' : (isSuccess ? 'text-[var(--lime)]' : 'text-red-400')}">${quality}</span>
@@ -4402,8 +4436,8 @@ function createExpandableRepCard(rep, exerciseType, options = {}) {
   body.innerHTML = rows.map(r => `
     <div class="p-2 rounded-lg bg-[var(--panel)] border border-[var(--line)]/50">
       <span class="block text-[10px] text-[var(--muted)]">${r.label}</span>
-      <strong class="font-mono text-xs ${r.bad ? 'text-red-400' : 'text-[var(--ink)]'}">${r.val}</strong>
-      <span class="block text-[10px] text-[var(--muted)] mt-0.5">${r.ref}</span>
+      <strong class="font-mono text-xs ${r.bad ? 'text-red-400' : 'text-[var(--ink)]'}">${safe(r.val)}</strong>
+      <span class="block text-[10px] text-[var(--muted)] mt-0.5">${safe(r.ref)}</span>
     </div>
   `).join('');
 
@@ -4488,11 +4522,11 @@ function displayBenchmarkResults(data) {
   // Summary Metrics
   const s = data.summary || {};
   const detectedExercise = data.exercise_type || s.exercise_name || 'squat';
-  if (tag) tag.innerText = `EXERCISE: ${String(detectedExercise).toUpperCase()}`;
+  if (tag) tag.innerText = `EXERCISE: ${String(data.exercise_name || detectedExercise).toUpperCase()}`;
   document.getElementById('bench-val-reps').innerText = s.valid_reps || 0;
   document.getElementById('bench-inval-reps').innerText = s.invalid_reps || 0;
   const assessed = Number(s.valid_reps || 0) + Number(s.invalid_reps || 0);
-  document.getElementById('bench-accuracy').innerText = assessed ? `${s.form_score ?? s.accuracy_percentage ?? 0}%` : '—';
+  document.getElementById('bench-accuracy').innerText = assessed ? `${s.accuracy_percentage}% · đã chấm ${assessed}/${s.total_reps}` : 'Chưa đủ dữ liệu';
   document.getElementById('bench-unknown-reps').innerText = s.unassessed_reps ?? 0;
   document.getElementById('bench-calories').innerText = `${s.calories_burned || 0} kcal`;
 
@@ -4507,8 +4541,8 @@ function displayBenchmarkResults(data) {
         showTime: true,
         onSeek: (sec) => {
           if (player) {
-            player.currentTime = Math.max(0, sec - 0.5);
-            player.play();
+            player.currentTime = Math.max(0, sec);
+            player.play().catch(() => { /* Seek remains usable when autoplay is blocked. */ });
           }
         }
       });
@@ -4587,12 +4621,13 @@ function showNotificationToast(msg, type = 'info') {
   toast.style.pointerEvents = 'auto';
   toast.innerHTML = `
     ${iconSvg}
-    <span class="break-words font-semibold text-xs leading-snug flex-1 select-text">${msg}</span>
+    <span class="break-words font-semibold text-xs leading-snug flex-1 select-text"></span>
     <button type="button" onclick="hideNotificationToast()" class="ml-2 p-1 rounded-md opacity-60 hover:opacity-100 transition-opacity flex items-center justify-center shrink-0 cursor-pointer" aria-label="Close">
       <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
   `;
 
+  toast.querySelector("span").textContent = msg;
   // Trigger smooth enter
   requestAnimationFrame(() => {
     toast.classList.remove('toast-anim-out');
@@ -4620,6 +4655,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (isDemo) {
+    const zone = document.getElementById('upload-zone');
+    zone.ondragover = event => event.preventDefault();
+    zone.ondrop = event => {
+      event.preventDefault();
+      handleBenchmarkUpload({target:event.dataTransfer});
+    };
     switchView('studio');
     ensureStreakFitCoreInitialized();
     refreshCameraDevicesList();

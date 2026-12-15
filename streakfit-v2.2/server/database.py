@@ -318,30 +318,7 @@ def init_db():
     """)
     conn.commit()
 
-    # Seed dedicated Administrator account
-    cursor.execute("SELECT id FROM users WHERE email IN ('admin', 'admin@streak.fit')")
-    admin_user = cursor.fetchone()
-    if not admin_user:
-        cursor.execute("""
-            INSERT INTO users (
-                name, callsign, email, password_hash, is_verified, elo, tier, 
-                next_tier, elo_needed, streak_days, personal_best_streak, 
-                streak_freezes, max_freezes, alert_enabled, alert_time, 
-                daily_objective, daily_completed, primary_focus, role
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            "Administrator", "AD", "admin@streak.fit", hash_password("streakfit123"), 1,
-            2800, "Grandmaster Titan", "Apex Maximum", 0, 0, 0, 2, 2, 1, "20:00",
-            30, 0, "strength", "admin"
-        ))
-        conn.commit()
-    else:
-        cursor.execute(
-            "UPDATE users SET role = 'admin', is_verified = 1 WHERE id = ?",
-            (admin_user["id"],),
-        )
-        conn.commit()
-
+    # Note: Hardcoded default admin seeding has been removed for security.
     # Seed Demo Athlete account (demo@streak.fit / streakfit123) only on first run (or when RESET_DEMO_ON_START=1)
     cursor.execute("SELECT id FROM users WHERE email IN ('demo', 'demo@streak.fit')")
     demo_user = cursor.fetchone()

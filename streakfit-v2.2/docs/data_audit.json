@@ -1,0 +1,358 @@
+{
+  "design": {
+    "self": 88,
+    "calibration": 20,
+    "test": 98,
+    "public": {
+      "squat": 15,
+      "pushup": 15
+    }
+  },
+  "validation_errors": [],
+  "recorded": 0,
+  "expected_calibration": 176,
+  "observed_calibration": 0,
+  "expected_test": 432,
+  "verified_calibration": 0,
+  "verified_self_test": 0,
+  "original_hashes_matched": 30,
+  "public_shortfall": {
+    "squat": 15,
+    "pushup": 15
+  },
+  "ready_to_lock": false,
+  "issues": {
+    "S01_squat_90_side": [
+      "missing video"
+    ],
+    "S01_squat_45_oblique": [
+      "missing video"
+    ],
+    "S01_pushup_90_side": [
+      "missing video"
+    ],
+    "S01_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S02_squat_90_side": [
+      "missing video"
+    ],
+    "S02_squat_45_oblique": [
+      "missing video"
+    ],
+    "S02_pushup_90_side": [
+      "missing video"
+    ],
+    "S02_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S03_squat_90_side": [
+      "missing video"
+    ],
+    "S03_squat_45_oblique": [
+      "missing video"
+    ],
+    "S03_pushup_90_side": [
+      "missing video"
+    ],
+    "S03_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S04_squat_90_side": [
+      "missing video"
+    ],
+    "S04_squat_45_oblique": [
+      "missing video"
+    ],
+    "S04_pushup_90_side": [
+      "missing video"
+    ],
+    "S04_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S05_squat_90_side": [
+      "missing video"
+    ],
+    "S05_squat_45_oblique": [
+      "missing video"
+    ],
+    "S05_pushup_90_side": [
+      "missing video"
+    ],
+    "S05_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S06_squat_90_side": [
+      "missing video"
+    ],
+    "S06_squat_45_oblique": [
+      "missing video"
+    ],
+    "S06_pushup_90_side": [
+      "missing video"
+    ],
+    "S06_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S07_squat_90_side": [
+      "missing video"
+    ],
+    "S07_squat_45_oblique": [
+      "missing video"
+    ],
+    "S07_pushup_90_side": [
+      "missing video"
+    ],
+    "S07_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S08_squat_90_side": [
+      "missing video"
+    ],
+    "S08_squat_45_oblique": [
+      "missing video"
+    ],
+    "S08_pushup_90_side": [
+      "missing video"
+    ],
+    "S08_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S01_situp_90_side": [
+      "missing video"
+    ],
+    "S01_situp_45_oblique": [
+      "missing video"
+    ],
+    "S01_pike_pushup_90_side": [
+      "missing video"
+    ],
+    "S01_pike_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S01_good_morning_90_side": [
+      "missing video"
+    ],
+    "S01_good_morning_45_oblique": [
+      "missing video"
+    ],
+    "S02_situp_90_side": [
+      "missing video"
+    ],
+    "S02_situp_45_oblique": [
+      "missing video"
+    ],
+    "S02_pike_pushup_90_side": [
+      "missing video"
+    ],
+    "S02_pike_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S02_good_morning_90_side": [
+      "missing video"
+    ],
+    "S02_good_morning_45_oblique": [
+      "missing video"
+    ],
+    "S03_situp_90_side": [
+      "missing video"
+    ],
+    "S03_situp_45_oblique": [
+      "missing video"
+    ],
+    "S03_pike_pushup_90_side": [
+      "missing video"
+    ],
+    "S03_pike_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S03_good_morning_90_side": [
+      "missing video"
+    ],
+    "S03_good_morning_45_oblique": [
+      "missing video"
+    ],
+    "S04_situp_90_side": [
+      "missing video"
+    ],
+    "S04_situp_45_oblique": [
+      "missing video"
+    ],
+    "S04_pike_pushup_90_side": [
+      "missing video"
+    ],
+    "S04_pike_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S04_good_morning_90_side": [
+      "missing video"
+    ],
+    "S04_good_morning_45_oblique": [
+      "missing video"
+    ],
+    "S05_situp_90_side": [
+      "missing video"
+    ],
+    "S05_situp_45_oblique": [
+      "missing video"
+    ],
+    "S05_pike_pushup_90_side": [
+      "missing video"
+    ],
+    "S05_pike_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S05_good_morning_90_side": [
+      "missing video"
+    ],
+    "S05_good_morning_45_oblique": [
+      "missing video"
+    ],
+    "S06_situp_90_side": [
+      "missing video"
+    ],
+    "S06_situp_45_oblique": [
+      "missing video"
+    ],
+    "S06_pike_pushup_90_side": [
+      "missing video"
+    ],
+    "S06_pike_pushup_45_oblique": [
+      "missing video"
+    ],
+    "S06_good_morning_90_side": [
+      "missing video"
+    ],
+    "S06_good_morning_45_oblique": [
+      "missing video"
+    ],
+    "EXC_01_squat_occluded": [
+      "missing video"
+    ],
+    "EXC_02_squat_occluded": [
+      "missing video"
+    ],
+    "EXC_03_squat_frontal_0": [
+      "missing video"
+    ],
+    "EXC_04_squat_occluded": [
+      "missing video"
+    ],
+    "EXC_05_pushup_occluded": [
+      "missing video"
+    ],
+    "EXC_06_pushup_occluded": [
+      "missing video"
+    ],
+    "EXC_07_pushup_frontal_0": [
+      "missing video"
+    ],
+    "EXC_08_pushup_occluded": [
+      "missing video"
+    ],
+    "EXC_09_situp_occluded": [
+      "missing video"
+    ],
+    "EXC_10_situp_occluded": [
+      "missing video"
+    ],
+    "EXC_11_situp_frontal_0": [
+      "missing video"
+    ],
+    "EXC_12_pike_pushup_occluded": [
+      "missing video"
+    ],
+    "EXC_13_pike_pushup_occluded": [
+      "missing video"
+    ],
+    "EXC_14_pike_pushup_frontal_0": [
+      "missing video"
+    ],
+    "EXC_15_good_morning_occluded": [
+      "missing video"
+    ],
+    "EXC_16_good_morning_occluded": [
+      "missing video"
+    ],
+    "EXC_17_good_morning_frontal_0": [
+      "missing video"
+    ],
+    "EXC_18_squat_non_exercise": [
+      "missing video"
+    ],
+    "EXC_19_pushup_non_exercise": [
+      "missing video"
+    ],
+    "EXC_20_situp_non_exercise": [
+      "missing video"
+    ]
+  },
+  "qevd_candidates": [
+    {
+      "file": "0009.mp4",
+      "hint_sec": 81.3,
+      "sha256": "b7564ac46534278f296b075ef0a4a6b17684021edac31ddf48005859b2d20239",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0011.mp4",
+      "hint_sec": 84.93,
+      "sha256": "f6d012dcff313ebf0d9996b58c8a7eb8ea31effa7135729429fe75dcc241bdc9",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0013.mp4",
+      "hint_sec": 84.53,
+      "sha256": "7554cccc153442fabc019cf45140b00141bb18159d1917b48fcbd86df881ca0a",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0014.mp4",
+      "hint_sec": 84.4,
+      "sha256": "e14b9bbfc2196a4cd127dd6b929977039852a4f112da2baccade281dfb746c23",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0016.mp4",
+      "hint_sec": 84.77,
+      "sha256": "e41f7614596ec38a0ec3f98341dcdf2e84dc19abe9e2d6ad874cbda83d88e5d8",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0017.mp4",
+      "hint_sec": 83.87,
+      "sha256": "a47def552d30623ab4819fae7275e6f7afc28efd0012b80a04cf616dd202ff2b",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0019.mp4",
+      "hint_sec": 58.9,
+      "sha256": "58121614bca5357452dd87522538dac6714cd7da82e01a9a4ec3e171449645d2",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0023.mp4",
+      "hint_sec": 83.93,
+      "sha256": "a7fd8c3d5c19009c0637f483d74f4bcc35fc4625a2f47e8b7c33aeca58494161",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0148.mp4",
+      "hint_sec": 59.93,
+      "sha256": "4d904c5e6aecba8555288bab8cd4336079eb0c156896d807dc7c5afe31538482",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0154.mp4",
+      "hint_sec": 80.8,
+      "sha256": "13d4d3b57c40912f3fd7d436c660e3165aa955ef61e4931488818fe7f69fada6",
+      "status": "unverified cue only"
+    },
+    {
+      "file": "0165.mp4",
+      "hint_sec": 82.03,
+      "sha256": "88de874061ab1360a31a9d89fab47e788511bae63aa7774ae44524fd68cf9fab",
+      "status": "unverified cue only"
+    }
+  ]
+}

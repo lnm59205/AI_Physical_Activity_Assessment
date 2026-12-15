@@ -183,8 +183,8 @@ def test_squat_diagonal_bilateral_fusion():
     print(f"   [OK] Squat Bilateral Fusion ưu tiên chân rõ nét: {evaluator.current_knee_angle:.1f}°!")
 
 
-def test_squat_simultaneous_torso_and_valgus():
-    print("7. Kiểm tra thống kê đồng thời lỗi gập lưng + chụm gối trong Squat...")
+def test_squat_front_excludes_valgus():
+    print("7. Kiểm tra loại trừ chụm gối chính diện trong Squat...")
     evaluator = SquatEvaluator()
     img_shape = (720, 1280, 3)
     # Standing baseline (frontal stance: sh_span > 0.5*torso_len, ankle_span > 0.35*torso_len)
@@ -205,10 +205,10 @@ def test_squat_simultaneous_torso_and_valgus():
     }
     evaluator.evaluate(bad_down, img_shape, current_time=1.5)
     evaluator.evaluate(bad_down, img_shape, current_time=1.6)
-    assert evaluator.posture_error_frames >= 2 and evaluator.valgus_frames >= 2, (
+    assert evaluator.posture_error_frames >= 2 and evaluator.valgus_frames == 0, (
         f"posture={evaluator.posture_error_frames}, valgus={evaluator.valgus_frames}"
     )
-    print("   [OK] Đếm đủ cả lỗi lưng và lỗi chụm gối khi xảy ra đồng thời!")
+    print("   [OK] Chỉ xét lỗi lưng ở góc chính diện.")
 
 
 def test_pushup_down_sagging_not_overridden():
@@ -335,7 +335,7 @@ if __name__ == "__main__":
     test_pushup_fsm_and_handwave_anticheat()
     test_standalone_biomechanics_engine()
     test_squat_diagonal_bilateral_fusion()
-    test_squat_simultaneous_torso_and_valgus()
+    test_squat_front_excludes_valgus()
     test_pushup_down_sagging_not_overridden()
     test_fsm_timeout_and_lost_person_reset()
     test_pushup_diagonal_bilateral_fusion()

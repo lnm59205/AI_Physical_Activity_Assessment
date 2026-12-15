@@ -1,0 +1,28 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<title>STREAK.FIT · Đối chiếu từng rep</title>
+<style>body{font:16px system-ui;background:#111a20;color:#fff;max-width:1300px;margin:4vh auto;padding:1rem}select,button{background:#20323d;color:#fff;border:1px solid #507080;padding:.7rem;border-radius:.4rem}video,canvas{width:49%;vertical-align:top}p{color:#bee7ea}b{color:#b7f52b}</style>
+<h2>Squat · Đối chiếu CFRep</h2>
+<select id="filter"></select> <select id="pick"></select> <button id="play">Phát đoạn gốc</button> <button id="bottom">Tới đáy ước tính</button>
+<p id="stats"></p><video id="video" controls muted></video> <canvas id="skeleton"></canvas>
+<p>Trái là video gốc, phải là ảnh cùng khung với điểm khớp thô từ cache cũ. Đáy do máy ước tính. CFRep chỉ có nhãn nhị phân. Chưa có phân xử độc lập.</p>
+<script>
+const rows=/*DATA*/[], el=id=>document.getElementById(id), filter=el('filter'), pick=el('pick'), v=el('video'), c=el('skeleton'), g=c.getContext('2d');
+let row;
+for(const name of ['DISAGREE','MATCH','MISSED','UNASSESSABLE','EXTRA'])filter.add(new Option(name+' · '+rows.filter(r=>r.doi_chieu===name).length,name));
+filter.onchange=()=>{pick.replaceChildren();rows.forEach((r,i)=>{if(r.doi_chieu===filter.value)pick.add(new Option(r.video_id+' · '+r.end+'s · '+r.ma_he_thong,i))});pick.onchange()};
+pick.onchange=()=>{
+ row=rows[pick.value];v.pause();v.src=row.file;v.currentTime=row.bottom??row.start;
+ el('stats').textContent=[row.start+'–'+row.end+' s','Đáy '+(row.bottom??'—'),row.method||'Thiếu nguồn đo', 'Hông / chân '+(row.depth??'—'),'Thân '+(row.torso??'—')+'°','Độ nhìn thấy vai, hông, gối, cổ chân (trái/phải) '+row.visibility.join(' · '),row.gap].join('  |  ');
+};
+el('play').onclick=()=>{v.currentTime=row.start;v.play()};
+el('bottom').onclick=()=>{v.pause();v.currentTime=row.bottom??row.start};
+function draw(_,meta){
+ const t=meta.mediaTime;if(t>=row.end)v.pause();
+ c.width=v.videoWidth;c.height=v.videoHeight;g.drawImage(v,0,0);
+ const pts=row.points[Math.round(t*row.fps)-row.offset];
+ if(pts)for(const [i,j] of [[0,1],[0,2],[1,3],[2,3],[2,4],[3,5],[4,6],[5,7]]){
+ const a=pts[i],b=pts[j];g.strokeStyle=Math.min(a[2],b[2])<.35?'orange':'#afff32';g.lineWidth=5;g.beginPath();g.moveTo(a[0]*c.width,a[1]*c.height);g.lineTo(b[0]*c.width,b[1]*c.height);g.stroke()}
+ v.requestVideoFrameCallback(draw);
+}
+filter.onchange();v.requestVideoFrameCallback(draw);
+</script></html>

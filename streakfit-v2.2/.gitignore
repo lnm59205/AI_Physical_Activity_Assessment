@@ -41,3 +41,14 @@ datasets_benchmark/annotation_work/
 stitch.txt
 .DS_Store
 Thumbs.db
+
+datasets_benchmark/cache_v4/
+datasets_benchmark/self_collected/
+datasets_benchmark/annotation_history/
+datasets_benchmark/manifest_v4.json
+datasets_benchmark/landmark_cache/
+datasets_benchmark/ground_truth_manifest.json
+/docs/CHAPTER4_*
+/docs/FIG_4_*
+/docs/chapter4_csv/
+/docs/replay360.json

@@ -98,3 +98,28 @@ class OneEuroFilter:
         self.is_first = True
         self.x_filter.reset()
         self.dx_filter.reset()
+
+
+class FixedEMAFilter:
+    """
+    Bộ lọc trung bình trượt mũ cố định (Static Exponential Moving Average)
+    dùng làm đường cơ sở đối chứng (Ablation Study) với 1€ Filter.
+    """
+    def __init__(self, alpha=None, max_gap_sec=None):
+        cfg = BIOMECHANICS_CONFIG["filter"]
+        self.alpha = float(cfg.get("ema_alpha", 0.35) if alpha is None else alpha)
+        self.max_gap_sec = float(cfg["max_gap_sec"] if max_gap_sec is None else max_gap_sec)
+        self.low_pass = LowPassFilter(alpha=self.alpha)
+        self.t_prev = None
+
+    def filter(self, x, t):
+        x_val = float(x)
+        t_val = float(t)
+        if self.t_prev is None or (t_val - self.t_prev) > self.max_gap_sec or (t_val - self.t_prev) < -1e-6:
+            self.low_pass.reset()
+        self.t_prev = t_val
+        return self.low_pass.filter(x_val, alpha=self.alpha)
+
+    def reset(self):
+        self.t_prev = None
+        self.low_pass.reset()

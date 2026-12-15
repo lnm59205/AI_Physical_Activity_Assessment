@@ -1,0 +1,87 @@
+{
+  "overall": {
+    "videos": 15,
+    "MAE": 1.6667,
+    "exact": 0.6,
+    "OBO": 0.6667,
+    "tp": 156,
+    "fp": 3,
+    "fn": 28,
+    "precision": 0.9811,
+    "recall": 0.8478,
+    "f1": 0.9096,
+    "refused": 45,
+    "coverage": 0.7115,
+    "binary_n": 111,
+    "agreement": 0.3784,
+    "false_alarm": 69,
+    "missed_fault": 0
+  },
+  "matrix": {
+    "VALID": {
+      "UNASSESSABLE": 40,
+      "FAULT": 69,
+      "VALID": 12
+    },
+    "FAULT": {
+      "FAULT": 30,
+      "UNASSESSABLE": 5
+    }
+  },
+  "views": {
+    "frontal_0": {
+      "videos": 6,
+      "MAE": 2.8333,
+      "exact": 0.5,
+      "OBO": 0.6667,
+      "tp": 57,
+      "fp": 0,
+      "fn": 17,
+      "precision": 1.0,
+      "recall": 0.7703,
+      "f1": 0.8702,
+      "refused": 10,
+      "coverage": 0.8246,
+      "binary_n": 47,
+      "agreement": 0.3191,
+      "false_alarm": 32,
+      "missed_fault": 0
+    },
+    "45_oblique": {
+      "videos": 6,
+      "MAE": 1.0,
+      "exact": 0.6667,
+      "OBO": 0.6667,
+      "tp": 66,
+      "fp": 3,
+      "fn": 9,
+      "precision": 0.9565,
+      "recall": 0.88,
+      "f1": 0.9167,
+      "refused": 35,
+      "coverage": 0.4697,
+      "binary_n": 31,
+      "agreement": 0.8065,
+      "false_alarm": 6,
+      "missed_fault": 0
+    },
+    "90_side": {
+      "videos": 3,
+      "MAE": 0.6667,
+      "exact": 0.6667,
+      "OBO": 0.6667,
+      "tp": 33,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.9429,
+      "f1": 0.9706,
+      "refused": 0,
+      "coverage": 1.0,
+      "binary_n": 33,
+      "agreement": 0.0606,
+      "false_alarm": 31,
+      "missed_fault": 0
+    }
+  }
+}

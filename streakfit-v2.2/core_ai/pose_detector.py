@@ -3,7 +3,7 @@ import time
 import cv2
 import mediapipe as mp
 from core_ai.geometry import BIOMECHANICS_CONFIG
-from core_ai.one_euro_filter import OneEuroFilter
+from core_ai.one_euro_filter import OneEuroFilter, FixedEMAFilter
 
 
 class PoseDetector:
@@ -26,9 +26,12 @@ class PoseDetector:
     }
     ATHLETIC_IDS = (0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32)
 
+    VALID_FILTER_MODES = ("one_euro", "ema", "none")
+
     def __init__(self, mode=False, complexity=1, smooth=True,
                  enable_segmentation=False, detection_con=0.55, track_con=0.60,
-                 use_filter=True, min_cutoff=None, beta=None, enable_target_lock=True, require_target_relock=False):
+                 use_filter=True, filter_mode=None, min_cutoff=None, beta=None,
+                 enable_target_lock=True, require_target_relock=False, init_pose=True):
         fcfg = BIOMECHANICS_CONFIG["filter"]
         self.mode = mode
         self.complexity = complexity
@@ -36,11 +39,19 @@ class PoseDetector:
         self.enable_segmentation = enable_segmentation
         self.detection_con = detection_con
         self.track_con = track_con
-        self.use_filter = use_filter
+        if filter_mode is None:
+            resolved_mode = "one_euro" if use_filter else "none"
+        else:
+            resolved_mode = str(filter_mode).strip().lower()
+        if resolved_mode not in self.VALID_FILTER_MODES:
+            raise ValueError(f"Unknown filter_mode: {filter_mode}. Expected one of {self.VALID_FILTER_MODES}")
+        self.filter_mode = resolved_mode
+        self.use_filter = self.filter_mode != "none"
         self.enable_target_lock = enable_target_lock
         self.require_target_relock = require_target_relock
         self.min_cutoff = float(fcfg["min_cutoff"] if min_cutoff is None else min_cutoff)
         self.beta = float(fcfg["beta"] if beta is None else beta)
+        self.ema_alpha = float(fcfg.get("ema_alpha", 0.35))
         self.vis_reset_thresh = float(fcfg["vis_reset_thresh"])
 
         self.mp_pose = mp.solutions.pose
@@ -51,7 +62,7 @@ class PoseDetector:
             enable_segmentation=self.enable_segmentation,
             min_detection_confidence=self.detection_con,
             min_tracking_confidence=self.track_con
-        )
+        ) if init_pose else None
         self.mp_draw = mp.solutions.drawing_utils
         self.results = None
 
@@ -60,14 +71,32 @@ class PoseDetector:
         self._lock_last_seen = 0.0
         self.target_status = "searching"
 
-        # Khởi tạo bộ lọc 1€ cho 33 điểm mốc (x, y, z)
+        # Khởi tạo bộ lọc (1€ hoặc EMA tĩnh) cho 33 điểm mốc (x, y, z)
         self.foot_anchors = {}
         self.filters = {}
-        if self.use_filter:
+        self._build_filters()
+
+    def _build_filters(self):
+        self.filters = {}
+        if self.filter_mode == "one_euro":
             for i in range(33):
                 self.filters[f"{i}_x"] = OneEuroFilter(min_cutoff=self.min_cutoff, beta=self.beta)
                 self.filters[f"{i}_y"] = OneEuroFilter(min_cutoff=self.min_cutoff, beta=self.beta)
                 self.filters[f"{i}_z"] = OneEuroFilter(min_cutoff=self.min_cutoff, beta=self.beta)
+        elif self.filter_mode == "ema":
+            for i in range(33):
+                self.filters[f"{i}_x"] = FixedEMAFilter(alpha=self.ema_alpha)
+                self.filters[f"{i}_y"] = FixedEMAFilter(alpha=self.ema_alpha)
+                self.filters[f"{i}_z"] = FixedEMAFilter(alpha=self.ema_alpha)
+
+    def set_filter_mode(self, filter_mode):
+        resolved = str(filter_mode).strip().lower()
+        if resolved not in self.VALID_FILTER_MODES:
+            raise ValueError(f"Unknown filter_mode: {filter_mode}")
+        self.filter_mode = resolved
+        self.use_filter = self.filter_mode != "none"
+        self._build_filters()
+        self.foot_anchors = {}
 
     def reset_filters(self):
         """Đặt lại toàn bộ trạng thái bộ lọc 1€ và khóa mục tiêu cho phiên tập mới."""

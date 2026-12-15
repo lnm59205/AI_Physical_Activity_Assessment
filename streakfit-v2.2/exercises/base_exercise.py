@@ -5,9 +5,12 @@ class BaseExercise:
       IDLE / READY -> DOWN -> BOTTOM -> UP -> READY
     Đồng thời xuất chuẩn dữ liệu v2.0 (TelemetryFrame) hoàn toàn độc lập với giao diện (UI-Agnostic).
     """
-    def __init__(self, name="Exercise", exercise_id="exercise"):
+    VALID_COUNTER_MODES = ("fsm", "simple_threshold")
+
+    def __init__(self, name="Exercise", exercise_id="exercise", counter_mode="fsm"):
         self.name = name
         self.exercise_id = exercise_id
+        self.counter_mode = self._validate_counter_mode(counter_mode)
         self.meta = {
             "id": exercise_id,
             "name": name,
@@ -38,6 +41,45 @@ class BaseExercise:
         self.rep_details = []
         self.rep_just_completed = False
         self.last_rep_detail = None
+        self._simple_in_rep = False
+        self._simple_min_angle = 180.0
+        self.assessment_status = "READY"
+
+    @classmethod
+    def _validate_counter_mode(cls, mode):
+        norm = str(mode or "fsm").strip().lower()
+        if norm not in cls.VALID_COUNTER_MODES:
+            raise ValueError(f"Unknown counter_mode: {mode}. Expected one of {cls.VALID_COUNTER_MODES}")
+        return norm
+
+    def set_counter_mode(self, mode):
+        self.counter_mode = self._validate_counter_mode(mode)
+        self.reset()
+        return self.counter_mode
+
+    def _step_simple_threshold(self, angle: float, threshold: float):
+        """
+        Cắt ngưỡng đơn không có pha trễ/debounce (dùng cho Ablation Study Mục 4.3).
+        Trả về (completed: bool, min_angle: float).
+        """
+        if not self._simple_in_rep:
+            if angle <= threshold:
+                self._simple_in_rep = True
+                self._simple_min_angle = angle
+                self.state = "DOWN"
+            else:
+                self.state = "READY"
+            return False, self._simple_min_angle
+
+        if angle < self._simple_min_angle:
+            self._simple_min_angle = angle
+        if angle > threshold:
+            min_ang = self._simple_min_angle
+            self._simple_in_rep = False
+            self._simple_min_angle = 180.0
+            self.state = "READY"
+            return True, min_ang
+        return False, self._simple_min_angle
 
     def evaluate(self, landmarks, img_shape, current_time=0.0):
         """Đánh giá tọa độ khớp xương trong khung hình hiện tại. Được ghi đè bởi lớp con."""
@@ -64,6 +106,9 @@ class BaseExercise:
         self.rep_details.clear()
         self.rep_just_completed = False
         self.last_rep_detail = None
+        self._simple_in_rep = False
+        self._simple_min_angle = 180.0
+        self.assessment_status = "READY"
 
     def _update_overall_form_score(self):
         total = self.reps_count + self.invalid_reps
@@ -95,7 +140,7 @@ class BaseExercise:
             "invalid_reps": self.invalid_reps,
             "unassessed_reps": self.unassessed_reps,
             "invalid_reps_count": self.invalid_reps,
-            "form_score": round(self.form_score, 1),
+            "form_score": round(self.form_score, 1) if self.reps_count + self.invalid_reps else None,
             "calories": round(self.calories_burned, 2),
             "feedback": self.feedback_message,
             "feedback_code": self.feedback_code,
@@ -107,19 +152,22 @@ class BaseExercise:
             "symmetry_score": round(float(self.symmetry_score), 1),
             "rep_just_completed": bool(self.rep_just_completed),
             "last_rep_detail": self.last_rep_detail,
+            "counter_mode": self.counter_mode,
+            "assessment_status": self.assessment_status,
         }
 
     def get_summary(self):
         total = self.reps_count + self.invalid_reps
-        accuracy = (self.reps_count / total * 100.0) if total > 0 else 100.0
+        accuracy = (self.reps_count / total * 100.0) if total > 0 else None
         return {
             "exercise_name": self.name,
             "total_reps": total + self.unassessed_reps,
             "valid_reps": self.reps_count,
             "invalid_reps": self.invalid_reps,
             "unassessed_reps": self.unassessed_reps,
-            "accuracy_percentage": round(accuracy, 1),
-            "form_score": round(self.form_score, 1),
+            "assessed_reps": total,
+            "accuracy_percentage": round(accuracy, 1) if total else None,
+            "form_score": round(self.form_score, 1) if self.reps_count + self.invalid_reps else None,
             "calories_burned": round(self.calories_burned, 1),
             "errors_summary": list(set(self.all_errors_history)),
             "rep_details": list(self.rep_details),

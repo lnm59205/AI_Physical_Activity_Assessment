@@ -1,0 +1,7 @@
+source,exercise,mode,n,delta_jitter_pct,jitter,lag_ms,attenuation_deg
+CFRep,squat,none,143,0.0,3.2724,0.0,0.0
+CFRep,squat,ema,143,-10.1,2.9418,14.6853,1.5
+CFRep,squat,one_euro,143,-9.18,2.9721,6.993,0.8098
+QEVD,pushup,none,0,,,,
+QEVD,pushup,ema,0,,,,
+QEVD,pushup,one_euro,0,,,,

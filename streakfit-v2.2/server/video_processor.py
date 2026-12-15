@@ -32,7 +32,14 @@ def draw_angle_arc(img, landmarks, exercise):
     angle = float(getattr(exercise, "current_primary_angle", 0.0) or 0.0)
     if not landmarks or angle <= 0.0:
         return
-    chains = ((11, 13, 15), (12, 14, 16)) if exercise.exercise_id == "pushup" else ((23, 25, 27), (24, 26, 28))
+    chains_map = {
+        "pushup": ((11, 13, 15), (12, 14, 16)),
+        "pike_pushup": ((11, 13, 15), (12, 14, 16)),
+        "situp": ((11, 23, 25), (12, 24, 26)),
+        "good_morning": ((11, 23, 25), (12, 24, 26)),
+        "squat": ((23, 25, 27), (24, 26, 28)),
+    }
+    chains = chains_map.get(exercise.exercise_id, ((23, 25, 27), (24, 26, 28)))
     valid = [
         c for c in chains
         if all(idx in landmarks and landmarks[idx].get("vis", 0.0) >= 0.35 for idx in c)
@@ -92,7 +99,7 @@ def draw_hud_overlay(img, exercise, fps=30.0, current_sec=0.0):
     cols = [
         ("VALID", f"{exercise.reps_count}", HUD_BGR["emerald"]),
         ("FAIL", f"{exercise.invalid_reps}", HUD_BGR["rose"]),
-        ("FORM", f"{int(exercise.form_score)}%" if exercise.reps_count + exercise.invalid_reps else "--", HUD_BGR["emerald"] if exercise.form_score >= 80 else HUD_BGR["amber"]),
+        ("N/A", str(exercise.unassessed_reps), HUD_BGR["amber"]),
     ]
     for idx, (lbl, val, col_bgr) in enumerate(cols):
         cx = w - (3 - idx) * col_w - (4 if compact else 16)
@@ -115,7 +122,7 @@ def draw_hud_overlay(img, exercise, fps=30.0, current_sec=0.0):
 
     status_prefix = "[OK]" if (compact and exercise.is_form_correct) else ("[ERR]" if compact else ("[PERFECT]" if exercise.is_form_correct else "[ALERT]"))
     msg_color = HUD_BGR["emerald"] if exercise.is_form_correct else HUD_BGR["rose"]
-    raw_msg = getattr(exercise, "hud_message", "") or exercise.feedback_message
+    raw_msg = exercise.feedback_message if exercise.exercise_id not in ("squat","pushup") else exercise.hud_message
     feedback_str = f"{status_prefix} {_to_ascii_hud(raw_msg)}"
     max_chars = 28 if compact else 52
     if len(feedback_str) > max_chars:
@@ -148,20 +155,9 @@ def process_video_file(input_path: str, output_path: str, exercise_type: str = "
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     duration = total_frames / fps if total_frames > 0 else 0
 
-    # Auto-scale high-res (4K/1440p) down to max 1280px for high speed and smooth playback
-    max_dim = 1280
-    need_resize = False
-    if max(width, height) > max_dim:
-        scale = max_dim / float(max(width, height))
-        target_w = int(width * scale)
-        target_h = int(height * scale)
-        target_w = target_w if target_w % 2 == 0 else target_w - 1
-        target_h = target_h if target_h % 2 == 0 else target_h - 1
-        need_resize = True
-    else:
-        target_w = width if width % 2 == 0 else width - 1
-        target_h = height if height % 2 == 0 else height - 1
-        need_resize = (target_w != width or target_h != height)
+    from core_ai.frames import video_size
+    target_w, target_h = video_size(width, height)
+    need_resize = (target_w, target_h) != (width, height)
 
     # Initialize unified Core AI Biomechanics Engine
     engine = BiomechanicsEngine(exercise_type=exercise_type, complexity=1, use_filter=True)
@@ -248,7 +244,8 @@ def process_video_file(input_path: str, output_path: str, exercise_type: str = "
 
     return {
         'success': True,
-        'exercise_type': evaluator.name.lower(),
+        'exercise_type': engine.current_exercise,
+        'exercise_name': evaluator.name,
         'total_frames': total_frames,
         'fps': round(fps, 1),
         'duration_seconds': round(duration, 2),
