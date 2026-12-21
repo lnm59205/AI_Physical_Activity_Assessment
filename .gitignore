@@ -1,5 +1,7 @@
-﻿# Keep local Word documents out of Git, except the main thesis proposal at root
+﻿# Keep local Word documents out of Git, except the main thesis proposal and official review docs
 *.docx
 !/De_cuong_Do_an_tot_nghiep_LeNgocMinh.docx
+!/docs/Review_Nghien_Cuu_STREAKFIT_2026.docx
+!/docs/Bao_Cao_Review_GVHD_Tuan_Nay.docx
 
 /_local_acceptance/

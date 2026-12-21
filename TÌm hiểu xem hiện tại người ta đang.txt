@@ -1,0 +1,6 @@
+TÌm hiểu xem hiện tại người ta đang sử dụng như nào. Các bài báo trên thế giới đang phân tihcs như nào. Review lại. Tham khảo nguồn trên hugging face
+Các dự án liên quan người ta lấy dữ liệu như thế nào- người ta phân tihcs mô hình như nào để cho ra kết quả gì.
+Hướng phát triển là các bài tập audition đa khớp xương. Mình có thể phát triển lên các xương, cả khớp tay
+TỰ tạo một lộ tình tập luyện tỏng 30 ngày. Tìm ra bài toán thực tế, là dùng để làm gì, có ích gì và nahạn được gì. Ứng udnj sẽ phát triển ơ ddâu,trên onlien bhay offline.
+Tự tọa 1 tập datáet bản thân hoặc ai đó tập tỏng vòng 30 ngày, nó không làm mô hình học vẹt và nó rất tốt. gán nhãn các lỗi đúng/sai để môhình học
+->  ĐỌc báo, tìm hiểm báo trước đi tuần sau review cho thầy.
