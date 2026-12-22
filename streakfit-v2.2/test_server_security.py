@@ -53,7 +53,7 @@ def test_streamlined_server_security_and_cleanup():
                 ("GET", "/api/rank-tiers"),
                 ("GET", "/api/user-state"),
                 ("GET", "/api/user/monthly-activity"),
-                ("GET", "/api/user/workout-history"),
+                ("POST", "/api/auth/login"),
                 ("GET", "/api/settings/smtp-config"),
                 ("GET", "/api/admin/events"),
                 ("POST", "/api/auth/verify-email"),
@@ -62,6 +62,32 @@ def test_streamlined_server_security_and_cleanup():
             ]:
                 resp = client.request(method, path)
                 assert resp.status_code == 410, f"Expected 410 for {method} {path}, got {resp.status_code}"
+
+            for path, methods in server_app._DISABLED_ROUTES:
+                for method in methods:
+                    assert client.request(method, path.replace("{event_id}", "1")).status_code == 410
+
+            history = "/api/user/workout-history"
+            remote = TestClient(app, client=("192.0.2.1", 1234))
+            assert remote.get(history).status_code == 403
+            result = client.post("/api/plans/select", json={"user_id": None, "plan_id": "strength"}).json()
+            assert result["success"] and len(result["user_state"]["active_plan"]["days"]) == 30
+            uid = server_db.get_user_by_email("demo")["id"]
+            assert result["user_state"]["user"]["id"] == uid
+            assert "password_hash" not in result["user_state"]["user"]
+            day_url = "/api/plans/select-day"
+            assert client.post(day_url, json={"day": 31}).status_code == 422
+            state = client.post(day_url, json={"user_id": uid, "day": 30}).json()["user_state"]
+            assert state["active_plan"]["current_day"] == 30
+            step = state["circuit"]["steps"][0]
+            session = {"exercise": step["exercise"], "reps": 5, "already_logged_reps": 2,
+                       "circuit_step": step["id"], "form_score": 85, "invalid_reps": 1}
+            saved = client.post("/api/end-workout", json=session).json()
+            assert saved["success"] and saved["day"] == 30
+            assert saved["user_state"]["user"]["daily_completed"] == state["user"]["daily_completed"] + 3
+            rows = client.get(history + "?user_id=&email=&limit=1").json()["workouts"]
+            assert len(rows) == 1 and rows[0]["user_id"] == uid and rows[0]["reps"] == 5
+            assert client.get(history + "?user_id=99999").status_code == 404
 
             # Core endpoints remain active
             r_ex = client.get("/api/exercises")

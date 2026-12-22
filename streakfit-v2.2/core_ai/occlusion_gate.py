@@ -58,6 +58,14 @@ class OcclusionViewpointGate:
                 "pushup": [[11, 13, 15, 23, 27], [12, 14, 16, 24, 28]],
             },
         )
+        # PushupEvaluator checks ankles separately for plank assessment.
+        # Counting only needs the same-side shoulder, elbow, wrist and hip.
+        if "pushup" in self.required_chains:
+            self.required_chains = dict(self.required_chains)
+            self.required_chains["pushup"] = [
+                [i for i in chain if i not in (27, 28)]
+                for chain in self.required_chains["pushup"]
+            ]
         self._occlusion_since: Optional[float] = None
         self._last_exercise: Optional[str] = None
 

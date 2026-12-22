@@ -286,7 +286,7 @@ def build():
             ["1", "Tìm hiểu thế giới đang làm thế nào, đọc bài báo, tham khảo Hugging Face", "Tổng hợp 8 công trình cốt lõi [1]–[8] theo 3 tầng nhiệm vụ và 3 kho dữ liệu Hugging Face [9]–[11] (Mục 1)."],
             ["2", "Dự án liên quan lấy dữ liệu thế nào, phân tích mô hình ra sao, cho ra kết quả gì", "Bảng đối chiếu trực diện 3 trục Dữ liệu – Mô hình – Kết quả và chẩn đoán mốc v2.2 (Mục 2)."],
             ["3", "Hướng phát triển 'audition đa khớp xương', mở rộng khớp tay; câu hỏi 33 vs 80–88 khớp", "So sánh 33 / 75 / 133 mốc, tách rõ kế thừa mã nguồn mở vs đóng góp sinh viên, đề xuất đa khớp chi trên + thử nghiệm 33/75 (Mục 3)."],
-            ["4", "Tự tạo lộ trình 30 ngày; làm rõ dùng làm gì, có ích gì, nhận được gì; Online hay Offline", "Định vị bài toán tự tập tại nhà, khung 4 tuần (10–15 phút/ngày), chốt Local FastAPI + điện thoại sẵn có (Mục 4)."],
+            ["4", "Tự tạo lộ trình 30 ngày; làm rõ dùng làm gì, có ích gì, nhận được gì; Online hay Offline", "Định vị bài toán tự tập tại nhà, khung 4 tuần (10–15 phút/buổi), chốt Local FastAPI + điện thoại sẵn có (Mục 4)."],
             ["5", "Tự tạo dataset 30 ngày tránh học vẹt, gán nhãn đúng/sai để mô hình học", "Thiết kế Dataset A (30 ngày) + Dataset B (6 người độc lập 2 góc vỗ tay đồng bộ), so sánh Rule / Logistic / LightGBM (Mục 5)."],
             ["6", "Đọc báo trước, tuần sau review và chốt hướng với thầy", "Tiến độ đến 08/03/2027 và đúng 04 câu hỏi xin ý kiến duyệt ngay trong buổi làm việc (Mục 6)."],
         ],
@@ -360,7 +360,7 @@ def build():
             ["Pose Trainer (2020) [5]", "Tự quay hơn 100 video đúng/sai ở 4 bài gym cơ bản, nhãn cấp video.", "Trích 2D bằng OpenPose → tính góc hình học + luật ngưỡng hoặc DTW.", "Nhãn Đạt/Sai + gợi ý sửa. Chưa có cơ chế từ chối khi khuất khớp, nhạy góc quay."],
             ["Fitness-AQA (2022) [6]", "Video tập gym thực tế (Squat, Row, OHP); 2 HLV gán nhãn từng lỗi cụ thể theo rep.", "Học tự giám sát khai thác tính lặp trên video/pose, tinh chỉnh phân loại lỗi.", "Phát hiện lỗi cụ thể từng rep trong điều kiện thực. Chi phí huấn luyện và suy luận cao."],
             ["CFRep [7]", "64 video của 8 người ở 3 góc quay; trọng tài chứng nhận gán từng rep hợp lệ/lỗi.", "Bộ dữ liệu chuẩn đối chứng (Air Squat, Deadlift, Double-unders).", "Mốc thời gian + nhãn nhị phân từng rep. Nhãn không ghi đích danh lỗi giải phẫu."],
-            ["STREAK.FIT (Đề xuất)", "Dataset A (30 ngày tập thật) + Dataset B (6 người, 2 điện thoại 90°/45°) + CFRep/QEVD.", "1 lõi Python: BlazePose + 1€ Filter + Occlusion Gate + FSM + so sánh Rule/LR/LightGBM.", "Số rep + Đạt/Lỗi (đa mã) + Không thể đánh giá + tiến bộ 30 ngày chạy cục bộ."],
+            ["STREAK.FIT (Đề xuất)", "Dataset A (10–12 buổi trong 30 ngày) + Dataset B (6 người, 2 điện thoại 90°/45°) + CFRep/QEVD.", "1 lõi Python: BlazePose + 1€ Filter + Occlusion Gate + FSM + so sánh Rule/LR/LightGBM.", "Số rep + Đạt/Lỗi (đa mã) + Không thể đánh giá + tiến bộ 30 ngày chạy cục bộ."],
         ],
         [1.9, 2.6, 2.7, 2.8]
     )
@@ -454,15 +454,15 @@ def build():
     )
 
     para(d, "4.2. Thiết kế Lộ trình tập luyện 30 ngày (dự kiến 04/01/2027 – 02/02/2027)", "Heading 2")
+    para(d, "Trong 30 ngày, người đi làm tập linh hoạt 2–3 buổi/tuần, tổng 10–12 buổi, xen ngày nghỉ phục hồi ít nhất 48 giờ giữa hai buổi. Mỗi buổi 10–15 phút, quay một clip Squat và một clip Push-up, 5–8 rep/bài. Tuần 4 gồm cả hai ngày cuối của chu kỳ. Nếu tập đủ 12 buổi, bố trí buổi 12 vào ngày 29 hoặc 30, vẫn cách buổi trước ít nhất 48 giờ. Nếu dừng ở buổi 10 hoặc 11, chỉ tính các buổi đã quay.")
     add_table(
         d, 6,
-        "Khung lộ trình tập luyện 30 ngày (10–15 phút/ngày) kết hợp thu thập dữ liệu",
+        "Khung lộ trình tập luyện 30 ngày (10–15 phút/buổi) kết hợp thu thập dữ liệu",
         ["Chặng", "Mục tiêu rèn luyện", "Nội dung buổi tập (luân phiên góc 90°/45°)", "Vai trò dữ liệu"],
         [
-            ["Ngày 1–7", "Làm quen kỹ thuật, đo nền tự nhiên", "Squat & Push-up (hiệp ngắn 5–8 rep vừa sức) + xoay tua bài mở rộng.", "Tập Train (chứa nhiều lỗi tự nhiên ban đầu)."],
-            ["Ngày 8–14", "Ổn định nhịp, tăng dần biên độ", "Duy trì 2 bài chính, thay đổi ánh sáng/trang phục tự nhiên theo ngày.", "Tập Train (tăng đa dạng bối cảnh, chống học vẹt)."],
-            ["Ngày 15–21", "Kiểm soát pha hạ–đẩy, giữ trục khi mệt", "Tăng nhẹ số rep/hiệp có xen ngày nhẹ giảm tải.", "Ngày 15–17 chốt Train; Ngày 18–21 làm Validation."],
-            ["Ngày 22–30", "Duy trì kỹ thuật chuẩn & tổng kết 30 ngày", "Thực hiện trọn chu kỳ theo quy trình đã khóa, lặp điều kiện Ngày 1–2.", "Tập Temporal Test (khóa kín, đo tiến bộ 30 ngày)."],
+            ["Tuần 1–2", "Làm quen và ổn định nhịp", "Buổi 1–6, ghi rõ toàn thân.", "Train, 12 clip/người."],
+            ["Tuần 3", "Kiểm soát pha hạ và đẩy", "Buổi 7–8, giữ nhịp tự chọn.", "Validation, 4 clip/người."],
+            ["Tuần 4", "Duy trì kỹ thuật", "Buổi 9–12, lặp điều kiện ban đầu.", "Temporal Test khóa kín, 4–8 clip/người."],
         ],
         [1.5, 2.5, 3.3, 2.7]
     )
@@ -483,10 +483,10 @@ def build():
     para(d, "5.1. Tại sao cần kết hợp hai tập bổ trợ Dataset A và Dataset B?", "Heading 2")
     para(
         d,
-        "Tự quay một người tập thật suốt 30 ngày tạo ra biến thiên tự nhiên rất tốt về ánh sáng, trang phục, vị trí máy "
-        "và lỗi mệt mỏi cuối hiệp – khắc phục tình trạng diễn lỗi giả tạo trong một buổi. Tuy nhiên, nếu chỉ kiểm thử "
-        "trên cùng một người (kể cả chia ngày 1–21 và 22–30), hội đồng vẫn có thể đặt câu hỏi liệu mô hình có học thuộc "
-        "tỷ lệ cơ thể riêng của người đó hay không. Do đó, đề xuất **hai tập dữ liệu bổ trợ (~92 clip chính, vượt mức tối thiểu 80 video)** "
+        "Các buổi quay trong 30 ngày ghi lại thay đổi về ánh sáng, trang phục và kỹ thuật. "
+        "Nếu chỉ kiểm thử trên các buổi sau của cùng người, mô hình vẫn có thể học thuộc tỷ lệ cơ thể riêng. "
+        "Dataset A dự kiến 20–24 clip cho S01 hoặc 40–48 clip nếu có thêm một người đồng hành cùng lịch 30 ngày. Cộng 32 clip khóa kín của Dataset B, tổng tự quay tương ứng là 52–56 clip hoặc 72–80 clip. "
+        "Cần xin duyệt thay đổi yêu cầu 80 video đa góc. Cả hai tập đều "
         "sử dụng hoàn toàn **camera điện thoại (1280×720 @ 30 FPS)**:"
     )
     add_table(
@@ -494,10 +494,10 @@ def build():
         "Thiết kế hai tập dữ liệu tự thu thập bằng camera điện thoại (đề xuất xin duyệt)",
         ["Tiêu chí", "Dataset A (Dọc thời gian 30 ngày)", "Dataset B (Kiểm thử người chưa từng thấy)"],
         [
-            ["Người tham gia", "Lê Ngọc Minh (S01)", "6 tình nguyện viên độc lập (S02–S07)"],
-            ["Thiết bị & góc quay", "01 điện thoại; luân phiên 90° (ngày lẻ) và 45° (ngày chẵn)", "02 điện thoại mượn quay đồng thời 90° và 45° (vỗ tay đầu/cuối đồng bộ vào sync_sec)"],
-            ["Quy mô dự kiến", "~60 clip chính (Squat, Push-up; 5–10 rep/clip) + bài mở rộng", "24 clip bài tập (6 người × 2 bài × 2 góc) + 8 clip ngoại lệ (khuất khớp, chính diện, không tập)"],
-            ["Cách chia & kỷ luật", "Ngày 1–17 Train / Ngày 18–21 Val / Ngày 22–30 Temporal Test", "Khóa kín hoàn toàn đến khi chốt mô hình; 2 góc của cùng 1 rep luôn ở cùng tập; báo cáo riêng từng người"],
+            ["Người tham gia", "Lê Ngọc Minh (S01), có thể thêm 1 người đồng hành", "6 tình nguyện viên độc lập (S02–S07)"],
+            ["Thiết bị & góc quay", "01 điện thoại; luân phiên 90° (buổi lẻ) và 45° (buổi chẵn)", "02 điện thoại mượn quay đồng thời 90° và 45° (vỗ tay đầu/cuối đồng bộ vào sync_sec)"],
+            ["Quy mô dự kiến", "20–24 clip/người (Squat và Push-up, 5–8 rep/bài)", "24 clip bài tập (6 người × 2 bài × 2 góc) + 8 clip ngoại lệ (khuất khớp, chính diện, không tập)"],
+            ["Cách chia & kỷ luật", "Buổi 1–6 Train, 7–8 Validation, 9–12 Temporal Test khóa kín", "Khóa kín hoàn toàn đến khi chốt mô hình; 2 góc của cùng 1 rep luôn ở cùng tập; báo cáo riêng từng người"],
         ],
         [2.2, 3.8, 4.0]
     )
@@ -538,7 +538,7 @@ def build():
     )
 
     para(d, "Bốn câu hỏi xin GVHD xác nhận trong buổi review tuần này:", "Heading 2")
-    bullet(d, "**Câu 1 (Thiết kế dữ liệu):** Thầy có đồng ý điều chỉnh phương án từ 88 video dàn dựng (8 người) sang **Dataset A (30 ngày tập thật, ~60 clip) + Dataset B (6 người độc lập 2 góc bằng điện thoại, 24 clip + 8 ngoại lệ; tổng ~92 clip chính)** hay không?")
+    bullet(d, "**Câu 1 (Thiết kế dữ liệu):** Thầy có đồng ý thay thiết kế 88 video bằng Dataset A (20–24 hoặc 40–48 clip) và Dataset B (24 clip đồng bộ + 8 ngoại lệ), tổng 52–56 hoặc 72–80 clip chính không?")
     bullet(d, "**Câu 2 (Thuật ngữ và phạm vi khớp tay):** Cụm **'bài tập audition đa khớp xương'** thầy ghi hướng tới bài tập thể chất đa khớp chi trên (vai–khuỷu–cổ tay), hay có thêm yêu cầu theo dõi khớp ngón tay / tập khớp nhịp theo bài mẫu?")
     bullet(d, "**Câu 3 (Mô hình ~80–88 mốc):** Em xin thầy tên mô hình hoặc bài báo khoảng **80–88 điểm mốc** mà thầy từng nhắc để bổ sung khảo sát đúng đối tượng, song song với thử nghiệm so sánh 33 mốc (BlazePose) và 75 mốc (Holistic)?")
     bullet(d, "**Câu 4 (Mức độ mô hình học máy):** Việc so sánh công bằng **Rule-based FSM vs Logistic Regression vs LightGBM** trên đặc trưng sinh cơ học (đủ giải thích lỗi từng rep và phù hợp cỡ dữ liệu trước hạn 08/03/2027) đã đạt yêu cầu học thuật của thầy chưa?")

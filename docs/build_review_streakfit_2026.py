@@ -400,6 +400,9 @@ def audit():
  assert len(find(body,'//w:instrText[contains(.,"TOC ")]'))==2
  assert len(find(body,'//w:instrText[contains(.,"SEQ ")]'))==len(tables)
  data=' '.join(x.text or '' for x in body.iter(W('t')))
+ for token in ('2–3 buổi/tuần','10–12 buổi','48 giờ','5–8 rep/bài','buổi 1–6','buổi 7–8','buổi 9–12','Temporal Test khóa kín','20–24 clip','40–48 clip','32 clip','52–56 clip','72–80 clip'):
+  assert token in data,token
+ assert not re.search(r'\b(?:60|92) clip|D(?:01|18|22)[–-](?:17|21|30)',data)
  for i in range(len(links)):assert url(i) in data,url(i)
  for s in ('90,00%','44/113','38,94%','73,86%','42/111','1771020471','CNTT 17-02','TS. Lê Trung Hiếu','8/8','5,3 FPS','113,71 ms','1,03 ms','Development of a Computer Vision-Based System for Physical Activity Analysis and Assessment'):assert s in data,s
  assert set(map(int,re.findall(r'\[(\d+)\]',data.split('9. TÀI LIỆU THAM KHẢO')[-2])))==set(range(1,len(refs)+1))

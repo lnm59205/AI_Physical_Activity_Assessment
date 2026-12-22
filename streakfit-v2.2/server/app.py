@@ -7,11 +7,11 @@ import base64
 import asyncio
 import numpy as np
 import cv2
-from fastapi import FastAPI, UploadFile, File, Form, WebSocket, WebSocketDisconnect, Request, Depends
+from fastapi import FastAPI, UploadFile, File, Form, WebSocket, WebSocketDisconnect, Request, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Union, Any, Optional
 
 # Project directory
@@ -21,11 +21,10 @@ if PROJECT_ROOT not in sys.path:
 
 from core_ai.engine import BiomechanicsEngine
 from server.video_processor import process_video_file
-from server.database import verify_login
+from server.database import get_user_by_email, get_user_by_id, get_user_workouts
 from server.annotation_api import router as annotation_router
-from server.auth_token import (
-    create_access_token, verify_access_token,
-    sanitize_user
+from server.gamification import (
+    CURRICULA, PLAN_DAYS, select_training_plan, select_plan_day, end_workout_session,
 )
 
 app = FastAPI(
@@ -141,10 +140,8 @@ _DISABLED_ROUTES = (
     ("/api/rank-tiers", ["GET"]),
     ("/api/leaderboard", ["GET"]),
     ("/api/toggle-alert", ["POST"]),
-    ("/api/end-workout", ["POST"]),
-    ("/api/plans/select", ["POST"]),
-    ("/api/plans/select-day", ["POST"]),
     ("/api/user/events/join", ["POST"]),
+    ("/api/auth/login", ["POST"]),
     ("/api/auth/register", ["POST"]),
     ("/api/auth/verify-email", ["POST"]),
     ("/api/auth/forgot-password-request", ["POST"]),
@@ -158,7 +155,6 @@ _DISABLED_ROUTES = (
     ("/api/admin/events/{event_id}/toggle", ["POST"]),
     ("/api/admin/events/{event_id}", ["DELETE"]),
     ("/api/user/monthly-activity", ["GET"]),
-    ("/api/user/workout-history", ["GET"]),
     ("/api/ai/generate-assessment", ["POST"]),
     ("/api/settings/update-profile", ["POST"]),
     ("/api/settings/change-password", ["POST"]),
@@ -176,18 +172,80 @@ for _path, _methods in _DISABLED_ROUTES:
     app.add_api_route(_path, _disabled_endpoint_handler, methods=_methods, include_in_schema=False)
 
 
-class LoginRequest(BaseModel):
-    email: str
-    password: str
+def require_local(request: Request):
+    if not request.client or request.client.host not in {"127.0.0.1", "::1", "testclient"}:
+        raise HTTPException(403, "Local access only")
 
 
-@app.post("/api/auth/login")
-async def login(req: LoginRequest):
-    user, err = verify_login(req.email, req.password)
-    if err:
-        return JSONResponse(status_code=400, content={"success": False, "error": err})
-    token = create_access_token(user["id"], user["email"], user.get("role", "athlete"))
-    return {"success": True, "token": token, "user": sanitize_user(user)}
+def local_user_id(user_id=None, email=None):
+    user = get_user_by_id(user_id) if user_id is not None else get_user_by_email(email or "demo")
+    if not user:
+        raise HTTPException(404, "Local user not found")
+    return user["id"]
+
+
+class LocalRequest(BaseModel):
+    user_id: Optional[int] = Field(None, gt=0, le=2**63 - 1)
+    email: Optional[str] = None
+
+
+class PlanRequest(LocalRequest):
+    plan_id: str
+
+
+class DayRequest(LocalRequest):
+    day: int = Field(ge=1, le=PLAN_DAYS)
+
+
+class WorkoutRequest(LocalRequest):
+    exercise: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")
+    reps: int = Field(gt=0, le=1000000)
+    invalid_reps: int = Field(0, ge=0, le=1000000)
+    form_score: float = Field(0, ge=0, le=100)
+    calories: float = Field(0, ge=0, allow_inf_nan=False)
+    elo_gain: int = Field(0, ge=0, le=1000000)
+    circuit_step: Optional[int] = None
+    already_logged_reps: int = Field(0, ge=0)
+
+
+@app.post("/api/plans/select", dependencies=[Depends(require_local)])
+def choose_plan(req: PlanRequest):
+    if req.plan_id not in CURRICULA:
+        raise HTTPException(400, "Unknown plan")
+    state = select_training_plan(local_user_id(req.user_id, req.email), req.plan_id)
+    return {"success": True, "user_state": state}
+
+
+@app.post("/api/plans/select-day", dependencies=[Depends(require_local)])
+def choose_day(req: DayRequest):
+    state = select_plan_day(local_user_id(req.user_id, req.email), req.day)
+    return {"success": True, "user_state": state}
+
+
+@app.post("/api/end-workout", dependencies=[Depends(require_local)])
+def finish_workout(req: WorkoutRequest):
+    state = end_workout_session(
+        user_id=local_user_id(req.user_id, req.email), exercise=req.exercise,
+        reps=req.reps, invalid_reps=req.invalid_reps, form_score=req.form_score,
+        calories=req.calories, elo_gain=req.elo_gain, circuit_step_id=req.circuit_step,
+        already_logged_reps=req.already_logged_reps,
+    )
+    circuit = state["circuit"]
+    return {
+        "success": True, "user_state": state, "day": circuit["day"],
+        "circuit_completed": bool(circuit.get("all_completed")),
+        "completed_events": state.get("completed_events", []),
+    }
+
+
+@app.get("/api/user/workout-history", dependencies=[Depends(require_local)])
+def workout_history(user_id: str = "", email: str = "", limit: int = Query(15, ge=1, le=100)):
+    # The offline client sends empty query values when signed out.
+    if user_id and (len(user_id) > 19 or not user_id.isdecimal() or int(user_id) >= 2**63):
+        raise HTTPException(422, "Invalid user_id")
+    uid = local_user_id(int(user_id) if user_id else None, email)
+    return {"success": True, "workouts": get_user_workouts(uid, limit)}
+
 
 @app.get("/api/exercises")
 async def get_exercises():

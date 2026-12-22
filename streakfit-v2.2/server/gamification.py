@@ -1,4 +1,5 @@
 import os
+from copy import deepcopy
 import json
 import time
 from server.database import get_user_by_id, get_user_by_email, update_user_profile, get_db, calculate_rank_tier, RANK_TIERS
@@ -377,6 +378,16 @@ CURRICULA = {
     }
 }
 
+# Repeat the weekly templates without sharing mutable steps between days.
+PLAN_DAYS = 30
+for plan in CURRICULA.values():
+    week = plan["days"]
+    plan["days"] = [
+        dict(deepcopy(week[i % len(week)]), day=i + 1) for i in range(PLAN_DAYS)
+    ]
+    plan["duration_days"] = PLAN_DAYS
+
+
 DEFAULT_CIRCUIT = CURRICULA["strength"]["days"][0]
 
 # Comprehensive Leaderboard Datasets Across All 7 Competitive Tiers
@@ -695,7 +706,7 @@ def load_user_state(user_id: int = None, email: str = None):
 
     if not circuit or not circuit.get("steps") or len(circuit.get("steps")) == 0:
         import copy
-        # Pick the matching day from plan, modulo 7
+        # Pick the matching day from plan, wrapping at the end
         day_idx = (user_day - 1) % len(plan_info["days"])
         circuit = copy.deepcopy(plan_info["days"][day_idx])
         circuit["plan_id"] = user_goal

@@ -11,7 +11,7 @@ CFRep và QEVD dùng chẩn đoán. Tỷ lệ từ 0 đến 1. F1 sự kiện gh
 | source | exercise | videos | MAE | exact | OBO | tp | fp | fn | precision | recall | f1 | refused | coverage | binary_n | agreement | false_alarm | missed_fault |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CFRep | squat | 15 | 1.8667 | 0.6 | 0.6667 | 153 | 3 | 31 | 0.9808 | 0.8315 | 0.9 | 40 | 0.7386 | 113 | 0.3894 | 69 | 0 |
-| QEVD | pushup | 1 | 8.0 | 0.0 | 0.0 | 0 | 0 | 8 | N/A | 0.0 | 0.0 | 0 | N/A | 0 | N/A | N/A | N/A |
+| QEVD | pushup | 1 | 0.0 | 1.0 | 1.0 | 8 | 0 | 0 | 1.0 | 1.0 | 1.0 | 8 | 0.0 | 0 | N/A | N/A | N/A |
 
 ## Bảng 4.2
 
@@ -58,11 +58,11 @@ CFRep và QEVD dùng chẩn đoán. Tỷ lệ từ 0 đến 1. F1 sự kiện gh
 | CFRep | squat | 3. None + FSM 5 pha | 1.8 | 0.6 | 0.9032 | 30 | 3 | 1.6304 |
 | CFRep | squat | 4. EMA tĩnh + FSM 5 pha | 1.8 | 0.6 | 0.9032 | 30 | 3 | 1.6304 |
 | CFRep | squat | 5. 1€ + FSM 5 pha (Đề xuất) | 1.8667 | 0.6 | 0.9 | 31 | 3 | 1.6304 |
-| QEVD | pushup | 1. None + Simple Threshold | 8.0 | 0.0 | 0.0 | 8 | 0 | 0.0 |
-| QEVD | pushup | 2. 1€ + Simple Threshold | 8.0 | 0.0 | 0.0 | 8 | 0 | 0.0 |
-| QEVD | pushup | 3. None + FSM 5 pha | 8.0 | 0.0 | 0.0 | 8 | 0 | 0.0 |
-| QEVD | pushup | 4. EMA tĩnh + FSM 5 pha | 8.0 | 0.0 | 0.0 | 8 | 0 | 0.0 |
-| QEVD | pushup | 5. 1€ + FSM 5 pha (Đề xuất) | 8.0 | 0.0 | 0.0 | 8 | 0 | 0.0 |
+| QEVD | pushup | 1. None + Simple Threshold | 0.0 | 1.0 | 1.0 | 0 | 0 | 0.0 |
+| QEVD | pushup | 2. 1€ + Simple Threshold | 0.0 | 1.0 | 1.0 | 0 | 0 | 0.0 |
+| QEVD | pushup | 3. None + FSM 5 pha | 0.0 | 1.0 | 1.0 | 0 | 0 | 0.0 |
+| QEVD | pushup | 4. EMA tĩnh + FSM 5 pha | 0.0 | 1.0 | 1.0 | 0 | 0 | 0.0 |
+| QEVD | pushup | 5. 1€ + FSM 5 pha (Đề xuất) | 0.0 | 1.0 | 1.0 | 0 | 0 | 0.0 |
 
 ## Bảng 4.5
 

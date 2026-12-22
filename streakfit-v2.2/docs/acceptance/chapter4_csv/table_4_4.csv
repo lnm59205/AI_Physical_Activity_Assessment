@@ -4,8 +4,8 @@ CFRep,squat,2. 1€ + Simple Threshold,37.8,0.2,0.3914,1,568,308.6957
 CFRep,squat,3. None + FSM 5 pha,1.8,0.6,0.9032,30,3,1.6304
 CFRep,squat,4. EMA tĩnh + FSM 5 pha,1.8,0.6,0.9032,30,3,1.6304
 CFRep,squat,5. 1€ + FSM 5 pha (Đề xuất),1.8667,0.6,0.9,31,3,1.6304
-QEVD,pushup,1. None + Simple Threshold,8.0,0.0,0.0,8,0,0.0
-QEVD,pushup,2. 1€ + Simple Threshold,8.0,0.0,0.0,8,0,0.0
-QEVD,pushup,3. None + FSM 5 pha,8.0,0.0,0.0,8,0,0.0
-QEVD,pushup,4. EMA tĩnh + FSM 5 pha,8.0,0.0,0.0,8,0,0.0
-QEVD,pushup,5. 1€ + FSM 5 pha (Đề xuất),8.0,0.0,0.0,8,0,0.0
+QEVD,pushup,1. None + Simple Threshold,0.0,1.0,1.0,0,0,0.0
+QEVD,pushup,2. 1€ + Simple Threshold,0.0,1.0,1.0,0,0,0.0
+QEVD,pushup,3. None + FSM 5 pha,0.0,1.0,1.0,0,0,0.0
+QEVD,pushup,4. EMA tĩnh + FSM 5 pha,0.0,1.0,1.0,0,0,0.0
+QEVD,pushup,5. 1€ + FSM 5 pha (Đề xuất),0.0,1.0,1.0,0,0,0.0

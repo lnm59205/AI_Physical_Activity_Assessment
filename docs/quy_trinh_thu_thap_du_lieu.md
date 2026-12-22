@@ -10,17 +10,17 @@
 
 ### 1.1. Dataset A · Minh, S01, một điện thoại
 
-D01 dự kiến 04/01/2027, D30 dự kiến 02/02/2027. Mỗi ngày đánh số theo lịch, ghi ngày thực tế, mã buổi và tình trạng hoàn thành. Một clip Squat và một clip Push-up tạo thành khoảng 60 tệp trong 30 ngày. Dùng góc 90° ngày lẻ và 45° ngày chẵn cho cả hai bài theo phương án đề xuất. Ngày khác nhau là lần tập khác nhau, không ghép thành cặp đồng bộ.
+Dự kiến 04/01/2027 – 02/02/2027. Trong 30 ngày, người đi làm tập linh hoạt 2–3 buổi/tuần, tổng 10–12 buổi, xen ngày nghỉ phục hồi ít nhất 48 giờ giữa hai buổi. Mỗi buổi 10–15 phút, quay một clip Squat và một clip Push-up, 5–8 rep/bài. S01 dùng 1 điện thoại cho cả hai bài, góc 90° ở buổi lẻ và 45° ở buổi chẵn. Các buổi khác nhau không tạo cặp đồng bộ.
 
-| Ngày | Trọng tâm 10–15 phút/ngày | Ghi nhận |
+Dataset A dự kiến 20–24 clip cho S01 hoặc 40–48 clip nếu có thêm một người đồng hành cùng lịch 30 ngày. Cộng 32 clip khóa kín của Dataset B, tổng tự quay tương ứng là 52–56 clip hoặc 72–80 clip. Người đồng hành dùng mã S08, quay riêng và chia theo thứ tự buổi của mình.
+
+| Chặng | Trọng tâm | Phân bổ dữ liệu |
 |---|---|---|
-| D01–07 | Làm quen khung hình, hai hiệp ngắn tự chọn | Ghi dấu vị trí chân máy, phông, hướng và nhịp ban đầu |
-| D08–14 | Duy trì nhịp đều, tăng nhẹ số lần nếu thoải mái | Ghi nhịp, lần dừng, thay đổi trang phục hoặc ánh sáng |
-| D15–21 | Kiểm soát pha hạ và đẩy, xen ngày nhẹ | Khóa train sau D17. D18–21 chỉ dùng chọn cấu hình |
-| D22–28 | Duy trì quy trình đã chốt, thay đổi nhịp tự nhiên | Cất riêng video test, không xem dự đoán để điều chỉnh |
-| D29–30 | Lặp điều kiện D01–02 theo góc tương ứng, tổng kết | Ghi số buổi thực tế, thiếu tệp, lý do và tình trạng nhãn |
+| Tuần 1–2 · Buổi 1–6 | Làm quen vị trí máy và ổn định nhịp | Train · 12 clip/người |
+| Tuần 3 · Buổi 7–8 | Kiểm soát pha hạ và đẩy | Validation · 4 clip/người để chọn cấu hình |
+| Tuần 4 · Buổi 9–12 | Duy trì kỹ thuật, lặp điều kiện ban đầu | Temporal Test khóa kín · 4–8 clip/người |
 
-Phân bổ 2 phút chuẩn bị, 6–10 phút tập xen nghỉ và 2–3 phút xem lại. Ngày nhẹ có thể giảm số lần hoặc nghỉ. Không ép hoàn thành đủ chỉ tiêu, không diễn lỗi nguy hiểm. Nếu nghỉ, ghi thiếu đúng ngày, không dồn buổi hay dịch ranh giới tập để bù.
+Tuần 4 gồm cả hai ngày cuối của chu kỳ. Nếu tập đủ 12 buổi, bố trí buổi 12 vào ngày 29 hoặc 30, vẫn cách buổi trước ít nhất 48 giờ. Nếu dừng ở buổi 10 hoặc 11, chỉ tính các buổi đã quay. Ghi ngày thực tế, mã buổi, tình trạng nhãn và lý do thiếu. Không dồn buổi hoặc diễn lỗi nguy hiểm.
 
 ### 1.2. Dataset B · Sáu tình nguyện viên, S02–S07
 
@@ -41,7 +41,7 @@ Tám clip ngoại lệ dưới đây là **tám tệp riêng**, mỗi kịch b�
 
 Dùng vật che sát máy, không đặt vật cản trên đường vận động. Ghi khoảng ngoại lệ `[a,b)` theo giây từ đầu tệp. Góc chính diện chưa đủ để khẳng định mất bằng chứng. Người chấm phải xác nhận điều gì quan sát được. Tách đoạn còn chấm được ra khỏi mẫu số đoạn cần từ chối.
 
-**Kiểm kê dự kiến** gồm A khoảng 60 + B 24 + 8 = **khoảng 92 clip chính**. Mười clip nghiên cứu 33/75 thuộc nhóm phát triển riêng, không dùng B hoặc A test, không cộng vào 92. Không gộp video công khai vào số tự quay.
+**Kiểm kê dự kiến.** Dataset A dự kiến 20–24 clip cho S01 hoặc 40–48 clip nếu có thêm một người đồng hành cùng lịch 30 ngày. Cộng 32 clip khóa kín của Dataset B, tổng tự quay tương ứng là 52–56 clip hoặc 72–80 clip. Tách riêng 10 clip thăm dò 33/75 và dữ liệu công khai. Không dùng B hoặc A test để thăm dò.
 
 ### 1.3. Chọn đoạn trước khi xem kết quả
 
@@ -54,7 +54,7 @@ Dùng vật che sát máy, không đặt vật cản trên đường vận độ
 
 - [ ] Giải thích mục đích đồ án, hai góc quay, âm thanh, nhãn, ai được xem, nơi lưu, ngày dự kiến xóa và cách liên hệ rút đồng ý. Ghi sự đồng ý tự nguyện trước buổi.
 - [ ] Tách riêng lựa chọn dùng để phân tích, cho GVHD xem, trình chiếu bảo vệ và chia sẻ công khai. Chỉ dùng trong phạm vi người tham gia đồng ý. Có thể dừng bất cứ lúc nào.
-- [ ] Dùng S01–S07 trên tệp. Cất bảng nối mã với danh tính và phiếu đồng ý riêng, giới hạn quyền đọc. Tránh người ngoài khung tập, gương, tài liệu, biển số và thông tin gia đình.
+- [ ] Dùng S01–S07 và S08 nếu có trên tệp. Cất bảng nối mã với danh tính và phiếu đồng ý riêng, giới hạn quyền đọc. Tránh người ngoài khung tập, gương, tài liệu, biển số và thông tin gia đình.
 - [ ] Kiểm tra đồng bộ ảnh lên đám mây, lưu vị trí và âm thanh trước khi quay. Giữ dữ liệu trong vùng lưu trữ cục bộ có kiểm soát và bản sao lưu được bảo vệ. Không đưa video riêng, phiếu đồng ý hoặc khóa định danh vào Git.
 - [ ] Khi cần minh họa, tạo bản đã che thông tin nhận diện theo phạm vi cho phép, tách khỏi bản gốc. Khi có yêu cầu rút, tra mã, ngừng sử dụng và xử lý cả bản sao, đoạn cắt, đặc trưng và nhãn liên quan theo thỏa thuận. Ghi lại việc xử lý.
 
@@ -94,16 +94,16 @@ Chép **bản gốc** qua cáp hoặc truyền tệp giữ nguyên dữ liệu, 
 
 | Trường | Quy ước đề xuất | Ví dụ |
 |---|---|---|
-| `subject_id` | S01 là Minh, S02–S07 là sáu người B | `S03` |
+| `subject_id` | S01 là Minh, S02–S07 là sáu người B, S08 là người đồng hành tùy chọn của A | `S03` |
 | `day_id` | Chỉ A, hai chữ số D01–D30, kèm ngày lịch trong sổ | `D07` |
-| `session_id` | Tập, người, ngày nếu có, phiên P01, P02… tăng theo buổi | `A_S01_D07_P01` hoặc `B_S03_P01` |
+| `session_id` | Tập, người, ngày nếu có, phiên P01, P02… tăng theo buổi | `A_S01_D07_P03` hoặc `B_S03_P01` |
 | `pair_id` | Chỉ B hai góc, mã phiên + bài + lần quay T01… Không chứa góc | `B_S03_P01_pushup_T01` |
 | `video_id` | Ghép mã hiệp với góc, duy nhất cho từng tệp. Ngoại lệ thêm E01–E08 | `B_S03_P01_pushup_T01_90_side` |
 | `rep_id` | Đánh 1, 2, 3… trong hiệp. Hai góc của một lần dùng chung số | `1` ở cả hai tệp |
 
 **Ví dụ tên làm việc**
 
-- A dùng `A_S01_D07_P01_squat_T01_90_side.mp4`. Để `pair_id` và `sync_sec` trống cho một máy.
+- A dùng `A_S01_D07_P03_squat_T01_90_side.mp4`. Để `pair_id` và `sync_sec` trống cho một máy.
 - B dùng `B_S03_P01_pushup_T01_90_side.mp4` và `B_S03_P01_pushup_T01_45_oblique.mp4`. Hai tệp chung mã cặp, khác `video_id` và mốc vỗ đầu.
 - Ngoại lệ dùng `B_S03_P01_E02_pushup_occluded.mp4`, ghi `tier=exception`, khoảng và người thật theo mã. Không tạo cặp giả.
 - Nếu quay lại, đổi T01 thành T02 cho cả hai máy. Không ghép T01 của máy này với T02 của máy kia. Lưu lý do loại và lần được chọn trước khi chạy mô hình.
@@ -160,12 +160,12 @@ Trước khi thu chính thức, hai người chấm thống nhất ví dụ đ�
 
 | Phần | Mốc | Tệp dự kiến | Quyền sử dụng |
 |---|---|---:|---|
-| A train | D01–17 · 04–20/01 | 34 | Học tham số, chuẩn hóa và thống kê lớp |
-| A validation | D18–21 · 21–24/01 | 8 | Chọn ngưỡng, siêu tham số và mô hình |
-| A temporal test | D22–30 · 25/01–02/02 | 18 | Kiểm tra ngày tương lai của cùng người |
+| A Train | Buổi 1–6 | 12/người | Học tham số, chuẩn hóa và thống kê lớp |
+| A Validation | Buổi 7–8 | 4/người | Chọn ngưỡng, siêu tham số và mô hình |
+| A Temporal Test khóa kín | Buổi 9–12 nếu có | 4–8/người | Kiểm tra các buổi sau của cùng người |
 | B test kín | S02–S07 | 24 + 8 | Kiểm tra người mới, góc và ngoại lệ, báo riêng từng người |
 
-- Gán tập theo người và ngày gốc trước khi cắt, trích mốc hoặc tạo bản dẫn xuất. Hai góc cùng rep, mọi đoạn cắt và bản chuyển mã luôn ở cùng tập. Kiểm cả SHA-256, phiên, mã cặp và khoảng thời gian vì bản mã hóa lại có thể khác mã băm.
+- Gán tập theo người và số thứ tự buổi gốc trước khi cắt, trích mốc hoặc tạo bản dẫn xuất. Hai góc cùng rep, mọi đoạn cắt và bản chuyển mã luôn ở cùng tập. Kiểm cả SHA-256, phiên, mã cặp và khoảng thời gian vì bản mã hóa lại có thể khác mã băm.
 - Không dùng A test hoặc B để chọn đặc trưng, thống kê chuẩn hóa, thay đổi luật, chỉnh ngưỡng, thử Holistic hoặc dừng huấn luyện. Cho phép kiểm kê, kiểm tra đồng bộ và gán nhãn độc lập trong kho kín. Khóa danh sách tệp, nhãn, phiên bản mã và cấu hình trước khi đánh giá.
 - Tách báo cáo A và B. Trong B ghi S02…S07, bài, góc, số cặp đủ, số rep, lỗi, độ phủ và lý do loại. Không cộng hai góc thành hai động tác độc lập. Báo riêng số rep giả ở đoạn không tập và quyết định thiếu căn cứ ở đoạn mất quan sát. N/A nếu không có mẫu.
 - Sau mở test, mọi thay đổi phải ghi phiên bản và lý do. Nếu chạy lại để chỉnh mô hình, phân biệt kết quả thăm dò với lần đánh giá khóa đầu tiên.
@@ -188,4 +188,4 @@ Khi đổi tên tập, rà cả [run_chapter4_experiments.py](../streakfit-v2.2/
 - [ ] Đã kiểm tra bản gốc mở được, đủ khung, đúng góc, FPS và hướng. Nếu là B hai góc, có hai lần vỗ, hai mốc đầu và số đo trôi.
 - [ ] Mỗi tệp có mã riêng, cặp đúng hiệp, đường dẫn, mã băm, bản sao lưu và trạng thái gán nhãn. Tệp lỗi có lý do.
 - [ ] Khóa đúng tập. Không để người phát triển xem điểm test trước khi khóa mô hình.
-- [ ] Trước khi nghiệm thu, đối chiếu số thực thu với 34/8/18 và 24 + 8, hoàn tất kiểm tra chéo, lưu biên bản phân xử và danh sách loại.
+- [ ] Trước khi nghiệm thu, đối chiếu số thực thu với 12 clip Train, 4 Validation và 4–8 Temporal Test mỗi người ở A, cùng 24 + 8 ở B, hoàn tất kiểm tra chéo, lưu biên bản phân xử và danh sách loại.

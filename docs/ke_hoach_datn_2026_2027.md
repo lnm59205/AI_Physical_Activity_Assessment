@@ -14,7 +14,7 @@
 | Mỗi dự án lấy dữ liệu thế nào, phân tích bằng mô hình nào, cho ra gì | Ghi cả đơn vị nhãn, số người, cách chia tập, thước đo, hạn chế | Ma trận ở mục 4 bản review, đánh dấu thông tin còn thiếu |
 | Phát triển “audition đa khớp xương”, có cả khớp tay | Giữ nguyên cụm ghi nhanh để hỏi lại. Trước mắt khảo sát phối hợp vai, khuỷu, cổ tay | Sơ đồ mốc, ví dụ Push-up và phép thử 33/75 |
 | Tự xây lộ trình 30 ngày, làm rõ mục đích, ích lợi, kết quả và nơi triển khai | Thiết kế buổi ngắn, theo dõi tiến độ và xem lại rep trên máy cá nhân | Lịch bốn tuần và quyết định triển khai cục bộ |
-| Tự thu dữ liệu của bản thân hoặc người khác suốt 30 ngày, gán đúng/sai để học, tránh học vẹt | Chia A theo ngày, giữ riêng B theo người. Ghi mã lỗi và trạng thái thiếu bằng chứng | Giao thức quay, nhãn độc lập, quy tắc khóa tập. Ba mươi ngày của một người vẫn có thể gây quá khớp |
+| Tự thu dữ liệu của bản thân hoặc người khác suốt 30 ngày, gán đúng/sai để học, tránh học vẹt | Chia A theo thứ tự buổi, giữ riêng B theo người. Ghi mã lỗi và trạng thái thiếu bằng chứng | Giao thức quay, nhãn độc lập, quy tắc khóa tập. Ba mươi ngày của một người vẫn có thể gây quá khớp |
 | Đọc báo trước rồi review tuần sau | Tuần 21–27/12 chỉ nghiên cứu, chuẩn bị tài liệu, không sửa Python/JS | Danh sách câu hỏi, trang/bảng đã đối chiếu, các ô chưa kiểm chứng |
 | Bổ sung về thiết bị | Dùng camera điện thoại sẵn có, mượn máy thứ hai khi quay B. Không cần mua camera đấu nối | Sơ đồ hai góc và cách vỗ tay đồng bộ |
 | Bổ sung về số khớp, mã nguồn mở và đóng góp | Phân biệt điểm ảnh ước lượng, khớp giải phẫu, bộ mốc và mô hình | Bảng mục 4 và lời đáp mục 9 |
@@ -78,17 +78,19 @@ Câu hỏi chính là liệu học từ đặc trưng hình học có giúp phá
 
 ## 6. Lộ trình 30 ngày và hai tập bổ trợ
 
-Dự kiến D01 = 04/01/2027, D30 = 02/02/2027. Mỗi ngày 10–15 phút gồm chuẩn bị 2 phút, hai khối tập xen nghỉ 6–10 phút và xem lại 2–3 phút. Bố trí ngày nhẹ, có thể dừng hoặc bỏ buổi, không tập bù để đủ số. Ghi bài, số rep, lý do từ chối, mức hoàn thành và lưu ý cho ngày sau.
+Dự kiến 04/01/2027 – 02/02/2027. Trong 30 ngày, người đi làm tập linh hoạt 2–3 buổi/tuần, tổng 10–12 buổi, xen ngày nghỉ phục hồi ít nhất 48 giờ giữa hai buổi. Mỗi buổi 10–15 phút, quay một clip Squat và một clip Push-up, 5–8 rep/bài. S01 dùng 1 điện thoại cho cả hai bài, góc 90° ở buổi lẻ và 45° ở buổi chẵn. Ghi số rep, mức hoàn thành và lý do từ chối đánh giá.
 
-| Chặng | Mục tiêu tăng tiến | Hai đoạn dự kiến mỗi ngày |
+| Chặng | Mục tiêu | Phân bổ dữ liệu |
 |---|---|---|
-| D01–07 | Làm quen vị trí máy, nhịp tự chọn, hiệp ngắn | Squat và Push-up, ưu tiên rõ toàn thân |
-| D08–14 | Giữ nhịp đều, tăng nhẹ số lần nếu phù hợp | Cùng hai bài, luân phiên góc theo ngày |
-| D15–21 | Kiểm soát pha hạ và trở về, giữ tư thế ổn định | Một đoạn mỗi bài, có ngày giảm tải |
-| D22–28 | Tự thực hiện, duy trì kỹ thuật khi nhịp thay đổi tự nhiên | Giữ quy trình đã khóa, không dùng kết quả để chỉnh |
-| D29–30 | Lặp điều kiện ban đầu, tổng kết cá nhân | So buổi tương ứng, ghi cả buổi thiếu |
+| Tuần 1–2 · Buổi 1–6 | Làm quen vị trí máy và ổn định nhịp | Train · 12 clip/người |
+| Tuần 3 · Buổi 7–8 | Kiểm soát pha hạ và đẩy | Validation · 4 clip/người để chọn cấu hình |
+| Tuần 4 · Buổi 9–12 | Duy trì kỹ thuật, lặp điều kiện ban đầu | Temporal Test khóa kín · 4–8 clip/người |
 
-**A** gồm Minh (S01), 1 máy, khoảng 60 clip. D01–17 train, D18–21 validation, D22–30 kiểm thử theo thời gian. **B** gồm S02–S07 độc lập, 6 người × 2 bài × 2 máy đồng bộ 90°/45° = 24 clip của 12 lượt thực hiện theo hiệp, cộng 8 clip ngoại lệ. Khóa toàn bộ B, báo từng người, ghép hai góc theo cùng lần tập. B không tham gia học, chọn đặc trưng, chỉnh luật hoặc thử Holistic.
+Tuần 4 gồm cả hai ngày cuối của chu kỳ. Nếu tập đủ 12 buổi, bố trí buổi 12 vào ngày 29 hoặc 30, vẫn cách buổi trước ít nhất 48 giờ. Nếu dừng ở buổi 10 hoặc 11, chỉ tính các buổi đã quay.
+
+Dataset A dự kiến 20–24 clip cho S01 hoặc 40–48 clip nếu có thêm một người đồng hành cùng lịch 30 ngày. Cộng 32 clip khóa kín của Dataset B, tổng tự quay tương ứng là 52–56 clip hoặc 72–80 clip.
+
+**B** gồm S02–S07 độc lập, 6 người × 2 bài × 2 góc đồng bộ 90°/45° = 24 clip của 12 hiệp, cộng 8 clip ngoại lệ. Báo riêng từng người, ghép hai góc theo cùng lần tập. B không tham gia học, chọn đặc trưng, chỉnh luật hoặc thử Holistic.
 
 ### Thay đổi cần GVHD phê duyệt
 
@@ -96,12 +98,12 @@ Dự kiến D01 = 04/01/2027, D30 = 02/02/2027. Mỗi ngày 10–15 phút gồm 
 
 | Tiêu chí | Thiết kế 88 video | Phương án A + B |
 |---|---|---|
-| Độ rộng | 8 người ở hai bài chính, 6 người ở ba bài mở rộng | 1 người theo thời gian và 6 người mới, tập trung hai bài chính |
-| Video bài tập | 32 nòng cốt + 36 mở rộng, đều theo cặp | Khoảng 60 đơn góc + 24 hai góc. Sit-up, Pike Push-up, Good Morning chỉ mở rộng |
+| Độ rộng | 8 người ở hai bài chính, 6 người ở ba bài mở rộng | 1–2 người theo thời gian và 6 người mới, tập trung hai bài chính |
+| Video bài tập | 32 nòng cốt + 36 mở rộng, đều theo cặp | 20–24 hoặc 40–48 đơn góc + 24 hai góc. Sit-up, Pike Push-up, Good Morning chỉ mở rộng |
 | Ngoại lệ | 20 | 8, giảm khả năng kết luận theo kịch bản |
-| Chia tập tự quay | 20 hiệu chuẩn, 48 kiểm thử bài tập, 20 ngoại lệ | A dự kiến 34/8/18, B 32 kiểm thử kín |
-| Tổng | 88 tự quay, 30 công khai theo kế hoạch cũ | Khoảng **92 clip chính** tự quay. Tách 10 clip thăm dò và nguồn công khai, không cộng trùng |
-| Ý nghĩa | So góc cho 5 bài, thiết kế cũ đặt tối thiểu 80 video tự thu đa góc | Thêm kiểm tra theo thời gian, giảm số cặp. Không tự nhận đáp ứng điều kiện đa góc cũ chỉ vì 92 > 88 |
+| Chia tập tự quay | 20 hiệu chuẩn, 48 kiểm thử bài tập, 20 ngoại lệ | A dự kiến 12/4/4–8 clip mỗi người, B 32 kiểm thử kín |
+| Tổng | 88 tự quay, 30 công khai theo kế hoạch cũ | **52–56 hoặc 72–80 clip chính** tự quay. Tách 10 clip thăm dò và nguồn công khai, không cộng trùng |
+| Ý nghĩa | So góc cho 5 bài, thiết kế cũ đặt tối thiểu 80 video tự thu đa góc | Thêm kiểm tra theo thời gian, giảm số cặp. Không tự nhận đáp ứng điều kiện đa góc cũ |
 
 Nếu thầy giữ yêu cầu cũ, lập lại phân bổ người, bài, số cặp và ngày quay trước D01. Không đổi nhãn các video một máy thành cặp đồng bộ. Không tính 30 tệp công khai là 30 mẫu kiểm thử độc lập khi chưa rà soát nhãn và lịch sử sử dụng.
 
@@ -111,11 +113,11 @@ Nếu thầy giữ yêu cầu cũ, lập lại phân bổ người, bài, số c
 |---|---|---|
 | 21–27/12/2026 | Đọc sâu 1, 5, 6, 7, 8, rà 3 thẻ Hugging Face, đối chiếu mã và số liệu | Ba tài liệu, danh sách điểm chưa rõ. Không sửa Python/JS |
 | 28/12–03/01/2027 | Review với thầy, ghi quyết định, thử điện thoại, chốt nhãn và cập nhật công cụ sau tuần nghiên cứu | Hai tệp thử đồng bộ, một tệp A đi hết quy trình, kiểm tra chia tập và quyền truy cập |
-| 04–10/01 | A D01–07, rà QEVD, đối chiếu cấu hình và thời gian. Soạn Chương 1 | Nhật ký tuần, bảng nguyên nhân đã loại trừ, danh sách rep cần phân xử |
-| 11–17/01 | A D08–14, thử 33/75 trên clip phát triển, hoàn thiện đặc trưng và lịch tối thiểu | Bảng chi phí, quyết định bộ mốc, kiểm thử lưu và mở lại ngày tập |
-| 18–24/01 | A D15–21, chốt train sau D17, so ba nhánh và chọn ngưỡng trên D18–21 | Khóa phiên bản mô hình, danh sách lỗi, quy tắc đánh giá và tệp cấu hình trước khi xem test |
-| 25–31/01 | A D22–28, thu các cặp B sau đồng ý, gán nhãn độc lập | Kho kín, đối chiếu đầu/cuối từng cặp, không xem điểm mô hình để chỉnh |
-| 01–07/02 | A D29–30, hoàn tất B và ngoại lệ, dành thời gian dự phòng lịch Tết | Kiểm kê thực thu, kiểm tra chéo ≥20%, phân xử, khóa nhãn và mã băm |
+| 04–10/01 | A buổi 1–3, rà QEVD, đối chiếu cấu hình và thời gian. Soạn Chương 1 | Nhật ký tuần, bảng nguyên nhân đã loại trừ, danh sách rep cần phân xử |
+| 11–17/01 | A buổi 4–6, chốt Train, thử 33/75 trên clip phát triển, hoàn thiện đặc trưng và lịch tối thiểu | Bảng chi phí, quyết định bộ mốc, kiểm thử lưu và mở lại ngày tập |
+| 18–24/01 | A buổi 7–8, so ba nhánh và chọn ngưỡng trên Validation | Khóa phiên bản mô hình, danh sách lỗi, quy tắc đánh giá và tệp cấu hình trước khi xem test |
+| 25–31/01 | A từ buổi 9, khóa kín, thu các cặp B sau đồng ý, gán nhãn độc lập | Kho kín, đối chiếu đầu/cuối từng cặp, không xem điểm mô hình để chỉnh |
+| 01–07/02 | A kết thúc trước hoặc trong ngày 02/02 (buổi 12 nếu có), hoàn tất B và ngoại lệ, dành thời gian dự phòng lịch Tết | Kiểm kê thực thu, kiểm tra chéo ≥20%, phân xử, khóa nhãn và mã băm |
 | 08–14/02 | Chạy cấu hình khóa trên A và B, lập bảng từng người, so góc và ngoại lệ | Bảng đếm, đa nhãn, độ phủ, kiểm tra mẫu số. Ghi N/A khi thiếu |
 | 15–21/02 | Đo webcam thật 360p/720p, thử ngắt mạng, đối chứng bộ lọc/FSM nếu đủ dữ liệu | FPS, trung vị, P95, khung bỏ, kết quả kiểm thử ứng dụng. Hoàn thiện Chương 2–3 |
 | 22–28/02 | Viết Chương 4–5, phân tích sai số và giới hạn, gửi bản cho GVHD theo lịch đã thống nhất | Truy được từng bảng tới tập, cấu hình, nhãn và lần chạy |
@@ -134,7 +136,7 @@ Nếu thầy giữ yêu cầu cũ, lập lại phân bổ người, bài, số c
 
 ## 9. Bốn nội dung xin chốt tuần sau
 
-1. Thầy có đồng ý đổi 88 video sang A khoảng 60 và B 24 + 8, giảm số cặp và chuyển ba bài phụ sang mở rộng không?
+1. Thầy có đồng ý đổi 88 video sang A 20–24 hoặc 40–48 và B 24 + 8, giảm số cặp và chuyển ba bài phụ sang mở rộng không?
 2. “Audition đa khớp xương” trong ghi chú cần hiểu là phân tích phối hợp nhiều khớp, đánh giá theo chuỗi động tác hay một nhiệm vụ khác? Đầu ra thầy muốn xem là gì?
 3. Thầy có thể cho em tên mô hình, bài báo hoặc sơ đồ khoảng 80–88 mốc để em đối chiếu đúng không?
 4. Mức ML kỳ vọng là so luật với Logistic Regression và LightGBM cho 2–3 lỗi đủ nhãn, hay thầy yêu cầu thêm mô hình học chuỗi? Tiêu chí nào quyết định mức đạt?

@@ -3,7 +3,7 @@
 **Lê Ngọc Minh** · Đồ án tốt nghiệp · GVHD **TS. Lê Trung Hiếu**  
 Bản chuẩn bị ngày 21/12/2026 cho buổi review tuần 28/12/2026 · Hạn hoàn thành 08/03/2027
 
-**Tóm tắt.** STREAK.FIT hướng tới người tự tập ở nhà cần biết số lần thực hiện, lỗi quan sát được và thời điểm cần xem lại. Trên tập chẩn đoán Squat, F1 phát hiện sự kiện đạt 90,00% nhưng chỉ 44/113 lần được chấm có kết luận trùng với nhãn CFRep. Hai phép đo trả lời hai câu hỏi khác nhau. Đồ án đề xuất giữ nguyên bộ đếm, so sánh luật với hai bộ phân loại lỗi và kiểm tra khả năng từ chối khi thiếu bằng chứng. Dữ liệu theo thời gian của một người và dữ liệu hai góc của sáu người mới phục vụ hai phép kiểm tra riêng. Kết quả hiện có ở mục 5. Các thực nghiệm ở mục 6–7 đang được đề xuất.
+**Tóm tắt.** STREAK.FIT hướng tới người tự tập ở nhà cần biết số lần thực hiện, lỗi quan sát được và thời điểm cần xem lại. Trên tập chẩn đoán Squat, F1 phát hiện sự kiện đạt 90,00% nhưng chỉ 44/113 lần được chấm có kết luận trùng với nhãn CFRep. Hai phép đo trả lời hai câu hỏi khác nhau. Đồ án đề xuất giữ nguyên bộ đếm, so sánh luật với hai bộ phân loại lỗi và kiểm tra khả năng từ chối khi thiếu bằng chứng. Dữ liệu theo thời gian của một hoặc hai người và dữ liệu hai góc của sáu người mới phục vụ hai phép kiểm tra riêng. Kết quả hiện có ở mục 5. Các thực nghiệm ở mục 6–7 đang được đề xuất.
 
 **Từ khóa** · Ước lượng tư thế, đếm lần lặp, đánh giá kỹ thuật, học có giám sát, video đơn mắt.
 
@@ -219,12 +219,12 @@ Trong từng pha, trích góc nhỏ nhất, biên độ gập–duỗi, thời l
 
 | Tập | Kế hoạch ghi hình | Câu hỏi được phép trả lời |
 |---|---|---|
-| A · S01 | Minh, 30 ngày, 1 máy, khoảng 60 clip. D01–17 train, D18–21 validation, D22–30 temporal test | Hệ thống có duy trì kết quả trên các ngày muộn hơn của Minh không? |
+| A · S01 | S01 dùng 1 điện thoại cho cả hai bài, góc 90° ở buổi lẻ và 45° ở buổi chẵn. Tuần 1–2, buổi 1–6 dùng cho Train. Tuần 3, buổi 7–8 dùng cho Validation. Tuần 4, buổi 9–12 dành cho Temporal Test khóa kín. | Kết quả có ổn định trên các buổi sau của cùng người không? |
 | B · S02–S07 | 6 người độc lập × 2 bài × 2 góc đồng bộ = 24 clip, thêm 8 ngoại lệ. Giữ kín toàn bộ | Kết quả ở từng người mới ra sao, đổi góc trên cùng động tác ảnh hưởng thế nào? |
 
-Mỗi ngày dành 10–15 phút gồm chuẩn bị, hai khối tập có nghỉ và xem lại. Bốn tuần lần lượt làm quen, ổn định nhịp, kiểm soát các pha và duy trì khi tự tập. D29–30 lặp điều kiện ban đầu để tổng kết. Ghi cả buổi thiếu. Lịch nhằm tạo dữ liệu theo thời gian, chưa đo tác dụng sức khỏe của giáo án.
+Trong 30 ngày, người đi làm tập linh hoạt 2–3 buổi/tuần, tổng 10–12 buổi, xen ngày nghỉ phục hồi ít nhất 48 giờ giữa hai buổi. Mỗi buổi 10–15 phút, quay một clip Squat và một clip Push-up, 5–8 rep/bài. Tuần 4 gồm cả hai ngày cuối của chu kỳ. Nếu tập đủ 12 buổi, bố trí buổi 12 vào ngày 29 hoặc 30, vẫn cách buổi trước ít nhất 48 giờ. Nếu dừng ở buổi 10 hoặc 11, chỉ tính các buổi đã quay. Ghi cả buổi thiếu. Lịch này chưa đo tác dụng sức khỏe của giáo án.
 
-Khoảng 92 clip chính gồm 60 + 24 + 8, ngoài tập thăm dò và dữ liệu công khai. So với [thiết kế 88 video](de_cuong_plan.md#L89), số video bài tập theo cặp giảm từ 68 xuống 24, ngoại lệ từ 20 xuống 8. Phải xin phê duyệt thay đổi này. Chi tiết thực hành ở [sổ tay thu thập](quy_trinh_thu_thap_du_lieu.md).
+Dataset A dự kiến 20–24 clip cho S01 hoặc 40–48 clip nếu có thêm một người đồng hành cùng lịch 30 ngày. Cộng 32 clip khóa kín của Dataset B, tổng tự quay tương ứng là 52–56 clip hoặc 72–80 clip. Tách riêng dữ liệu thăm dò và công khai. So với [thiết kế 88 video](de_cuong_plan.md#L89), số video bài tập theo cặp giảm từ 68 xuống 24, ngoại lệ từ 20 xuống 8. Phải xin phê duyệt thay đổi này. Chi tiết thực hành ở [sổ tay thu thập](quy_trinh_thu_thap_du_lieu.md).
 
 <div style="page-break-after: always"></div>
 
@@ -250,8 +250,8 @@ Khoảng 92 clip chính gồm 60 + 24 + 8, ngoài tập thăm dò và dữ liệ
 | Khoảng thời gian | Sản phẩm |
 |---|---|
 | 21/12/2026–03/01/2027 | Đọc sâu, review GVHD, khóa giao thức và thử thiết bị sau tuần nghiên cứu |
-| 04–24/01 | A D01–21, rà QEVD, thử 33/75, huấn luyện, chọn và khóa cấu hình |
-| 25/01–07/02 | A D22–30, quay B, phân xử và khóa nhãn |
+| 04–24/01 | A buổi 1–8, rà QEVD, thử 33/75, huấn luyện, chọn và khóa cấu hình |
+| 25/01–07/02 | A từ buổi 9 đến hết 02/02, quay B, phân xử và khóa nhãn |
 | 08–21/02 | Chạy kiểm thử, đo camera, thử ngoại tuyến, lập bảng |
 | 22/02–07/03 | Hoàn chỉnh luận văn, rà dẫn chứng, đóng gói và diễn tập |
 | 08/03 | Kiểm tra và nộp. Xem [lịch từng tuần](ke_hoach_datn_2026_2027.md) |
@@ -285,6 +285,6 @@ Khoảng 92 clip chính gồm 60 + 24 + 8, ngoài tập thăm dò và dữ liệ
 
 **Nếu thầy hỏi dữ liệu 30 ngày có ngăn học vẹt không**
 
-> Thưa thầy, dữ liệu của em vẫn có thể làm mô hình quen người và bối cảnh. Em dành chín ngày cuối để kiểm tra khả năng áp dụng về sau và giữ riêng sáu người để kiểm tra khả năng áp dụng cho người khác. Em sẽ báo cáo riêng hai kết quả, cả những người hệ thống chấm kém.
+> Thưa thầy, dữ liệu của em vẫn có thể làm mô hình quen người và bối cảnh. Em dành các buổi từ buổi 9 trở đi để kiểm tra khả năng áp dụng về sau và giữ riêng sáu người để kiểm tra khả năng áp dụng cho người khác. Em sẽ báo cáo riêng hai kết quả, cả những người hệ thống chấm kém.
 
 **Tài liệu mang theo.** [Ghi chú gốc](../TÌm%20hiểu%20xem%20hiện%20tại%20người%20ta%20đang.txt), [bảng thực nghiệm lưu trong dự án](../streakfit-v2.2/docs/acceptance/CHAPTER4_TABLES.md), phiếu đọc năm nguồn ưu tiên và bảng thay đổi quy mô ở mục 6 của kế hoạch điều hành. Các liên kết học thuật nằm tại từng mục 2–4 để đối chiếu trực tiếp.
