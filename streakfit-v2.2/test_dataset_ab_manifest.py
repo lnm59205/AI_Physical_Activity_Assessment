@@ -1,0 +1,81 @@
+from collections import Counter, defaultdict
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from server.app import app
+
+from build_validation_manifest import build
+from core_ai.event_scoring import match_events
+from datasets_benchmark.build_ground_truth_manifest import validate_manifest
+from train_squat_reps import TOLERANCE_SEC
+
+
+def plan(sessions=12):
+    return build(Path("."), preset="dataset_ab_30day", sessions=sessions)
+
+
+class TestDatasetAB(unittest.TestCase):
+    def test_session_splits_and_isolation(self):
+        for n in (10, 11, 12):
+            manifest = plan(n)
+            videos = manifest["videos"]
+            self.assertEqual(validate_manifest(manifest), (True, []))
+            self.assertEqual(len(videos), 2*n + 32)
+            self.assertEqual(Counter(v["split"] for v in videos),
+                             dict(train=12, val=4, temporal_test=2*(n-8), test=32))
+            a = [v for v in videos if v["dataset"] == "A"]
+            b = [v for v in videos if v["dataset"] == "B"]
+            self.assertEqual({v["subject_id"] for v in a}, {"S01"})
+            self.assertEqual({v["subject_id"] for v in b}, {f"S{i:02d}" for i in range(2, 8)})
+            self.assertTrue(all(v["split"] == "test" for v in b))
+            for i in range(1, n+1):
+                rows = [v for v in a if v["session"] == i]
+                self.assertEqual({v["exercise"] for v in rows}, {"squat", "pushup"})
+                self.assertEqual({v["split"] for v in rows},
+                                 {"train" if i <= 6 else "val" if i <= 8 else "temporal_test"})
+                self.assertEqual({v["view_angle"] for v in rows},
+                                 {"90_side" if i % 2 else "45_oblique"})
+        for n in (9, 13):
+            with self.assertRaises(ValueError):
+                plan(n)
+
+    def test_locked_pairs(self):
+        pairs = defaultdict(list)
+        b = [v for v in plan()["videos"] if v["dataset"] == "B"]
+        self.assertEqual(sum(v["tier"] == "exception" for v in b), 8)
+        for v in b:
+            if v["tier"] != "exception":
+                pairs[v["pair_id"]].append(v)
+        self.assertEqual(len(pairs), 12)
+        for rows in pairs.values():
+            self.assertEqual(len(rows), 2)
+            self.assertEqual({v["view_angle"] for v in rows}, {"90_side", "45_oblique"})
+            self.assertEqual({v["split"] for v in rows}, {"test"})
+            self.assertEqual(len({(v["subject_id"], v["exercise"]) for v in rows}), 1)
+
+    def test_reject_corrupted_plan(self):
+        for index, key, value in [(0, "subject_id", "S02"), (-1, "subject_id", "S01"),
+                                  (24, "split", "train"), (24, "pair_id", None),
+                                  (24, "view_angle", "45_oblique"), (16, "split", "val")]:
+            with self.subTest(index=index, key=key):
+                manifest = plan()
+                manifest["videos"][index][key] = value
+                self.assertFalse(validate_manifest(manifest)[0])
+
+    def test_annotation_lock(self):
+        client = TestClient(app)
+        with patch("server.annotation_api._load_manifest", return_value=plan()):
+            rows = client.get("/api/annotate/videos").json()["videos"]
+            self.assertEqual(len(rows), 56)
+            for row in rows:
+                if row["dataset"] == "B":
+                    response = client.post("/api/annotate/prelabel/" + row["video_id"])
+                    self.assertEqual(response.status_code, 403)
+
+    def test_matching_boundary(self):
+        self.assertEqual(TOLERANCE_SEC, 0.5)
+        for delta in (-0.501, -0.5, 0.5, 0.501):
+            pairs = match_events([{"time_sec": 1}], [{"time_sec": 1 + delta}])
+            self.assertEqual(bool(pairs), abs(delta) <= 0.5)

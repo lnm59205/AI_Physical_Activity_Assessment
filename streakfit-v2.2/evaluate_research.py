@@ -11,7 +11,7 @@ import cv2
 import mediapipe
 
 from core_ai.engine import BiomechanicsEngine
-from core_ai.event_scoring import event_scores, match_events
+from core_ai.event_scoring import TOLERANCE_SEC, event_scores, match_events
 from exercises.pushup import PushupEvaluator
 from exercises.squat import SquatEvaluator
 
@@ -171,7 +171,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--manifest", type=Path, default=Path("datasets_benchmark/research_manifest.json"))
     ap.add_argument("--output", type=Path, default=Path("docs/RESEARCH_RESULTS.json"))
-    ap.add_argument("--tolerance-sec", type=float, default=0.45)
+    ap.add_argument("--tolerance-sec", type=float, default=TOLERANCE_SEC)
     ap.add_argument("--clip", action="append", help="Optional clip ID. May be supplied several times.")
     ap.add_argument("--wrist-ablation", action="store_true", help="Compare elapsed push-up evaluation with the wrist upgrade off/on.")
     args = ap.parse_args()

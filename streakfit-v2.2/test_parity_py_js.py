@@ -173,11 +173,11 @@ const out = { config: SF.BIOMECHANICS_CONFIG, scenarios: {} };
 for (const [sc, info] of Object.entries(data)) {
   const bank = new SF.LandmarkFilterBank();
   const ev = info.exercise === 'squat' ? new SF.SquatBiomechanicsEvaluator({depthMode:'auto'}) : new SF.PushupBiomechanicsEvaluator();
-  let limitedDepth = false;
+  let limitedDepth = false, lastPacket;
   info.frames.forEach((raw, idx) => {
     const ts = 1.0 + idx / (info.fps || 30);
     const lm = bank.filterLandmarks(raw, ts, 1280 / 720);
-    const packet = ev.evaluate(lm, ts, false);
+    const packet = lastPacket = ev.evaluate(lm, ts, false);
     if (sc==='front_mid_loss' && idx>=20 && idx<=28 && (ev.depthSource!=='world_3d' || ev.state==='READY'))
       throw Error('Source changed in mid-rep');
 
@@ -196,7 +196,7 @@ for (const [sc, info] of Object.entries(data)) {
   out.scenarios[sc] = {
     valid_reps: ev.repsCount,
     invalid_reps: ev.invalidRepsCount,
-    form_score: ev.formScore,
+    form_score: lastPacket.form_score,
     limited_depth: limitedDepth,
     unassessed_reps: ev.unassessedReps,
     depth_checks: ev.repDetails.map(d => d.technique?.depth_check ?? null),
@@ -282,12 +282,13 @@ process.stdout.write(JSON.stringify(out));
         assert py["invalid_reps"] == js["invalid_reps"], f"{sc} invalid mismatch: PY={py['invalid_reps']} vs JS={js['invalid_reps']}"
         assert py["unassessed_reps"] == js["unassessed_reps"], sc
         assert py["error_codes"] == js["error_codes"], f"{sc} error_codes mismatch: PY={py['error_codes']} vs JS={js['error_codes']}"
-        assert abs(py["form_score"] - js["form_score"]) <= 0.2, (
-            f"{sc} form_score drift: PY={py['form_score']} vs JS={js['form_score']}"
-        )
+        if py["valid_reps"] + py["invalid_reps"]:
+            assert abs(py["form_score"] - js["form_score"]) <= 0.2, (sc, py, js)
+        else:
+            assert py["form_score"] is js["form_score"] is None, (sc, py, js)
         print(
-            f"   [OK] {sc:26s} | PY={py['valid_reps']}/{py['invalid_reps']} ({py['form_score']:5.1f}%) "
-            f"== JS={js['valid_reps']}/{js['invalid_reps']} ({js['form_score']:5.1f}%) | errors={py['error_codes']}"
+            f"   [OK] {sc:26s} | PY={py['valid_reps']}/{py['invalid_reps']} ({py['form_score']}) "
+            f"== JS={js['valid_reps']}/{js['invalid_reps']} ({js['form_score']}) | errors={py['error_codes']}"
         )
 
     print(f"\n=== ĐỒNG NHẤT LÕI PYTHON ↔ JAVASCRIPT ĐẠT {len(scenarios)}/{len(scenarios)} ===")

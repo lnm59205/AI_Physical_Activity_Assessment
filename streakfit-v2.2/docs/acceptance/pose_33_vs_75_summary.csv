@@ -1,0 +1,13 @@
+﻿clip,exercise,points,source_fps,frames,fps,median_ms,p95_ms,wrists_pct,stable_hands_pct,wrist_drift,pairs,counted,scored,started,seconds,stride,max_frames,python,mediapipe,opencv,numpy
+TOTAL,all,33,,351,18.57,46.74,71.77,24.22,19.37,0.0114293,381,3,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+TOTAL,all,75,,351,10.11,94.84,131.95,24.22,8.26,0.0114293,381,3,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/visual_review/source/subject_012_push_up_bad_diagonal.mp4,pushup,33,15.0,80,19.07,46.24,66.48,37.5,25.0,0.0205207,102,0,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/visual_review/source/subject_012_push_up_bad_diagonal.mp4,pushup,75,15.0,80,10.08,95.06,122.33,37.5,6.25,0.0205207,102,0,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/visual_review/source/subject_012_push_up_good_diagonal.mp4,pushup,33,15.0,80,18.12,46.64,71.67,68.75,60.0,0.0147215,122,3,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/visual_review/source/subject_012_push_up_good_diagonal.mp4,pushup,75,15.0,80,10.19,94.19,140.88,68.75,30.0,0.0147215,122,3,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/visual_review/source/subject_021_push_up_bad_diagonal.mp4,pushup,33,15.0,80,18.45,46.83,78.38,0.0,0.0,0.0026108,79,0,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/visual_review/source/subject_021_push_up_bad_diagonal.mp4,pushup,75,15.0,80,10.05,94.81,126.15,0.0,0.0,0.0026108,79,0,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/visual_review/source/subject_021_push_up_good_diagonal.mp4,pushup,33,15.0,80,19.0,47.39,68.75,0.0,0.0,0.0033227,78,0,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/visual_review/source/subject_021_push_up_good_diagonal.mp4,pushup,75,15.0,80,10.04,96.01,126.5,0.0,0.0,0.0033227,78,0,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 1.mp4,pushup,33,25.0,31,17.72,45.96,66.41,0.0,0.0,,0,0,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4
+research_data/kaggle_pushup_sources/Correct sequence/Copy of push up 1.mp4,pushup,75,25.0,31,10.32,93.2,119.95,0.0,0.0,,0,0,0,2026-12-23T15:46:31+07:00,57.05,2,80,3.12.10,0.10.21,4.11.0,1.26.4

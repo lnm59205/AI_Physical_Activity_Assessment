@@ -18,7 +18,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
 
-from core_ai.event_scoring import event_scores, match_events
+from core_ai.event_scoring import TOLERANCE_SEC, event_scores, match_events
 
 
 MODELS = ("logistic", "random_forest", "gradient_boosting")
@@ -121,7 +121,7 @@ def squat_rows(clips, detector):
     for clip in clips:
         actual = clip["expected"]
         predicted = clip["detected"][detector]
-        pairs = dict(match_events(actual, predicted, 0.45))
+        pairs = dict(match_events(actual, predicted, TOLERANCE_SEC))
         used = set(pairs.values())
         for i, label in enumerate(actual):
             candidate = predicted[pairs[i]] if i in pairs else None
@@ -235,7 +235,7 @@ def run(asset_dir, output, configured_retention=0.85, smoke=False):
     files = ["summary.json", "model_metrics.csv", "detection_metrics.csv", "fold_choices.csv", "predictions.csv"]
     (output / files[0]).write_text(json.dumps({
         "dataset": marker, "smoke_run": smoke, "retention_target": configured_retention,
-        "seed": SEED, "accept_thresholds": ACCEPT_THRESHOLDS, "match_tolerance_sec": 0.45,
+        "seed": SEED, "accept_thresholds": ACCEPT_THRESHOLDS, "match_tolerance_sec": TOLERANCE_SEC,
         "environment": {"python": platform.python_version(), "numpy": np.__version__, "scikit_learn": sklearn.__version__},
         "pushup_selected_on_development": selected["model"],
         "squat_detector_for_form_comparison": "world_3d",

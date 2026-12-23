@@ -1,5 +1,6 @@
 """Compare core variants on the exact same cached landmark stream."""
 import argparse
+from core_ai.event_scoring import TOLERANCE_SEC
 from importlib.metadata import version
 import json
 from pathlib import Path
@@ -171,7 +172,7 @@ def main():
     parser.add_argument("--manifest", type=Path, default=Path("datasets_benchmark/validation_manifest.json"))
     parser.add_argument("--cache", type=Path, default=Path("research_data/pose_cache"))
     parser.add_argument("--output", type=Path, default=Path("docs/EXPANDED_CORE_RESULTS.json"))
-    parser.add_argument("--tolerance-sec", type=float, default=0.45)
+    parser.add_argument("--tolerance-sec", type=float, default=TOLERANCE_SEC)
     parser.add_argument("--clip", action="append")
     parser.add_argument("--allow-partial", action="store_true")
     args = parser.parse_args()

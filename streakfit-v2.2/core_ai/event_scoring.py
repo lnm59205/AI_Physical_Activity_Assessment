@@ -2,7 +2,10 @@
 from functools import lru_cache
 
 
-def match_events(expected, predicted, tolerance):
+TOLERANCE_SEC = 0.5
+
+
+def match_events(expected, predicted, tolerance=TOLERANCE_SEC):
     """Maximize one-to-one chronological matches, then minimize timing error."""
     @lru_cache(None)
     def align(i, j):

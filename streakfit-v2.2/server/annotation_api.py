@@ -16,13 +16,16 @@ from cache_landmarks import (
     cache_single_video,
 )
 from datasets_benchmark.build_ground_truth_manifest import (
-    ALLOWED_FAULTS, compute_sha256,
+    AB_PRESET, B_SUBJECTS, validate_manifest, ALLOWED_FAULTS, compute_sha256,
     VALID_GT_STATUS,
 )
 from run_chapter4_experiments import load_cached_video, run_cached_sequence
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MANIFEST_PATH = os.path.join(BENCHMARK_DIR, "evaluation_manifest.json")
+PRESET = os.getenv("STREAKFIT_MANIFEST_PRESET")
+if PRESET and PRESET != AB_PRESET:
+    raise ValueError(f"Unknown manifest preset: {PRESET}")
+MANIFEST_PATH = os.path.join(BENCHMARK_DIR, f"{PRESET or 'evaluation_manifest'}.json")
 
 router = APIRouter(prefix="/api/annotate", tags=["annotation"])
 
@@ -30,7 +33,14 @@ router = APIRouter(prefix="/api/annotate", tags=["annotation"])
 def _load_manifest(manifest_path: Optional[str] = None) -> dict:
     path = manifest_path or MANIFEST_PATH
     with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+        manifest = json.load(f)
+    if PRESET and not manifest_path and manifest.get("preset") != PRESET:
+        raise ValueError("Manifest preset mismatch")
+    if manifest.get("preset") == AB_PRESET:
+        ok, errors = validate_manifest(manifest)
+        if not ok:
+            raise ValueError(errors)
+    return manifest
 
 
 def _save_manifest(manifest: dict, manifest_path: Optional[str] = None) -> None:
@@ -90,6 +100,9 @@ async def list_annotation_videos():
             "tier": v.get("tier"),
             "view_angle": v.get("view_angle"),
             "split": v.get("split"),
+            "dataset": v.get("dataset"),
+            "session": v.get("session"),
+            "pair_id": v.get("pair_id"),
             "has_file": video_url is not None,
             "video_url": video_url,
             "verified_by_human": bool(v.get("verified_by_human", False)),
@@ -121,6 +134,8 @@ async def prelabel_video(video_id: str):
     if target is None:
         return JSONResponse(status_code=404, content={"success": False, "error": f"Video {video_id} not found."})
 
+    if manifest.get("preset") == AB_PRESET and target["split"] == "test":
+        return JSONResponse(status_code=403, content={"error": "Locked test set"})
     abs_video = os.path.normpath(os.path.join(BENCHMARK_DIR, target.get("file", "")))
     if not os.path.isfile(abs_video):
         return JSONResponse(status_code=404, content={"success": False, "error": "Video file not found on disk."})
@@ -197,7 +212,10 @@ async def save_annotation(video_id: str, req: SaveAnnotationRequest):
     if target.get("tier") == "exception":
         if not req.interval or len(req.interval)!=2 or not 0 <= req.interval[0] < req.interval[1] <= duration:
             return invalid("Cần khoảng ngoại lệ hợp lệ.")
-        if not re.fullmatch(r"S[0-9]{2,4}", req.subject_id or "") or req.subject_id in ("S01","S02"):
+        if manifest.get("preset") == AB_PRESET:
+            if req.subject_id not in B_SUBJECTS:
+                return invalid("Dataset B requires S02-S07.")
+        elif not re.fullmatch(r"S[0-9]{2,4}", req.subject_id or "") or req.subject_id in ("S01","S02"):
             return invalid("Cần mã người tập ngoài nhóm hiệu chuẩn.")
         target.update(subject_id=req.subject_id, interval=req.interval)
     ex = target.get("exercise", "")

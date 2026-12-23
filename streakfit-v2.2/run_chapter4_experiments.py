@@ -24,7 +24,7 @@ from cache_landmarks import (
     reconstruct_frame_landmarks,
 )
 from core_ai.engine import BiomechanicsEngine
-from core_ai.event_scoring import event_scores, match_events
+from core_ai.event_scoring import TOLERANCE_SEC, event_scores, match_events
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DOCS_DIR = os.path.join(BASE_DIR, "docs")
@@ -145,7 +145,7 @@ def run_cached_sequence(
             err_code = d.get("error_code", "NONE")
             canon_fault = CANONICAL_FAULT_MAP.get((exercise, err_code))
             pred_reps.append({
-                "time_sec": round(ts, 4),
+                "time_sec": round(ts, 4), "duration_sec": d.get("duration_sec"),
                 "faults": [CANONICAL_FAULT_MAP[exercise,c] for c in d.get("error_codes",[err_code])
                            if (exercise,c) in CANONICAL_FAULT_MAP],
                 "unobserved": [CANONICAL_FAULT_MAP.get((exercise,c), c) for c in d.get("unobserved",[])],
@@ -183,7 +183,7 @@ def mean(values):
 def matched(video, predictions):
     gt = video["reps"]
     expected = [{"time_sec":r["t_end"]} for r in gt]
-    pairs = dict(match_events(expected,predictions,.5))
+    pairs = dict(match_events(expected, predictions, TOLERANCE_SEC))
     return [(r, predictions[pairs[i]] if i in pairs else None) for i,r in enumerate(gt)]
 
 
@@ -350,11 +350,11 @@ def run_experiments(manifest_path, cache_dir, out_dir, timing=()):
     for v in manifest["videos"]:
         vid, ex = v["video_id"], v["exercise"]
         cache = Path(cache_dir)/(vid+".npz")
-        if v["split"]=="calibration":
-            excluded.append(dict(video=vid,reason="calibration"))
+        if v["split"] in ("calibration", "train", "val"):
+            excluded.append(dict(video=vid, reason=v["split"]))
             continue
         if v.get("label_kind") not in {"events","binary","faults","confirmed_empty"} or (
-                v["split"]=="test" and not v.get("verified_by_human")):
+                v["split"] in ("test", "temporal_test") and not v.get("verified_by_human")):
             excluded.append(dict(video=vid,reason="unverified/unlabeled"))
             continue
         if not cache.is_file():

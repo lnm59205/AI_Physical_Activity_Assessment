@@ -1,5 +1,6 @@
 """Prepare blinded technique labels and verify two independent reviewers' agreement."""
 import argparse
+from core_ai.event_scoring import TOLERANCE_SEC
 from collections import Counter
 import hashlib
 import json
@@ -156,7 +157,7 @@ def main():
     score.add_argument("review_b", type=Path)
     score.add_argument("--results", type=Path, default=Path("docs/RESEARCH_RESULTS.json"))
     score.add_argument("--output", type=Path, required=True)
-    score.add_argument("--tolerance-sec", type=float, default=0.45)
+    score.add_argument("--tolerance-sec", type=float, default=TOLERANCE_SEC)
     args = ap.parse_args()
     template = reviewer_packet(read(args.manifest))
     if args.command == "prepare":

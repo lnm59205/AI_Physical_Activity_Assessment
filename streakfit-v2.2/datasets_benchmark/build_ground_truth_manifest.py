@@ -109,8 +109,90 @@ def _build_self_collected_entry(
     }
 
 
-def build_manifest(self_dir: Optional[str] = None) -> dict:
+
+AB_PRESET = "dataset_ab_30day"
+B_SUBJECTS = tuple(f"S{i:02d}" for i in range(2, 8))
+
+
+def _ab_plan(sessions):
+    """Yield fixed recording slots independently of files and labels."""
+    if type(sessions) is not int or not 10 <= sessions <= 12:
+        raise ValueError("Dataset A requires 10-12 sessions")
+    views = ("90_side", "45_oblique")
+    exercises = ("squat", "pushup")
+    for n in range(1, sessions + 1):
+        split = "train" if n <= 6 else "val" if n <= 8 else "temporal_test"
+        for ex in exercises:
+            yield dict(video_id=f"A_S01_{n:02d}_{ex}", dataset="A", subject_id="S01",
+                       session=n, exercise=ex, view_angle=views[(n-1) % 2],
+                       split=split, tier="tier_1", pair_id=None)
+    for subject in B_SUBJECTS:
+        for ex in exercises:
+            pair = f"B_{subject}_{ex}"
+            for view in views:
+                yield dict(video_id=f"{pair}_{view}", dataset="B", subject_id=subject,
+                           exercise=ex, view_angle=view, split="test", tier="tier_1", pair_id=pair)
+    for i in range(8):
+        yield dict(video_id=f"B_EXC_{i+1:02d}", dataset="B", subject_id=B_SUBJECTS[i % 6],
+                   exercise=exercises[i // 4], view_angle=("occluded", "occluded", "frontal_0", "non_exercise")[i % 4],
+                   split="test", tier="exception", pair_id=None)
+
+
+def build_dataset_ab(sessions=12, self_dir=None):
+    videos = []
+    for slot in _ab_plan(sessions):
+        exception = slot["tier"] == "exception"
+        video = _build_self_collected_entry(
+            slot["video_id"], slot["subject_id"], slot["exercise"], slot["tier"],
+            slot["view_angle"], slot["split"], 0 if exception else 10, self_dir)
+        video.update(slot)
+        if slot["dataset"] == "A":
+            video["source"] = "self_collected_single_cam"
+        if exception:
+            video["expected_verdict"] = "UNASSESSABLE"
+        videos.append(video)
+    return dict(schema_version="4.0", preset=AB_PRESET, sessions=sessions,
+                design=dict(train=12, val=4, temporal_test=2*(sessions-8), test=32),
+                split_policy=dict(sessions_per_week=[2, 3], locked_test=True), videos=videos)
+
+
+def _validate_ab(manifest, videos, errors):
+    try:
+        slots = {v["video_id"]: v for v in _ab_plan(manifest.get("sessions"))}
+    except ValueError as exc:
+        errors.append(str(exc))
+        return
+    if manifest.get("split_policy", {}).get("locked_test") is not True:
+        errors.append("Dataset B must remain locked")
+    counts = {split: sum(v["split"] == split for v in slots.values())
+              for split in ("train", "val", "temporal_test", "test")}
+    if manifest.get("design") != counts:
+        errors.append("Incorrect split counts in design")
+    if {v["video_id"] for v in videos} != slots.keys():
+        errors.append("Missing or unexpected recording slots")
+    for video in videos:
+        vid = video["video_id"]
+        slot = slots.get(vid)
+        if not slot:
+            continue
+        allowed = B_SUBJECTS if slot["tier"] == "exception" else (slot["subject_id"],)
+        if video.get("subject_id") not in allowed:
+            errors.append(f"Subject leakage or incorrect subject: {vid}")
+        for key, value in slot.items():
+            if key != "subject_id" and video.get(key) != value:
+                errors.append(f"Invalid {key} for recording slot/pair: {vid}")
+        if slot["pair_id"] and video.get("verified_by_human"):
+            sync = video.get("sync_sec")
+            if not isinstance(sync, (float, int)) or not math.isfinite(sync) or sync < 0:
+                errors.append(f"Missing or invalid sync: {vid}")
+
+
+def build_manifest(self_dir: Optional[str] = None, *, preset=None, sessions=12) -> dict:
     """Xây dựng manifest chuẩn 118 video (20 Calibration + 98 Held-out Test)."""
+    if preset == AB_PRESET:
+        return build_dataset_ab(sessions, self_dir)
+    if preset is not None:
+        raise ValueError(f"Unknown preset: {preset}")
     videos: List[dict] = []
 
     # 1. Self-collected Tier 1 (Squat, Push-up): 8 subjects x 2 exercises x 2 views = 32 videos (10 reps each)
@@ -166,23 +248,28 @@ def validate_manifest(manifest: dict) -> Tuple[bool, List[str]]:
     videos = manifest.get("videos", [])
     if len({v["video_id"] for v in videos}) != len(videos):
         errors.append("Duplicate video ID")
-    cal_subjects = {v["subject_id"] for v in videos if v.get("split") == "calibration"}
-    test_subjects = {v["subject_id"] for v in videos if v.get("split") == "test"}
-    overlap = cal_subjects & test_subjects
-    if overlap:
-        errors.append(f"Subject leakage between calibration and test splits: {sorted(overlap)}")
+    if manifest.get("preset") == AB_PRESET:
+        _validate_ab(manifest, videos, errors)
+        splits = ("train", "val", "temporal_test", "test")
+    else:
+        splits = ("calibration", "test", "diagnostic")
+        cal_subjects = {v["subject_id"] for v in videos if v.get("split") == "calibration"}
+        test_subjects = {v["subject_id"] for v in videos if v.get("split") == "test"}
+        overlap = cal_subjects & test_subjects
+        if overlap:
+            errors.append(f"Subject leakage between calibration and test splits: {sorted(overlap)}")
 
-    cal_count = sum(1 for v in videos if v.get("split") == "calibration")
-    if cal_subjects != {"S01","S02"}:
-        errors.append("Wrong calibration subjects")
-    self_videos = [v for v in videos if v["source"]=="self_collected_dual_cam"]
-    if len(self_videos)!=88 or sum(v["expected_reps"] for v in self_videos if v["split"]=="calibration")!=176:
-        errors.append("Invalid recording design")
-    if cal_count != 20:
-        errors.append(f"Expected 20 calibration videos, found {cal_count}")
+        cal_count = sum(1 for v in videos if v.get("split") == "calibration")
+        if cal_subjects != {"S01","S02"}:
+            errors.append("Wrong calibration subjects")
+        self_videos = [v for v in videos if v["source"]=="self_collected_dual_cam"]
+        if len(self_videos)!=88 or sum(v["expected_reps"] for v in self_videos if v["split"]=="calibration")!=176:
+            errors.append("Invalid recording design")
+        if cal_count != 20:
+            errors.append(f"Expected 20 calibration videos, found {cal_count}")
     for v in videos:
         ex, vid = v["exercise"], v["video_id"]
-        if ex not in VALID_EXERCISES or v["split"] not in ("calibration","test","diagnostic"):
+        if ex not in VALID_EXERCISES or v["split"] not in splits:
             errors.append(f"Invalid exercise/split: {vid}")
             continue
         if v.get("label_kind") not in {"binary","events","faults","confirmed_empty","unlabeled"}:

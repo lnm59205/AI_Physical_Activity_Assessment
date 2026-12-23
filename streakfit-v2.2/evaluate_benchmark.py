@@ -1,4 +1,5 @@
 import argparse
+from core_ai.event_scoring import TOLERANCE_SEC
 import json
 import math
 import os
@@ -96,7 +97,8 @@ def _generate_synthetic_sequence(scenario: str, fps: float = 30.0, jitter_px: fl
         elif "squat_lean" in scenario:
             err_code = "TORSO_LEAN"
         elif "valgus" in scenario:
-            err_code = "KNEE_VALGUS"
+            # Frontal 2D alone cannot establish depth or confirm 3D valgus.
+            err_code = "DEPTH_UNCERTAIN"
         elif "borderline" in scenario:
             err_code = "SHALLOW_DEPTH"
 
@@ -365,7 +367,7 @@ def _evaluate_video_clip(video_path: str, exercise: str, use_filter: bool, compl
 def _match_reps_by_timestamp(
     expected_reps: List[dict],
     predicted_reps: List[dict],
-    tolerance_sec: float = 1.5,
+    tolerance_sec: float = TOLERANCE_SEC,
 ) -> dict:
     """
     Rep-level bipartite matching by completion timestamp.

@@ -35,104 +35,194 @@
 
   /* Synchronized 1:1 with core_ai/biomechanics_config.json (verified by test_parity_py_js.py) */
   const BIOMECHANICS_CONFIG = {
-    schema_version: '2.1',
-    filter: {
-      min_cutoff: 1.35,
-      beta: 6.0,
-      d_cutoff: 1.0,
-      max_gap_sec: 0.35,
-      vis_reset_thresh: 0.15
+    "schema_version": "2.1",
+    "filter": {
+      "min_cutoff": 1.35,
+      "beta": 6.0,
+      "d_cutoff": 1.0,
+      "ema_alpha": 0.35,
+      "max_gap_sec": 0.35,
+      "vis_reset_thresh": 0.15
     },
-    fusion: {
-      softmax_temp: 12.0,
-      glitch_diff_deg: 25.0,
-      glitch_jump_deg: 30.0,
-      glitch_stable_deg: 18.0,
-      glitch_penalty: 0.10,
-      max_slew_deg_per_sec: 450.0,
-      slew_max_dt_sec: 0.12
+    "occlusion_gate": {
+      "min_visibility": 0.30,
+      "edge_margin": 0.02,
+      "max_occlusion_sec": 0.25,
+      "required_chains": {
+        "squat": [[11, 23, 25, 27], [12, 24, 26, 28]],
+        "pushup": [[11, 13, 15, 23, 27], [12, 14, 16, 24, 28]],
+        "situp": [[11, 23, 25, 27], [12, 24, 26, 28]],
+        "pike_pushup": [[11, 13, 15, 23, 27], [12, 14, 16, 24, 28]],
+        "good_morning": [[11, 23, 25, 27], [12, 24, 26, 28]]
+      }
     },
-    squat: {
-      vis_min: 0.30,
-      vis_bilateral_thresh: 0.50,
-      min_valid_angle: 12.0,
-      single_side_symmetry: 96.0,
-      baseline_knee_min: 152.0,
-      baseline_thigh_ratio_min: 0.45,
-      baseline_torso_max: 35.0,
-      chair_thigh_ratio_max: 0.42,
-      ankle_below_knee_torso_factor: 0.12,
-      down_enter_angle: 138.0,
-      valid_depth_min: 15.0,
-      valid_depth_max: 98.5,
-      target_depth_angle: 95.0,
-      world_valid_depth_max: 90.0,
-      world_target_depth_angle: 85.0,
-      down_to_up_delta: 12.0,
-      down_to_up_min_angle: 105.0,
-      bottom_to_up_delta: 10.0,
-      bottom_to_up_min_angle: 102.0,
-      lockout_angle: 145.0,
-      min_rep_duration_sec: 0.35,
-      rep_cooldown_sec: 0.35,
-      min_attempt_angle: 128.0,
-      torso_lean_max: 45.0,
-      torso_fail_ratio: 0.40,
-      prone_abort_torso_angle: 72.0,
-      frontal_vis_min: 0.55,
-      frontal_sh_span_factor: 0.50,
-      frontal_ankle_span_factor: 0.35,
-      valgus_knee_max_angle: 120.0,
-      valgus_knee_to_ankle_ratio: 0.72,
-      valgus_fail_ratio: 0.45,
-      technique_visibility_min: 0.70,
-      single_leg_visibility_min: 0.85,
-      depth_consistency_ratio: 0.04,
-      heel_rise_min_deg: 18.0,
-      heel_rise_hold_sec: 0.12,
-      technique_sample_gap_sec: 0.18,
-      standing_knee_tolerance_deg: 10.0,
-      standing_hip_tolerance_deg: 15.0,
-      fsm_timeout_sec: 5.0,
-      lost_person_timeout_sec: 1.0,
-      calories_per_rep: 0.35
+    "fusion": {
+      "softmax_temp": 12.0,
+      "glitch_diff_deg": 25.0,
+      "glitch_jump_deg": 30.0,
+      "glitch_stable_deg": 18.0,
+      "glitch_penalty": 0.10,
+      "max_slew_deg_per_sec": 450.0,
+      "slew_max_dt_sec": 0.12
     },
-    pushup: {
-      vis_min: 0.22,
-      vis_bilateral_thresh: 0.35,
-      min_valid_angle: 38.0,
-      single_side_symmetry: 95.0,
-      plank_chain_vis_min: 0.35,
-      front_view_sh_factor: 0.52,
-      front_view_arm_vis_min: 0.28,
-      upright_torso_min_deg: 36.0,
-      wrist_drift_max: 0.18,
-      wrist_anchor_vis_min: 0.30,
-      wrist_point_vis_min: 0.65,
-      arm_chain_vis_min: 0.40,
-      arm_chain_max_gap_sec: 0.35,
-      front_wrist_drift_shoulder_ratio: 0.30,
-      front_wrist_drift_hold_sec: 0.10,
-      baseline_elbow_min: 140.0,
-      down_enter_angle: 126.0,
-      valid_depth_min: 38.0,
-      valid_depth_max: 98.5,
-      target_depth_angle: 95.0,
-      down_to_up_delta: 12.0,
-      down_to_up_min_angle: 95.0,
-      bottom_to_up_delta: 10.0,
-      bottom_to_up_min_angle: 100.0,
-      lockout_angle: 142.0,
-      min_rep_duration_sec: 0.48,
-      rep_cooldown_sec: 0.35,
-      min_attempt_angle: 116.0,
-      plank_body_min_angle: 145.0,
-      plank_fail_ratio: 0.35,
-      posture_max_sample_gap_sec: 0.12,
-      posture_min_coverage: 0.6,
-      fsm_timeout_sec: 5.0,
-      lost_person_timeout_sec: 1.0,
-      calories_per_rep: 0.42
+    "squat": {
+      "vis_min": 0.30,
+      "vis_bilateral_thresh": 0.50,
+      "min_valid_angle": 12.0,
+      "single_side_symmetry": 96.0,
+      "baseline_knee_min": 152.0,
+      "baseline_thigh_ratio_min": 0.45,
+      "baseline_torso_max": 35.0,
+      "chair_thigh_ratio_max": 0.42,
+      "ankle_below_knee_torso_factor": 0.12,
+      "down_enter_angle": 138.0,
+      "valid_depth_min": 15.0,
+      "valid_depth_max": 98.5,
+      "target_depth_angle": 95.0,
+      "world_valid_depth_max": 90.0,
+      "world_target_depth_angle": 85.0,
+      "down_to_up_delta": 12.0,
+      "down_to_up_min_angle": 105.0,
+      "bottom_to_up_delta": 10.0,
+      "bottom_to_up_min_angle": 102.0,
+      "lockout_angle": 145.0,
+      "min_rep_duration_sec": 0.35,
+      "rep_cooldown_sec": 0.35,
+      "min_attempt_angle": 128.0,
+      "torso_lean_max": 45.0,
+      "torso_fail_ratio": 0.40,
+      "prone_abort_torso_angle": 72.0,
+      "frontal_vis_min": 0.55,
+      "frontal_sh_span_factor": 0.50,
+      "frontal_ankle_span_factor": 0.35,
+      "valgus_knee_max_angle": 120.0,
+      "valgus_knee_to_ankle_ratio": 0.72,
+      "valgus_fail_ratio": 0.45,
+      "technique_visibility_min": 0.70,
+      "single_leg_visibility_min": 0.85,
+      "depth_consistency_ratio": 0.04,
+      "heel_rise_min_deg": 18.0,
+      "heel_rise_hold_sec": 0.12,
+      "technique_sample_gap_sec": 0.18,
+      "standing_knee_tolerance_deg": 10.0,
+      "standing_hip_tolerance_deg": 15.0,
+      "fsm_timeout_sec": 5.0,
+      "lost_person_timeout_sec": 1.0,
+      "calories_per_rep": 0.35
+    },
+    "pushup": {
+      "vis_min": 0.22,
+      "vis_bilateral_thresh": 0.35,
+      "min_valid_angle": 38.0,
+      "single_side_symmetry": 95.0,
+      "plank_chain_vis_min": 0.35,
+      "front_view_sh_factor": 0.52,
+      "front_view_arm_vis_min": 0.28,
+      "upright_torso_min_deg": 36.0,
+      "wrist_drift_max": 0.18,
+      "wrist_anchor_vis_min": 0.30,
+      "wrist_point_vis_min": 0.65,
+      "arm_chain_vis_min": 0.40,
+      "arm_chain_max_gap_sec": 0.35,
+      "front_wrist_drift_shoulder_ratio": 0.30,
+      "front_wrist_drift_hold_sec": 0.10,
+      "baseline_elbow_min": 140.0,
+      "down_enter_angle": 126.0,
+      "valid_depth_min": 38.0,
+      "valid_depth_max": 98.5,
+      "target_depth_angle": 95.0,
+      "down_to_up_delta": 12.0,
+      "down_to_up_min_angle": 95.0,
+      "bottom_to_up_delta": 10.0,
+      "bottom_to_up_min_angle": 100.0,
+      "lockout_angle": 142.0,
+      "min_rep_duration_sec": 0.48,
+      "rep_cooldown_sec": 0.35,
+      "min_attempt_angle": 116.0,
+      "plank_body_min_angle": 145.0,
+      "plank_fail_ratio": 0.35,
+      "posture_max_sample_gap_sec": 0.12,
+      "posture_min_coverage": 0.6,
+      "fsm_timeout_sec": 5.0,
+      "lost_person_timeout_sec": 1.0,
+      "calories_per_rep": 0.42
+    },
+    "situp": {
+      "display_name": "Gập Bụng (Sit-up)",
+      "primary_triplets": [[11, 23, 25], [12, 24, 26]],
+      "vis_min": 0.25,
+      "vis_bilateral_thresh": 0.40,
+      "min_valid_angle": 18.0,
+      "single_side_symmetry": 95.0,
+      "down_enter_angle": 112.0,
+      "valid_depth_min": 20.0,
+      "valid_depth_max": 68.0,
+      "target_depth_angle": 55.0,
+      "down_to_up_delta": 10.0,
+      "down_to_up_min_angle": 75.0,
+      "bottom_to_up_delta": 10.0,
+      "bottom_to_up_min_angle": 75.0,
+      "lockout_angle": 118.0,
+      "min_attempt_angle": 98.0,
+      "min_rep_duration_sec": 0.40,
+      "rep_cooldown_sec": 0.30,
+      "foot_lift_torso_ratio": 0.18,
+      "foot_lift_fail_ratio": 0.25,
+      "fsm_timeout_sec": 5.0,
+      "lost_person_timeout_sec": 1.0,
+      "calories_per_rep": 0.25
+    },
+    "pike_pushup": {
+      "display_name": "Pike Push-up (Vai)",
+      "primary_triplets": [[11, 13, 15], [12, 14, 16]],
+      "secondary_triplets": [[11, 23, 27], [12, 24, 28]],
+      "vis_min": 0.25,
+      "vis_bilateral_thresh": 0.40,
+      "min_valid_angle": 35.0,
+      "single_side_symmetry": 95.0,
+      "down_enter_angle": 132.0,
+      "valid_depth_min": 35.0,
+      "valid_depth_max": 100.0,
+      "target_depth_angle": 92.0,
+      "down_to_up_delta": 10.0,
+      "down_to_up_min_angle": 102.0,
+      "bottom_to_up_delta": 10.0,
+      "bottom_to_up_min_angle": 102.0,
+      "lockout_angle": 145.0,
+      "min_attempt_angle": 122.0,
+      "min_rep_duration_sec": 0.45,
+      "rep_cooldown_sec": 0.30,
+      "hip_angle_max": 125.0,
+      "posture_fail_ratio": 0.35,
+      "fsm_timeout_sec": 5.0,
+      "lost_person_timeout_sec": 1.0,
+      "calories_per_rep": 0.40
+    },
+    "good_morning": {
+      "display_name": "Bodyweight Good Morning (Lưng)",
+      "primary_triplets": [[11, 23, 25], [12, 24, 26]],
+      "secondary_triplets": [[23, 25, 27], [24, 26, 28]],
+      "vis_min": 0.28,
+      "vis_bilateral_thresh": 0.45,
+      "min_valid_angle": 40.0,
+      "single_side_symmetry": 95.0,
+      "down_enter_angle": 142.0,
+      "valid_depth_min": 42.0,
+      "valid_depth_max": 105.0,
+      "target_depth_angle": 95.0,
+      "down_to_up_delta": 10.0,
+      "down_to_up_min_angle": 110.0,
+      "bottom_to_up_delta": 10.0,
+      "bottom_to_up_min_angle": 110.0,
+      "lockout_angle": 155.0,
+      "min_attempt_angle": 130.0,
+      "min_rep_duration_sec": 0.45,
+      "rep_cooldown_sec": 0.30,
+      "knee_min_angle": 135.0,
+      "posture_fail_ratio": 0.30,
+      "fsm_timeout_sec": 5.0,
+      "lost_person_timeout_sec": 1.0,
+      "calories_per_rep": 0.32
     }
   };
 
@@ -1017,34 +1107,10 @@
       const thighToTorsoRatio = (avgKneeMy - avgHipMy) / torsoLen;
       const ankleBelowKnee = avgAnkleMy > (avgKneeMy + cfg.ankle_below_knee_torso_factor * torsoLen);
 
-      // Frontal Knee Valgus Detection (1:1 synced with Python)
-      let hasKneeValgus = false;
+      // Match SquatEvaluator: only evaluate valgus with an oblique 3D view.
       this.depthViewLimited = false;
-      if (lSh && rSh && lKnee && rKnee && lAnkle && rAnkle) {
-        const shSpan = Math.abs(lSh.mx - rSh.mx);
-        const ankleSpan = Math.abs(lAnkle.mx - rAnkle.mx);
-        const kneeSpan = Math.abs(lKnee.mx - rKnee.mx);
-        const isFrontal = (this.detectedView === 'front' && this._estimateView(lm,torsoLen) === 'front' &&
-          (this.depthSource !== 'world_3d' || [23,24,25,26,27,28].every(i => lm[i]?.world &&
-            Math.min(lm[i].vis,lm[i].world_vis ?? lm[i].vis)>=cfg.technique_visibility_min)) &&
-          lVis > cfg.frontal_vis_min &&
-          rVis > cfg.frontal_vis_min &&
-          shSpan > cfg.frontal_sh_span_factor * torsoLen &&
-          ankleSpan > cfg.frontal_ankle_span_factor * torsoLen
-        );
-        if (isFrontal && kneeAngle < cfg.valgus_knee_max_angle) {
-          // A visible toe gives an additional inward deviation cue, not a 3D axis.
-          const inward = (k,a,toe,other) => toe && toe.inFrame !== false &&
-            Math.min(k.vis,a.vis,toe.vis) >= cfg.technique_visibility_min &&
-            (k.mx-a.mx)*Math.sign(other.mx-a.mx) > .14*ankleSpan &&
-            (k.mx-toe.mx)*Math.sign(other.mx-a.mx) > .14*ankleSpan;
-          hasKneeValgus = kneeSpan < ankleSpan * cfg.valgus_knee_to_ankle_ratio ||
-            inward(lKnee,lAnkle,lm[31],rAnkle) || inward(rKnee,rAnkle,lm[32],lAnkle);
-        }
-      }
-
-      if (this.detectedView === 'diagonal' && this.depthSource === 'world_3d' &&
-          kneeAngle < cfg.valgus_knee_max_angle) hasKneeValgus = this._diagonalValgus(lm);
+      const hasKneeValgus = this.detectedView === 'diagonal' && this.depthSource === 'world_3d' &&
+          kneeAngle < cfg.valgus_knee_max_angle && this._diagonalValgus(lm);
 
       let repJustCompleted = false;
       let lastRepDetail = null;
@@ -1352,7 +1418,7 @@
         reps_count: this.repsCount,
         invalid_reps_count: this.invalidRepsCount,
         unassessed_reps: this.unassessedReps,
-        form_score: this.formScore,
+        form_score: this.repsCount + this.invalidRepsCount ? this.formScore : null,
         is_form_correct: this.isFormCorrect,
         is_valid_depth: isValidDepth && !this.depthViewLimited,
         primary_angle: Math.round(pAngle),
@@ -1938,7 +2004,7 @@
         reps_count: this.repsCount,
         invalid_reps_count: this.invalidRepsCount,
         unassessed_reps: this.unassessedReps,
-        form_score: this.formScore,
+        form_score: this.repsCount + this.invalidRepsCount ? this.formScore : null,
         is_form_correct: this.isFormCorrect,
         is_valid_depth: isValidDepth,
         primary_angle: Math.round(pAngle),

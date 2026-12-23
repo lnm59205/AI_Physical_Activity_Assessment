@@ -1,5 +1,6 @@
 """Compare identical simulated push-up trajectories across camera sampling rates."""
 import argparse
+from core_ai.event_scoring import TOLERANCE_SEC
 import json
 import math
 from pathlib import Path
@@ -41,7 +42,7 @@ def compare(seeds):
                         {"time_sec": rep["time_stamp"], "valid": rep["result"] == "PASS"}
                         for rep in result["rep_details"]
                     ]
-                    metrics = summarize(expected, predicted, 0.45)
+                    metrics = summarize(expected, predicted, TOLERANCE_SEC)
                     for key in counts:
                         counts[key] += metrics["invalid_form"][key]
             results.append({"fps": fps, "mode": mode, "seeds": seeds, **event_scores(counts)})

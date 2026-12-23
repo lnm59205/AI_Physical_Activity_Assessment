@@ -6,6 +6,8 @@ import re
 
 import cv2
 
+from datasets_benchmark.build_ground_truth_manifest import AB_PRESET, build_manifest, validate_manifest
+
 
 PUSHUP_CHALLENGES = {
     "push up toe tap": "footwork variant",
@@ -42,7 +44,13 @@ def cfrep_clip(video, data_root, prior_ids):
     }
 
 
-def build(project_root):
+def build(project_root, *, preset=None, sessions=12):
+    if preset is not None:
+        manifest = build_manifest(preset=preset, sessions=sessions)
+        ok, errors = validate_manifest(manifest)
+        if not ok:
+            raise ValueError(errors)
+        return manifest
     datasets = project_root / "datasets_benchmark"
     prior = json.loads((datasets / "research_manifest.json").read_text(encoding="utf-8"))
     prior_ids = {clip["id"] for clip in prior["clips"]}
@@ -79,7 +87,17 @@ def build(project_root):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--project", type=Path, default=Path("."))
+    ap.add_argument("--preset", choices=[AB_PRESET])
+    ap.add_argument("--sessions", type=int, choices=(10, 11, 12), default=12)
     args = ap.parse_args()
+    if args.preset:
+        manifest = build(args.project, preset=args.preset, sessions=args.sessions)
+        path = args.project / "datasets_benchmark" / f"{args.preset}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8") as output:
+            json.dump(manifest, output, indent=2, ensure_ascii=False)
+        print(f"{len(manifest['videos'])} videos: {path}")
+        raise SystemExit(0)
     manifest = build(args.project)
     path = args.project / "datasets_benchmark/validation_manifest.json"
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

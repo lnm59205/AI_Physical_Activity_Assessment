@@ -12,7 +12,7 @@ _LEGACY_STATIC_SALT = "streak_fit_biomechanics_salt_2026"
 
 def get_db():
     os.makedirs(DB_DIR, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn = sqlite3.connect(os.environ.get("STREAKFIT_DB_PATH") or DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 

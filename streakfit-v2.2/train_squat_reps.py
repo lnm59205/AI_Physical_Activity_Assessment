@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from core_ai.event_scoring import event_scores, match_events
+from core_ai.event_scoring import TOLERANCE_SEC, event_scores, match_events
 from core_ai.form_features import FEATURE_NAMES, angle, form_score, form_verdict, summarize_form
 from exercises.squat import SquatEvaluator
 from train_core_form import train, write_json
@@ -17,7 +17,6 @@ FEATURES = {
     "image_and_world": (*FEATURE_NAMES["squat"], "world_knee_bottom", "world_knee_extension", "world_knee_range"),
 }
 MODES = ("image_2d", "world_3d")
-TOLERANCE_SEC = 0.45
 PRE_DESCENT_SEC = 0.25
 
 
