@@ -132,9 +132,20 @@ def _ab_plan(sessions):
             for view in views:
                 yield dict(video_id=f"{pair}_{view}", dataset="B", subject_id=subject,
                            exercise=ex, view_angle=view, split="test", tier="tier_1", pair_id=pair)
-    for i in range(8):
-        yield dict(video_id=f"B_EXC_{i+1:02d}", dataset="B", subject_id=B_SUBJECTS[i % 6],
-                   exercise=exercises[i // 4], view_angle=("occluded", "occluded", "frontal_0", "non_exercise")[i % 4],
+    # docs/quy_trinh_thu_thap_du_lieu.md, E01-E08
+    exceptions = (
+        ("E01", "S02", "squat", "occluded", "knee_occluded"),
+        ("E02", "S03", "pushup", "occluded", "elbow_occluded"),
+        ("E03", "S04", "squat", "occluded", "foot_out_of_frame"),
+        ("E04", "S05", "pushup", "occluded", "wrist_out_of_frame"),
+        ("E05", "S06", "squat", "frontal_0", "frontal_depth"),
+        ("E06", "S07", "pushup", "frontal_0", "frontal_descent"),
+        ("E07", "S03", "squat", "non_exercise", "walk_across"),
+        ("E08", "S04", "pushup", "non_exercise", "wave_hand"),
+    )
+    for code, subject, exercise, view, scenario in exceptions:
+        yield dict(video_id=f"B_EXC_{code[1:]}", dataset="B", subject_id=subject,
+                   exception_code=code, scenario=scenario, exercise=exercise, view_angle=view,
                    split="test", tier="exception", pair_id=None)
 
 

@@ -42,6 +42,42 @@ class TestDatasetAB(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plan(n)
 
+    def test_handbook_exceptions(self):
+        rows = {v["video_id"]: v for v in plan()["videos"] if v["tier"] == "exception"}
+        expected = {
+            "E01": ("S02", "squat", "occluded", "knee_occluded"),
+            "E02": ("S03", "pushup", "occluded", "elbow_occluded"),
+            "E03": ("S04", "squat", "occluded", "foot_out_of_frame"),
+            "E04": ("S05", "pushup", "occluded", "wrist_out_of_frame"),
+            "E05": ("S06", "squat", "frontal_0", "frontal_depth"),
+            "E06": ("S07", "pushup", "frontal_0", "frontal_descent"),
+            "E07": ("S03", "squat", "non_exercise", "walk_across"),
+            "E08": ("S04", "pushup", "non_exercise", "wave_hand"),
+        }
+        self.assertEqual(len(rows), 8)
+        for code, fields in expected.items():
+            with self.subTest(code=code):
+                row = rows["B_EXC_" + code[1:]]
+                self.assertEqual(row["exception_code"], code)
+                self.assertEqual(tuple(row[k] for k in
+                                       ("subject_id", "exercise", "view_angle", "scenario")), fields)
+
+    def test_pair_sync_threshold(self):
+        manifest = plan()
+        key = "B_S02_squat"
+        a, b = [v for v in manifest["videos"] if v.get("pair_id") == key]
+        a["sync_sec"] = 0
+        with patch.object(check_dataset, "check_recording",
+                          side_effect=lambda v: [] if v.get("pair_id") == key else ["missing"]):
+            for delta, count in ((0.5, 2), (0.501, 0)):
+                with self.subTest(delta=delta):
+                    b["sync_sec"] = delta
+                    report, _ = check_dataset.audit(manifest)
+                    self.assertEqual(report["verified_by_split"]["test"], count)
+                    self.assertEqual(key in report["issues"], count == 0)
+                    if not count:
+                        self.assertIn("synchronization", report["issues"][key][0])
+
     def test_locked_pairs(self):
         pairs = defaultdict(list)
         b = [v for v in plan()["videos"] if v["dataset"] == "B"]

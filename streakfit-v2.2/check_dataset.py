@@ -80,19 +80,22 @@ def audit(manifest):
         if problems:
             issues[v["video_id"]]=problems
         else:
-            passed[v["split"]]+=1
             if v["tier"]!="exception" and not (ab and v.get("dataset") == "A"):
                 pairs[v["pair_id"]].append(v)
+            else:
+                passed[v["split"]] += 1
     for key, pair in pairs.items():
         if (len(pair)!=2 or {v["view_angle"] for v in pair}!={"90_side","45_oblique"}
                 or len({(v["subject_id"],v["exercise"],v["split"]) for v in pair})!=1):
             issues[key]=["invalid pair"]
             continue
         a,b=pair
-        if len(a["reps"])!=len(b["reps"]) or any(
+        if abs(a["sync_sec"] - b["sync_sec"]) > .5 or len(a["reps"])!=len(b["reps"]) or any(
             r["rep_id"]!=s["rep_id"] or abs((r["t_end"]-a["sync_sec"])-(s["t_end"]-b["sync_sec"]))>.5
             for r,s in zip(a["reps"],b["reps"])):
             issues[key]=["synchronization / rep ID disagreement"]
+        else:
+            passed[a["split"]] += 2
     if ab:
         return dict(preset=AB_PRESET, design=manifest.get("design"), validation_errors=errors,
                     recorded=sum((DATA/v["file"]).is_file() for v in local),
@@ -127,7 +130,7 @@ if __name__=="__main__":
     if args.out:
         with args.out.open("x",encoding="utf8") as f:
             json.dump(report,f,indent=2,ensure_ascii=False)
-    print(json.dumps({k:v for k,v in report.items() if k not in ("issues","qevd_candidates")},indent=2))
+    print(json.dumps({k:v for k,v in report.items() if k != "qevd_candidates"},indent=2))
     if args.lock:
         if not report["ready_to_lock"]:
             parser.error("Calibration incomplete. No lock created.")
