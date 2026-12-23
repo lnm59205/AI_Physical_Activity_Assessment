@@ -134,7 +134,7 @@ async def prelabel_video(video_id: str):
     if target is None:
         return JSONResponse(status_code=404, content={"success": False, "error": f"Video {video_id} not found."})
 
-    if manifest.get("preset") == AB_PRESET and target["split"] == "test":
+    if manifest.get("preset") == AB_PRESET and target["split"] in ("temporal_test", "test"):
         return JSONResponse(status_code=403, content={"error": "Locked test set"})
     abs_video = os.path.normpath(os.path.join(BENCHMARK_DIR, target.get("file", "")))
     if not os.path.isfile(abs_video):

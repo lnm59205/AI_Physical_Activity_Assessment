@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import uuid
 import time
@@ -527,6 +528,14 @@ async def live_analysis_websocket(
     """
     WebSocket streaming webcam analysis powered by the single Python BiomechanicsEngine.
     """
+
+    origins = websocket.headers.getlist("origin")
+    origin = origins[0] if origins else ""
+    match = re.fullmatch(r"https?://(?:localhost|127[.]0[.]0[.]1)(?::([0-9]{1,5}))?", origin, re.I)
+    if (not websocket.client or websocket.client.host not in {"127.0.0.1", "::1", "testclient"}
+            or len(origins) > 1 or (origin and (not match or int(match[1] or 0) > 65535))):
+        await websocket.close(code=1008)
+        return
 
     safe_complexity = 1 if complexity not in (0, 1) else complexity
     safe_filter = filter_mode if filter_mode in {"one_euro", "ema", "none"} else "one_euro"

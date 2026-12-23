@@ -230,9 +230,14 @@ def evaluate(rows, min_train=5, min_val=1):
                                     n=len(ok), eligible=total, subjects=len({r["subject"] for r in ok}),
                                     coverage=len(ok)/total if total else None, **metrics(y, pred)))
     for r in results:
-        scores = [a["f1"] for a in results if a["split"] == r["split"] and
-                  a["branch"] == r["branch"] and a["f1"] is not None]
+        group = [a for a in results if a["split"] == r["split"] and a["branch"] == r["branch"]]
+        trained = [a for a in group if a["status"] == "trained"]
+        ml_scores = [a["f1"] for a in trained if a["f1"] is not None]
+        scores = [a["f1"] for a in group if a["f1"] is not None]
         r["macro_f1"] = float(np.mean(scores)) if scores else None
+        r["macro_f1_ml_only"] = float(np.mean(ml_scores)) if ml_scores else None
+        r["ml_trained_faults"] = len(trained)
+        r["rule_fallback_faults"] = sum(a["status"] == "insufficient_samples_rule" for a in group)
     return dict(lightgbm_available=LGBMClassifier is not None, sklearn_available=StandardScaler is not None,
                 min_train=min_train, min_val=min_val, features=FEATURES, results=results)
 
@@ -245,7 +250,8 @@ def write_report(report, out):
     with (out/"three_branches.csv").open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
-        writer.writerows(rows)
+        for row in rows:
+            writer.writerow(row if row["macro_f1_ml_only"] is not None else dict(row, macro_f1_ml_only="N/A"))
     lines = ["# Chương 4 · Đối chứng ba nhánh", "",
              f"LightGBM khả dụng = {report['lightgbm_available']} · scikit-learn khả dụng = {report['sklearn_available']}",
              f"Tối thiểu mỗi lớp ở train là {report['min_train']}, ở validation là {report['min_val']}.",
@@ -259,6 +265,14 @@ def write_report(report, out):
         lines += ["", "## " + name, "", "Macro-F1 · " + " · ".join(
             b + " " + fmt(next(r["macro_f1"] for r in group if r["branch"] == b))
             for b in ("Rule", "LR", "Boost")), "",
+            "| Branch | macro_f1_ml_only | ml_trained_faults | rule_fallback_faults |",
+            "|---|---:|---:|---:|"]
+        for branch in ("Rule", "LR", "Boost"):
+            summary = next(r for r in group if r["branch"] == branch)
+            score = summary["macro_f1_ml_only"]
+            lines.append(f"| {branch} | {fmt(score) if score is not None else 'N/A'} | "
+                         f"{summary['ml_trained_faults']} | {summary['rule_fallback_faults']} |")
+        lines += ["",
             "| Bài / lỗi | Nhánh | Mô hình | n/GT | Người | Coverage | P | R | F1 | TP/FP/TN/FN |",
             "|---|---|---|---:|---:|---:|---:|---:|---:|---|"]
         for r in group:

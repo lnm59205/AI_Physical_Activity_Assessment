@@ -38,6 +38,8 @@ class ThreeBranches(unittest.TestCase):
                 self.assertEqual((r["tp"], r["fp"], r["tn"], r["fn"]), (n//2,1,n//2-1,0))
                 self.assertAlmostEqual(r["f1"], n/(n+1))
             else:
+                self.assertEqual(r["macro_f1_ml_only"], 1)
+                self.assertEqual((r["ml_trained_faults"], r["rule_fallback_faults"]), (2, 5))
                 self.assertEqual(r["status"], "trained")
                 self.assertEqual((r["precision"], r["recall"], r["f1"]), (1,1,1))
             self.assertAlmostEqual(r["macro_f1"], 2*r["f1"]/6)
@@ -46,9 +48,15 @@ class ThreeBranches(unittest.TestCase):
             path = Path(tmp)/"three_branches"
             self.assertEqual(json.loads(path.with_suffix(".json").read_text(encoding="utf8")), report)
             with path.with_suffix(".csv").open(encoding="utf-8-sig") as f:
-                self.assertEqual(len(list(csv.DictReader(f))), 42)
+                records = list(csv.DictReader(f))
+                self.assertEqual(len(records), 42)
+                for row in records:
+                    rule = row["branch"] == "Rule"
+                    self.assertEqual(row["macro_f1_ml_only"], "N/A" if rule else "1.0")
+                    self.assertEqual(row["ml_trained_faults"], "0" if rule else "2")
+                    self.assertEqual(row["rule_fallback_faults"], "0" if rule else "5")
             md = path.with_suffix(".md").read_text(encoding="utf8")
-            for term in (*m.TESTS.values(), "Macro-F1", "TP/FP/TN/FN", "LightGBM"):
+            for term in ("macro_f1_ml_only", "ml_trained_faults", "rule_fallback_faults", *m.TESTS.values(), "Macro-F1", "TP/FP/TN/FN", "LightGBM"):
                 self.assertIn(term, md)
 
     def test_train_and_validation_only(self):
@@ -81,7 +89,10 @@ class ThreeBranches(unittest.TestCase):
         self.assertEqual(len(group), 3)
         for r in group:
             self.assertEqual((r["backend"],r["coverage"],r["f1"]), ("FSM",.8,group[0]["f1"]))
+            self.assertIsNone(r["macro_f1_ml_only"])
+            self.assertEqual(r["ml_trained_faults"], 0)
             if r["branch"] != "Rule":
+                self.assertEqual(r["rule_fallback_faults"], 7)
                 self.assertEqual(r["status"], "insufficient_samples_rule")
 
     def test_subject_overlap(self):

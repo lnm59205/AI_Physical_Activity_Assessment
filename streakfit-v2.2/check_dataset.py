@@ -5,7 +5,7 @@ from collections import Counter,defaultdict
 from pathlib import Path
 
 import cv2
-from datasets_benchmark.build_ground_truth_manifest import compute_sha256, validate_manifest
+from datasets_benchmark.build_ground_truth_manifest import AB_PRESET, compute_sha256, validate_manifest
 
 BASE = Path(__file__).resolve().parent
 DATA = BASE / "datasets_benchmark"
@@ -33,7 +33,8 @@ def check_recording(v):
                 errors.append("invalid exception interval")
             if v["subject_id"].startswith("EXC_"):
                 errors.append("missing participant code")
-        elif not v.get("pair_id") or v.get("sync_sec") is None or not 0<=v["sync_sec"]<n/fps:
+        elif v.get("dataset") != "A" and (
+                not v.get("pair_id") or v.get("sync_sec") is None or not 0<=v["sync_sec"]<n/fps):
             errors.append("missing pair / invalid sync")
         for r in v["reps"]:
             if r.get("t_start") is None or r.get("t_peak") is None or not 0<=r["t_start"]<r["t_peak"]<r["t_end"]<=n/fps:
@@ -65,7 +66,8 @@ def candidates():
 def audit(manifest):
     valid, errors = validate_manifest(manifest)
     rows = manifest["videos"]
-    local = [v for v in rows if v["source"]=="self_collected_dual_cam"]
+    ab = manifest.get("preset") == AB_PRESET
+    local = rows if ab else [v for v in rows if v["source"]=="self_collected_dual_cam"]
     issues = {}
     pairs = defaultdict(list)
     passed = Counter()
@@ -79,7 +81,7 @@ def audit(manifest):
             issues[v["video_id"]]=problems
         else:
             passed[v["split"]]+=1
-            if v["tier"]!="exception":
+            if v["tier"]!="exception" and not (ab and v.get("dataset") == "A"):
                 pairs[v["pair_id"]].append(v)
     for key, pair in pairs.items():
         if (len(pair)!=2 or {v["view_angle"] for v in pair}!={"90_side","45_oblique"}
@@ -91,6 +93,11 @@ def audit(manifest):
             r["rep_id"]!=s["rep_id"] or abs((r["t_end"]-a["sync_sec"])-(s["t_end"]-b["sync_sec"]))>.5
             for r,s in zip(a["reps"],b["reps"])):
             issues[key]=["synchronization / rep ID disagreement"]
+    if ab:
+        return dict(preset=AB_PRESET, design=manifest.get("design"), validation_errors=errors,
+                    recorded=sum((DATA/v["file"]).is_file() for v in local),
+                    verified_by_split={s: passed[s] for s in ("train", "val", "temporal_test", "test")},
+                    ready_to_lock=False, issues=issues), None
     original=json.loads((DATA/"public_30_sha256.json").read_text(encoding="utf8"))["clips"]
     verified=sum((DATA/c["file"]).is_file() and compute_sha256(DATA/c["file"])==c["sha256"] for c in original)
     independent=Counter(v["exercise"] for v in rows if v["split"]=="test" and v.get("verified_by_human")

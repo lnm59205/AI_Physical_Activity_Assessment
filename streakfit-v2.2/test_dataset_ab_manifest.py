@@ -1,6 +1,7 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 import unittest
+import check_dataset
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -70,9 +71,27 @@ class TestDatasetAB(unittest.TestCase):
             rows = client.get("/api/annotate/videos").json()["videos"]
             self.assertEqual(len(rows), 56)
             for row in rows:
-                if row["dataset"] == "B":
+                if row["split"] in ("test", "temporal_test"):
                     response = client.post("/api/annotate/prelabel/" + row["video_id"])
                     self.assertEqual(response.status_code, 403)
+
+    def test_ab_audit(self):
+        manifest = plan()
+        video = manifest["videos"][0]
+        video.update(verified_by_human=True, reviewer="reviewer", sha256="abc")
+        with patch.object(Path, "is_file", return_value=True), patch.object(
+                check_dataset, "compute_sha256", return_value="abc"), patch.object(
+                check_dataset.cv2, "VideoCapture") as capture:
+            capture.return_value.get.side_effect = [1280, 720, 30, 300]
+            capture.return_value.read.return_value = (True, None)
+            self.assertEqual(check_dataset.check_recording(video), [])
+        with patch.object(Path, "is_file", return_value=False):
+            report, lock = check_dataset.audit(plan())
+        self.assertEqual(len(report["issues"]), 56)
+        self.assertEqual(report["recorded"], 0)
+        self.assertEqual(set(report["verified_by_split"]), set(manifest["design"]))
+        self.assertFalse(report["ready_to_lock"])
+        self.assertIsNone(lock)
 
     def test_matching_boundary(self):
         self.assertEqual(TOLERANCE_SEC, 0.5)

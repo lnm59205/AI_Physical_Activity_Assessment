@@ -1,4 +1,7 @@
 import os
+import unittest
+from unittest.mock import patch
+from starlette.websockets import WebSocketDisconnect
 import sys
 import tempfile
 import time
@@ -16,6 +19,26 @@ from server.video_processor import draw_hud_overlay, _to_ascii_hud
 import server.database as server_db
 import server.app as server_app
 from server.app import app
+
+
+class LiveSecurity(unittest.TestCase):
+    def test_live_access(self):
+        client = TestClient(app)
+        with patch("server.app.BiomechanicsEngine") as engine:
+            for origin in ("https://external.example", "http://localhost.evil", "null"):
+                with self.assertRaises(WebSocketDisconnect) as denied:
+                    with client.websocket_connect("/ws/live", headers={"origin": origin}):
+                        self.fail("External origin accepted")
+                self.assertEqual(denied.exception.code, 1008)
+            with patch("server.app.WebSocket.client", new=type("Peer", (), {"host": "192.0.2.1"})()):
+                with self.assertRaises(WebSocketDisconnect) as denied:
+                    with client.websocket_connect("/ws/live"):
+                        self.fail("Remote client accepted")
+                self.assertEqual(denied.exception.code, 1008)
+            engine.assert_not_called()
+            for origin in ("", "http://localhost:8000", "https://127.0.0.1"):
+                with client.websocket_connect("/ws/live", headers={"origin": origin}):
+                    pass
 
 
 def test_hud_bgr_and_ascii():
@@ -122,6 +145,7 @@ def test_streamlined_server_security_and_cleanup():
 
 
 if __name__ == "__main__":
+    LiveSecurity("test_live_access").debug()
     test_hud_bgr_and_ascii()
     test_streamlined_server_security_and_cleanup()
     print("\n=== TẤT CẢ KIỂM THỬ SERVER & HUD ĐẠT CHUẨN 100%! ===")
